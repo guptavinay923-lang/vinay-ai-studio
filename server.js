@@ -19,13 +19,13 @@ app.use(cors({
 
 app.use(express.json({ limit: "2mb" }));
 
-// Limit API requests
+// API rate limit
 app.use("/api", rateLimit({
   windowMs: 15 * 60 * 1000,
   maxRequests: 100
 }));
 
-// Main page
+// Home
 app.get("/", (req, res) => {
   res.json({
     name: "VINAY AI STUDIO",
@@ -50,8 +50,9 @@ app.use("/api/editor", require("./routes/editor"));
 app.use("/api/voice", require("./routes/voice"));
 app.use("/api/thumbnail", require("./routes/thumbnail"));
 app.use("/api/usage", require("./routes/usage"));
+app.use("/api/generations", require("./routes/generations"));
 
-// 404 handler
+// 404
 app.use((req, res) => {
   res.status(404).json({
     success: false,
