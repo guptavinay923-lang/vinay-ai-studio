@@ -10,22 +10,15 @@ const rateLimit = require("./middleware/rateLimit");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Security
 app.use(helmet());
-
-app.use(cors({
-  origin: process.env.FRONTEND_URL || true
-}));
-
+app.use(cors());
 app.use(express.json({ limit: "2mb" }));
 
-// API rate limit
 app.use("/api", rateLimit({
   windowMs: 15 * 60 * 1000,
   maxRequests: 100
 }));
 
-// Home
 app.get("/", (req, res) => {
   res.json({
     name: "VINAY AI STUDIO",
@@ -33,7 +26,6 @@ app.get("/", (req, res) => {
   });
 });
 
-// Health check
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
@@ -41,7 +33,7 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// API routes
+// API ROUTES
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/projects", require("./routes/projects"));
 app.use("/api/ai", require("./routes/ai"));
@@ -53,6 +45,7 @@ app.use("/api/usage", require("./routes/usage"));
 app.use("/api/generations", require("./routes/generations"));
 app.use("/api/subscriptions", require("./routes/subscriptions"));
 app.use("/api/payments", require("./routes/payments"));
+app.use("/api/plans", require("./routes/plans"));
 
 // 404
 app.use((req, res) => {
@@ -72,7 +65,6 @@ app.use((error, req, res, next) => {
   });
 });
 
-// Start server
 async function startServer() {
   try {
     await connectDatabase();
