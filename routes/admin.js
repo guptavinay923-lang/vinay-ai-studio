@@ -1,3 +1,4 @@
+
 const express = require("express");
 const auth = require("../middleware/auth");
 const User = require("../models/User");
@@ -6,7 +7,6 @@ const Payment = require("../models/Payment");
 
 const router = express.Router();
 
-// Admin access check
 function adminOnly(req, res, next) {
   if (!req.user || req.user.role !== "admin") {
     return res.status(403).json({
@@ -18,10 +18,10 @@ function adminOnly(req, res, next) {
   next();
 }
 
-// Dashboard statistics
+// Admin Dashboard Statistics
 router.get("/dashboard", auth, adminOnly, async (req, res) => {
   try {
-    const [totalUsers, totalProjects, totalPayments] =
+    const [totalUsers, totalProjects, successfulPayments] =
       await Promise.all([
         User.countDocuments(),
         Project.countDocuments(),
@@ -33,12 +33,11 @@ router.get("/dashboard", auth, adminOnly, async (req, res) => {
       dashboard: {
         totalUsers,
         totalProjects,
-        successfulPayments: totalPayments
+        successfulPayments
       }
     });
-
   } catch (error) {
-    console.error("Admin dashboard error:", error);
+    console.error("Admin dashboard error:", error.message);
 
     return res.status(500).json({
       success: false,
@@ -47,21 +46,40 @@ router.get("/dashboard", auth, adminOnly, async (req, res) => {
   }
 });
 
-// User list
+// Admin User List with Pagination
 router.get("/users", auth, adminOnly, async (req, res) => {
   try {
-    const users = await User.find()
-      .select("-password")
-      .sort({ createdAt: -1 })
-      .limit(100);
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(
+      100,
+      Math.max(1, parseInt(req.query.limit, 10) || 20)
+    );
+
+    const skip = (page - 1) * limit;
+
+    const [users, totalUsers] = await Promise.all([
+      User.find()
+        .select("-password")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+
+      User.countDocuments()
+    ]);
 
     return res.json({
       success: true,
-      users
+      users,
+      pagination: {
+        currentPage: page,
+        totalPages: Math.ceil(totalUsers / limit),
+        totalUsers,
+        limit
+      }
     });
-
   } catch (error) {
-    console.error("Admin users error:", error);
+    console.error("Admin users error:", error.message);
 
     return res.status(500).json({
       success: false,
