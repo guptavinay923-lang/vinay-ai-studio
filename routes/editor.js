@@ -1,54 +1,46 @@
-
 const express = require("express");
-const authMiddleware = require("../middleware/auth");
+const auth = require("../middleware/auth");
 
 const router = express.Router();
 
-router.use(authMiddleware);
-
-// Video editing job
-router.post("/process", async (req, res) => {
+router.post("/process", auth, async (req, res) => {
   try {
-    const {
-      videoUrl,
-      operations
-    } = req.body;
+    const { projectId, operation } = req.body;
 
-    if (!videoUrl || !Array.isArray(operations) ||
-        operations.length === 0) {
+    if (!projectId || !operation) {
       return res.status(400).json({
         success: false,
-        message: "Video URL and editing operations are required."
+        message: "Project ID and operation are required."
       });
     }
 
     const allowedOperations = [
       "trim",
+      "resize",
       "merge",
       "add-audio",
-      "add-text",
-      "resize"
+      "extract-audio"
     ];
 
-    const invalid = operations.some(
-      operation => !allowedOperations.includes(operation.type)
-    );
-
-    if (invalid) {
+    if (!allowedOperations.includes(operation)) {
       return res.status(400).json({
         success: false,
         message: "Unsupported editing operation."
       });
     }
 
-    res.status(501).json({
+    return res.status(501).json({
       success: false,
-      message: "Video editing engine is not connected yet."
+      message: "Video editing service is not connected yet.",
+      operation
     });
+
   } catch (error) {
-    res.status(500).json({
+    console.error("Editor error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: "Video editing request failed."
+      message: "Video editing failed."
     });
   }
 });
