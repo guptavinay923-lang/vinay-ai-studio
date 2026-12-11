@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const express = require("express");
@@ -12,7 +13,15 @@ const PORT = process.env.PORT || 3000;
 
 // Security
 app.use(helmet());
-app.use(cors());
+
+app.use(cors({
+  origin: process.env.FRONTEND_URL
+    ? process.env.FRONTEND_URL.split(",").map(url => url.trim())
+    : false,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
 app.use(express.json({ limit: "2mb" }));
 
 // API rate limit
@@ -37,7 +46,7 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// API routes
+// API Routes
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/projects", require("./routes/projects"));
 app.use("/api/ai", require("./routes/ai"));
@@ -60,22 +69,26 @@ app.use((req, res) => {
   });
 });
 
-// Error handler
+// Error Handler
 app.use((error, req, res, next) => {
-  console.error(error);
+  console.error("Server error:", error.message);
 
   res.status(error.status || 500).json({
     success: false,
-    message: error.message || "Internal server error."
+    message: "Internal server error."
   });
 });
 
-// Start server
+// Start Server
 async function startServer() {
   try {
+    if (!process.env.DATABASE_URL) {
+      throw new Error("DATABASE_URL is missing.");
+    }
+
     await connectDatabase();
 
-    app.listen(PORT, () => {
+    app.listen(PORT, "0.0.0.0", () => {
       console.log(`VINAY AI STUDIO running on port ${PORT}`);
     });
   } catch (error) {
@@ -84,6 +97,8 @@ async function startServer() {
   }
 }
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
 
 module.exports = app;
