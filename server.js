@@ -1,91 +1,88 @@
+require("dotenv").config();
+
 const express = require("express");
-const multer = require("multer");
-const { randomUUID } = require("crypto");
-const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
-const auth = require("../middleware/auth");
+const cors = require("cors");
+const helmet = require("helmet");
 
-const router = express.Router();
+const connectDatabase = require("./config/database");
+const rateLimit = require("./middleware/rateLimit");
 
-const allowedTypes = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "video/mp4",
-  "video/webm"
-];
+const app = express();
+const PORT = process.env.PORT || 3000;
 
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: {
-    fileSize: 50 * 1024 * 1024
-  },
-  fileFilter: (req, file, callback) => {
-    if (!allowedTypes.includes(file.mimetype)) {
-      return callback(new Error("File type not supported."));
-    }
-    callback(null, true);
-  }
+// Security
+app.use(helmet());
+
+app.use(cors({
+  origin: process.env.FRONTEND_URL || true
+}));
+
+app.use(express.json({ limit: "2mb" }));
+
+// Limit API requests
+app.use("/api", rateLimit({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 100
+}));
+
+// Main page
+app.get("/", (req, res) => {
+  res.json({
+    name: "VINAY AI STUDIO",
+    status: "Server is running"
+  });
 });
 
-const storageClient = new S3Client({
-  region: process.env.STORAGE_REGION || "auto",
-  endpoint: process.env.STORAGE_ENDPOINT,
-  credentials: {
-    accessKeyId: process.env.STORAGE_ACCESS_KEY,
-    secretAccessKey: process.env.STORAGE_SECRET_KEY
-  }
+// Health check
+app.get("/api/health", (req, res) => {
+  res.json({
+    success: true,
+    message: "VINAY AI STUDIO API is running"
+  });
 });
 
-router.post("/", auth, upload.single("file"), async (req, res, next) => {
+// API routes
+app.use("/api/auth", require("./routes/auth"));
+app.use("/api/projects", require("./routes/projects"));
+app.use("/api/ai", require("./routes/ai"));
+app.use("/api/upload", require("./routes/upload"));
+app.use("/api/editor", require("./routes/editor"));
+app.use("/api/voice", require("./routes/voice"));
+app.use("/api/thumbnail", require("./routes/thumbnail"));
+app.use("/api/usage", require("./routes/usage"));
+
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "API route not found."
+  });
+});
+
+// Error handler
+app.use((error, req, res, next) => {
+  console.error(error);
+
+  res.status(error.status || 500).json({
+    success: false,
+    message: error.message || "Internal server error."
+  });
+});
+
+// Start server
+async function startServer() {
   try {
-    if (!req.file) {
-      return res.status(400).json({
-        success: false,
-        message: "Please select a file."
-      });
-    }
+    await connectDatabase();
 
-    if (
-      !process.env.STORAGE_ENDPOINT ||
-      !process.env.STORAGE_BUCKET ||
-      !process.env.STORAGE_ACCESS_KEY ||
-      !process.env.STORAGE_SECRET_KEY
-    ) {
-      return res.status(503).json({
-        success: false,
-        message: "Cloud storage is not configured yet."
-      });
-    }
-
-    const extension = req.file.originalname
-      .split(".")
-      .pop()
-      .replace(/[^a-zA-Z0-9]/g, "");
-
-    const fileKey = `users/${req.user.id}/${randomUUID()}.${extension}`;
-
-    await storageClient.send(
-      new PutObjectCommand({
-        Bucket: process.env.STORAGE_BUCKET,
-        Key: fileKey,
-        Body: req.file.buffer,
-        ContentType: req.file.mimetype
-      })
-    );
-
-    res.status(201).json({
-      success: true,
-      message: "File uploaded successfully.",
-      file: {
-        key: fileKey,
-        fileName: req.file.originalname,
-        mimeType: req.file.mimetype,
-        size: req.file.size
-      }
+    app.listen(PORT, () => {
+      console.log(`VINAY AI STUDIO running on port ${PORT}`);
     });
   } catch (error) {
-    next(error);
+    console.error("Server startup failed:", error.message);
+    process.exit(1);
   }
-});
+}
 
-module.exports = router;
+startServer();
+
+module.exports = app;
