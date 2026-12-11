@@ -51,6 +51,7 @@ app.use("/api/voice", require("./routes/voice"));
 app.use("/api/thumbnail", require("./routes/thumbnail"));
 app.use("/api/usage", require("./routes/usage"));
 app.use("/api/generations", require("./routes/generations"));
+app.use("/api/subscriptions", require("./routes/subscriptions"));
 
 // 404
 app.use((req, res) => {
