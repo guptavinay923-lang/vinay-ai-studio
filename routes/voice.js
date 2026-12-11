@@ -1,13 +1,9 @@
-
 const express = require("express");
-const authMiddleware = require("../middleware/auth");
+const auth = require("../middleware/auth");
 
 const router = express.Router();
 
-router.use(authMiddleware);
-
-// AI voice generation request
-router.post("/generate", async (req, res) => {
+router.post("/generate", auth, async (req, res) => {
   try {
     const {
       text,
@@ -17,34 +13,37 @@ router.post("/generate", async (req, res) => {
       speed
     } = req.body;
 
-    if (!text || !language || !voice) {
+    if (!text || !text.trim()) {
       return res.status(400).json({
         success: false,
-        message: "Text, language and voice are required."
+        message: "Text is required."
       });
     }
 
     if (text.length > 10000) {
       return res.status(400).json({
         success: false,
-        message: "Text must not exceed 10000 characters."
+        message: "Text is too long. Maximum 10000 characters."
       });
     }
 
-    res.status(503).json({
+    return res.status(503).json({
       success: false,
-      message: "AI voice provider integration is pending.",
-      requestedOptions: {
-        language,
-        voice,
+      message: "Voice generation provider is not connected yet.",
+      requested: {
+        language: language || "auto",
+        voice: voice || "default",
         emotion: emotion || "neutral",
         speed: speed || 1
       }
     });
+
   } catch (error) {
-    res.status(500).json({
+    console.error("Voice generation error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: "Voice generation request failed."
+      message: "Voice generation failed."
     });
   }
 });
