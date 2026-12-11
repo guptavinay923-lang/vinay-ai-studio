@@ -1,54 +1,42 @@
-
 const express = require("express");
-const authMiddleware = require("../middleware/auth");
+const auth = require("../middleware/auth");
 
 const router = express.Router();
 
-router.use(authMiddleware);
-
-// Thumbnail generation request
-router.post("/generate", async (req, res) => {
+router.post("/generate", auth, async (req, res) => {
   try {
-    const {
-      title,
-      style,
-      imageUrl,
-      format
-    } = req.body;
+    const { prompt, title, style, aspectRatio } = req.body;
 
-    if (!title) {
+    if (!prompt || !prompt.trim()) {
       return res.status(400).json({
         success: false,
-        message: "Thumbnail title is required."
+        message: "Thumbnail prompt is required."
       });
     }
 
-    const allowedFormats = [
-      "youtube",
-      "shorts"
-    ];
-
-    if (format && !allowedFormats.includes(format)) {
+    if (prompt.length > 2000) {
       return res.status(400).json({
         success: false,
-        message: "Unsupported thumbnail format."
+        message: "Prompt is too long."
       });
     }
 
-    res.status(503).json({
+    return res.status(503).json({
       success: false,
-      message: "Thumbnail generation service is not connected yet.",
-      requestedOptions: {
-        title,
-        style: style || "premium",
-        imageUrl: imageUrl || null,
-        format: format || "youtube"
+      message: "Thumbnail generation provider is not connected yet.",
+      requested: {
+        title: title || "",
+        style: style || "professional",
+        aspectRatio: aspectRatio || "16:9"
       }
     });
+
   } catch (error) {
-    res.status(500).json({
+    console.error("Thumbnail generation error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: "Thumbnail request failed."
+      message: "Thumbnail generation failed."
     });
   }
 });
