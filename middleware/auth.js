@@ -1,7 +1,8 @@
 
 const jwt = require("jsonwebtoken");
+const User = require("../models/User");
 
-function authMiddleware(req, res, next) {
+async function authMiddleware(req, res, next) {
   try {
     const authorization = req.headers.authorization;
 
@@ -14,11 +15,36 @@ function authMiddleware(req, res, next) {
 
     const token = authorization.split(" ")[1];
 
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({
+        success: false,
+        message: "Server security is not configured."
+      });
+    }
+
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+    if (!decoded.id) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid login token."
+      });
+    }
+
+    const user = await User.findById(decoded.id).select("_id name email role");
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "User account not found."
+      });
+    }
+
     req.user = {
-      id: decoded.id,
-      email: decoded.email
+      id: user._id.toString(),
+      name: user.name,
+      email: user.email,
+      role: user.role
     };
 
     next();
