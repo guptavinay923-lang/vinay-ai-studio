@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VINAY AI STUDIO</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #090d1b;
+  color: white;
+}
+
+header {
+  padding: 20px;
+  background: #121a32;
+  text-align: center;
+  border-bottom: 1px solid #26365d;
+}
+
+header h1 {
+  color: #46d9ff;
+  font-size: 27px;
+}
+
+header p {
+  color: #c3cce0;
+  margin-top: 8px;
+}
+
+.hero {
+  text-align: center;
+  padding: 45px 18px;
+}
+
+.hero h2 {
+  font-size: 30px;
+  margin-bottom: 15px;
+}
+
+.hero span {
+  color: #46d9ff;
+}
+
+.hero p {
+  color: #bdc7dc;
+  line-height: 1.7;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+  padding: 20px;
+}
+
+.panel {
+  background: #151e37;
+  padding: 22px;
+  border-radius: 15px;
+  border: 1px solid #304269;
+}
+
+label {
+  display: block;
+  margin: 17px 0 9px;
+  font-weight: bold;
+}
+
+textarea, select {
+  width: 100%;
+  padding: 14px;
+  border-radius: 9px;
+  border: 1px solid #415477;
+  background: #0c1428;
+  color: white;
+  font-size: 15px;
+}
+
+textarea {
+  height: 120px;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 22px;
+  background: linear-gradient(90deg,#087cff,#12c9e9);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+}
+
+#result {
+  margin-top: 20px;
+  padding: 15px;
+  background: #0c1428;
+  border-radius: 9px;
+  line-height: 1.7;
+  display: none;
+}
+
+.features {
+  padding: 30px 20px;
+  text-align: center;
+}
+
+.feature {
+  background: #151e37;
+  padding: 20px;
+  border-radius: 12px;
+  margin: 12px auto;
+  max-width: 450px;
+}
+
+.feature h3 {
+  color: #46d9ff;
+  margin-bottom: 8px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #aab5ca;
+  background: #121a32;
+  margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎬 VINAY AI STUDIO</h1>
+  <p>Your Creative AI Video Studio</p>
+</header>
+
+<section class="hero">
+  <h2>अपनी कल्पना को <span>वीडियो</span> में बदलें!</h2>
+  <p>
+    AI की मदद से बनाएं शानदार Cartoon,
+    Animation, Story और Realistic Videos.
+  </p>
+</section>
+
+<div class="container">
+  <div class="panel">
+    <h2>✨ AI Video Creator</h2>
+
+    <label>अपनी वीडियो की कहानी लिखें</label>
+    <textarea id="prompt"
+    placeholder="उदाहरण: एक गरीब लड़का मेहनत करके अमीर बन जाता है..."></textarea>
+
+    <label>वीडियो का प्रकार चुनें</label>
+    <select id="style">
+      <option>3D Cartoon Animation</option>
+      <option>2D Cartoon Animation</option>
+      <option>Semi Realistic Animation</option>
+      <option>Realistic Video</option>
+      <option>Story Video</option>
+      <option>Devotional Video</option>
+      <option>Educational Video</option>
+    </select>
+
+    <label>वीडियो की भाषा</label>
+    <select id="language">
+      <option>Hindi</option>
+      <option>English</option>
+      <option>Punjabi</option>
+    </select>
+
+    <label>वीडियो का अनुपात</label>
+    <select id="ratio">
+      <option>16:9 YouTube Landscape</option>
+      <option>9:16 YouTube Shorts</option>
+      <option>1:1 Square Video</option>
+    </select>
+
+    <button id="generate" onclick="generateVideo()">
+      🚀 Generate AI Video
+    </button>
+
+    <div id="result"></div>
+  </div>
+</div>
+
+<section class="features">
+  <h2>हमारी सुविधाएँ</h2>
+
+  <div class="feature">
+    <h3>🎨 2D Animation</h3>
+    <p>अपनी कहानियों को कार्टून में बदलें।</p>
+  </div>
+
+  <div class="feature">
+    <h3>🎬 3D Animation</h3>
+    <p>शानदार 3D एनिमेशन वीडियो बनाने का विकल्प।</p>
+  </div>
+
+  <div class="feature">
+    <h3>🎙️ AI Voice</h3>
+    <p>अपनी वीडियो के लिए AI आवाज़ का विकल्प।</p>
+  </div>
+
+  <div class="feature">
+    <h3>📱 YouTube Videos</h3>
+    <p>YouTube और Shorts के लिए वीडियो तैयार करें।</p>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 VINAY AI STUDIO</p>
+  <p>Created with ❤️ by Vinay</p>
+</footer>
+
+<script>
+function generateVideo() {
+  const prompt = document.getElementById("prompt").value.trim();
+  const style = document.getElementById("style").value;
+  const language = document.getElementById("language").value;
+  const ratio = document.getElementById("ratio").value;
+  const result = document.getElementById("result");
+  const button = document.getElementById("generate");
+
+  if (!prompt) {
+    alert("कृपया अपनी वीडियो की कहानी लिखें!");
+    return;
+  }
+
+  button.disabled = true;
+  button.innerText = "Please wait...";
+
+  result.style.display = "block";
+  result.innerHTML =
+    "आपकी वीडियो की जानकारी तैयार हो रही है...<br><br>" +
+    "Style: " + style + "<br>" +
+    "Language: " + language + "<br>" +
+    "Ratio: " + ratio + "<br><br>" +
+    "यह अभी केवल वेबसाइट का डेमो है। असली वीडियो बनाने के लिए AI Video Generation API जोड़नी होगी।";
+
+  button.disabled = false;
+  button.innerText = "🚀 Generate AI Video";
+}
+</script>
+
+</body>
+  </html>
+  
