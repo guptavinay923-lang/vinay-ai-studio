@@ -52,6 +52,7 @@ app.use("/api/thumbnail", require("./routes/thumbnail"));
 app.use("/api/usage", require("./routes/usage"));
 app.use("/api/generations", require("./routes/generations"));
 app.use("/api/subscriptions", require("./routes/subscriptions"));
+app.use("/api/payments", require("./routes/payments"));
 
 // 404
 app.use((req, res) => {
