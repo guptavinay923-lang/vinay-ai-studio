@@ -21,7 +21,8 @@ const projectSchema = new mongoose.Schema(
         "image-to-video",
         "ai-voice",
         "shorts",
-        "thumbnail"
+        "thumbnail",
+        "video-upload"
       ],
       required: true
     },
