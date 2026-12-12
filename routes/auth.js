@@ -5,6 +5,10 @@ const User = require("../models/User");
 
 const router = express.Router();
 
+function getOwnerEmail() {
+  return (process.env.OWNER_EMAIL || "").trim().toLowerCase();
+}
+
 function createToken(user) {
   if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET is not configured");
@@ -13,16 +17,26 @@ function createToken(user) {
   return jwt.sign(
     {
       id: user._id.toString(),
-      email: user.email
+      email: user.email,
+      role: "admin"
     },
     process.env.JWT_SECRET,
     { expiresIn: "7d" }
   );
 }
 
-// User Registration
+// Only the designated owner can register.
 router.post("/register", async (req, res) => {
   try {
+    const ownerEmail = getOwnerEmail();
+
+    if (!ownerEmail) {
+      return res.status(503).json({
+        success: false,
+        message: "Owner account is not configured on the server."
+      });
+    }
+
     const { name, email, password } = req.body;
 
     if (
@@ -39,6 +53,15 @@ router.post("/register", async (req, res) => {
       });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (normalizedEmail !== ownerEmail) {
+      return res.status(403).json({
+        success: false,
+        message: "Private platform. Registration is restricted to the owner."
+      });
+    }
+
     if (password.length < 8) {
       return res.status(400).json({
         success: false,
@@ -46,49 +69,37 @@ router.post("/register", async (req, res) => {
       });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
-
-    const existingUser = await User.findOne({
-      email: normalizedEmail
-    });
+    const existingUser = await User.findOne({ email: ownerEmail });
 
     if (existingUser) {
       return res.status(409).json({
         success: false,
-        message: "Email is already registered."
+        message: "Owner account already exists. Please log in."
       });
     }
 
-    // Every public registration is always a normal user.
     const user = await User.create({
       name: name.trim(),
-      email: normalizedEmail,
+      email: ownerEmail,
       password,
-      role: "user"
+      role: "admin"
     });
 
     const token = createToken(user);
 
     return res.status(201).json({
       success: true,
-      message: "Registration successful.",
+      message: "Owner registration successful.",
       token,
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
-        role: user.role
+        role: "admin"
       }
     });
   } catch (error) {
-    if (error.code === 11000) {
-      return res.status(409).json({
-        success: false,
-        message: "Email is already registered."
-      });
-    }
-
-    console.error("Registration error:", error.message);
+    console.error("Owner registration error:", error.message);
 
     return res.status(500).json({
       success: false,
@@ -97,9 +108,18 @@ router.post("/register", async (req, res) => {
   }
 });
 
-// User Login
+// Only the designated owner can log in.
 router.post("/login", async (req, res) => {
   try {
+    const ownerEmail = getOwnerEmail();
+
+    if (!ownerEmail) {
+      return res.status(503).json({
+        success: false,
+        message: "Owner account is not configured on the server."
+      });
+    }
+
     const { email, password } = req.body;
 
     if (
@@ -114,9 +134,16 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    const user = await User.findOne({
-      email: email.trim().toLowerCase()
-    });
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (normalizedEmail !== ownerEmail) {
+      return res.status(403).json({
+        success: false,
+        message: "Private platform. Access is restricted to the owner."
+      });
+    }
+
+    const user = await User.findOne({ email: ownerEmail });
 
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({
@@ -125,21 +152,27 @@ router.post("/login", async (req, res) => {
       });
     }
 
+    // Promote the matching owner account if it was created earlier.
+    if (user.role !== "admin") {
+      user.role = "admin";
+      await user.save();
+    }
+
     const token = createToken(user);
 
     return res.json({
       success: true,
-      message: "Login successful.",
+      message: "Owner login successful.",
       token,
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
-        role: user.role
+        role: "admin"
       }
     });
   } catch (error) {
-    console.error("Login error:", error.message);
+    console.error("Owner login error:", error.message);
 
     return res.status(500).json({
       success: false,
