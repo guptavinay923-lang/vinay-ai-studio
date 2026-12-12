@@ -78,10 +78,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .chat-heading{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .chat-heading h2{margin:0}
 .chat-messages{height:430px;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
-.chat-message{max-width:88%;padding:13px 15px;border-radius:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.chat-message.user{align-self:flex-end;background:#4931a0;color:white;border-bottom-right-radius:3px}
+.chat-message{max-width:88%;padding:13px 15px;border-radius:13px;line-height:1.7;overflow-wrap:anywhere}
+.chat-message.user{align-self:flex-end;background:#4931a0;color:white;border-bottom-right-radius:3px;white-space:pre-wrap}
 .chat-message.assistant{align-self:flex-start;background:#1a263b;color:#edf1ff;border-bottom-left-radius:3px}
-.chat-message.system{align-self:center;color:#ffb7bd;font-size:13px;background:#351c29}
+.chat-message.system{align-self:center;color:#ffb7bd;font-size:13px;background:#351c29;white-space:pre-wrap}
+.chat-message.assistant p{margin:5px 0 12px;color:inherit}
+.chat-message.assistant h1,.chat-message.assistant h2,.chat-message.assistant h3{color:#c8baff;margin:14px 0 8px;line-height:1.4}
+.chat-message.assistant h1{font-size:20px}
+.chat-message.assistant h2{font-size:18px}
+.chat-message.assistant h3{font-size:16px}
+.chat-message.assistant ul{padding-left:23px;margin:7px 0 13px}
+.chat-message.assistant li{margin:5px 0}
+.chat-message.assistant blockquote{margin:10px 0;padding:8px 12px;border-left:3px solid var(--purple);background:#111c30;border-radius:4px;color:#cbd5e5}
+.chat-message.assistant hr{border:0;border-top:1px solid #42516b;margin:13px 0}
+.chat-message.assistant strong{color:#fff}
 .chat-compose{padding:15px;border-top:1px solid var(--border)}
 .chat-compose textarea{min-height:75px;max-height:180px}
 .chat-compose-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
@@ -648,14 +658,141 @@ setStatus("saveEditedVideoStatus","Your edited video has been saved to My Projec
 finally{button.disabled=false}
 }
 
-/* AI ASSISTANT CHAT */
+/* AI ASSISTANT - SAFE MARKDOWN DISPLAY */
+
+/* Inline Markdown को सुरक्षित DOM elements में बदलता है। */
+function appendInlineMarkdown(parent,text){
+const pattern=/(\*\*[^*]+?\*\*|__[^_]+?__|\*[^*]+?\*|_[^_]+?_)/g;
+let lastIndex=0,match;
+while((match=pattern.exec(text))!==null){
+if(match.index>lastIndex){
+parent.appendChild(document.createTextNode(text.slice(lastIndex,match.index)));
+}
+const token=match[0];
+let element,content;
+if(token.startsWith("**")||token.startsWith("__")){
+element=document.createElement("strong");
+content=token.slice(2,-2);
+}else{
+element=document.createElement("em");
+content=token.slice(1,-1);
+}
+element.textContent=content;
+parent.appendChild(element);
+lastIndex=pattern.lastIndex;
+}
+if(lastIndex<text.length){
+parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+}
+}
+
+/* AI के escaped Markdown निशानों को सामान्य Markdown में बदलता है। */
+function normalizeMarkdown(text){
+return String(text||"")
+.replace(/\\([\\`*_{}\[\]()#+\-.!>])/g,"$1")
+.replace(/\r\n/g,"\n")
+.replace(/\r/g,"\n");
+}
+
+/* सुरक्षित तरीके से headings, lists, quotes और paragraphs बनाता है। */
+function renderSafeMarkdown(container,rawText){
+container.replaceChildren();
+const text=normalizeMarkdown(rawText);
+const lines=text.split("\n");
+let paragraph=[];
+let list=null;
+
+function flushParagraph(){
+if(!paragraph.length)return;
+const p=document.createElement("p");
+appendInlineMarkdown(p,paragraph.join(" "));
+container.appendChild(p);
+paragraph=[];
+}
+function closeList(){
+if(list){container.appendChild(list);list=null}
+}
+function addListItem(line){
+if(!list){list=document.createElement("ul")}
+const li=document.createElement("li");
+appendInlineMarkdown(li,line);
+list.appendChild(li);
+}
+
+for(let i=0;i<lines.length;i++){
+const line=lines[i];
+const trimmed=line.trim();
+
+if(!trimmed){
+flushParagraph();
+closeList();
+continue;
+}
+
+if(/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)){
+flushParagraph();closeList();
+container.appendChild(document.createElement("hr"));
+continue;
+}
+
+const heading=trimmed.match(/^(#{1,3})\s+(.+)$/);
+if(heading){
+flushParagraph();closeList();
+const level=heading[1].length;
+const h=document.createElement("h"+level);
+appendInlineMarkdown(h,heading[2]);
+container.appendChild(h);
+continue;
+}
+
+const quote=trimmed.match(/^>\s?(.*)$/);
+if(quote){
+flushParagraph();closeList();
+const block=document.createElement("blockquote");
+appendInlineMarkdown(block,quote[1]);
+container.appendChild(block);
+continue;
+}
+
+const bullet=trimmed.match(/^[-*+]\s+(.+)$/);
+if(bullet){
+flushParagraph();
+addListItem(bullet[1]);
+continue;
+}
+
+const numbered=trimmed.match(/^\d+[.)]\s+(.+)$/);
+if(numbered){
+flushParagraph();
+if(!list){
+list=document.createElement("ol");
+}
+const li=document.createElement("li");
+appendInlineMarkdown(li,numbered[1]);
+list.appendChild(li);
+continue;
+}
+
+closeList();
+paragraph.push(trimmed);
+}
+flushParagraph();
+closeList();
+}
+
 function appendChatMessage(role,content){
 const box=document.getElementById("chatMessages"),message=document.createElement("div");
 message.className="chat-message "+role;
-message.textContent=content;
-box.appendChild(message);box.scrollTop=box.scrollHeight;
+if(role==="assistant"){
+renderSafeMarkdown(message,content);
+}else{
+message.textContent=String(content||"");
+}
+box.appendChild(message);
+box.scrollTop=box.scrollHeight;
 return message;
 }
+
 function useSuggestion(text){
 document.getElementById("chatInput").value=text;
 document.getElementById("chatInput").focus();
@@ -666,7 +803,7 @@ if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendChatMessage(
 function clearChat(){
 chatRequestId++;
 chatHistory=[];
-document.getElementById("chatMessages").innerHTML="";
+document.getElementById("chatMessages").replaceChildren();
 appendChatMessage("assistant","नमस्ते! मैं VINAY AI STUDIO Assistant हूँ। अपना सवाल पूछें।");
 document.getElementById("chatSendBtn").disabled=false;
 setStatus("chatStatus","नई बातचीत शुरू हो गई है।");
