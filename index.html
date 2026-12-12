@@ -68,13 +68,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .image-modal{display:none;position:fixed;inset:0;background:#000e;z-index:100;align-items:center;justify-content:center;padding:20px}
 .image-modal img{max-width:100%;max-height:85vh;object-fit:contain;border-radius:10px}
 .image-modal button{position:absolute;top:20px;right:20px}
-
-/* Edit Project Popup */
 .edit-modal{display:none;position:fixed;inset:0;background:#000c;z-index:150;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
 .edit-box{width:100%;max-width:560px;background:#111827;border:1px solid var(--border);border-radius:15px;padding:22px;margin:auto;box-shadow:0 15px 50px #0009}
 .edit-box h2{margin:0 0 8px}
 .edit-buttons{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 .edit-status{font-size:14px;margin-top:12px;line-height:1.5}
+.video-modal{display:none;position:fixed;inset:0;background:#000e;z-index:120;align-items:center;justify-content:center;padding:20px}
+.video-modal video{width:100%;max-width:950px;max-height:80vh;background:#000;border-radius:10px}
+.video-modal button{position:absolute;top:20px;right:20px}
 @media(max-width:900px){.sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-btn{display:block}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.content{padding:18px}.topbar{padding:0 14px}.grid,.two,.editor-time{grid-template-columns:1fr}h1{font-size:23px}.youtube{font-size:12px}.project{align-items:flex-start;flex-wrap:wrap}.project-thumb,.project-placeholder{width:70px;height:60px}.project-actions{width:100%;justify-content:flex-end}.edit-box{padding:17px}}
 </style>
@@ -145,7 +146,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="field"><label>Project Title</label><input id="imageTitle" placeholder="Enter project title"></div>
 <div class="field"><label>Select Image</label><input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp" onchange="previewImage(this)"><img id="imagePreview" class="preview" alt="Selected image preview"></div>
 <div class="field"><label>Animation Prompt</label><textarea id="imagePrompt" placeholder="Describe how you want the image to move..."></textarea></div>
-<div class="notice">JPG, PNG और WEBP इमेज सुरक्षित रूप से सर्वर पर अपलोड होंगी। अधिकतम फ़ाइल आकार 50 MB है। Save दबाने पर इमेज अपलोड होगी और प्रोजेक्ट में उसका Preview सुरक्षित होगा।</div>
+<div class="notice">JPG, PNG और WEBP इमेज सुरक्षित रूप से सर्वर पर अपलोड होंगी। अधिकतम फ़ाइल आकार 50 MB है।</div>
 <button class="primary" id="imageSaveBtn" onclick="generateProject('image-to-video')">Save Image Project</button><div class="status" id="imageStatus"></div>
 </div>
 </section>
@@ -183,15 +184,50 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </section>
 
 <section class="page" id="editor">
-<h1>Video Editor</h1><p class="subtitle">Upload, preview, select and export a video clip.</p>
-<div class="card"><h3>1. Upload Video</h3><div class="field"><label>Select video from your device</label><input type="file" id="editorVideoFile" accept="video/*"></div><video id="editorVideo" class="editor-video" controls playsinline style="display:none"></video><div class="notice" id="editorInfo">Select a video file to start editing. Your video stays in this browser and is not uploaded to the server.</div></div>
-<div class="card"><h3>2. Video Timeline</h3><p id="editorCurrentTime">Current position: 0.0 seconds</p><input type="range" class="editor-range" id="editorTimeline" min="0" max="100" value="0" step="0.1"><div class="editor-actions"><button class="secondary" onclick="editorPlay()">▶ Play</button><button class="secondary" onclick="editorPause()">⏸ Pause</button><button class="secondary" onclick="editorGoStart()">↤ Start</button></div></div>
-<div class="card"><h3>3. Trim Video</h3><div class="editor-time"><div class="field"><label>Start Time (seconds)</label><input type="number" id="editorStart" min="0" value="0" step="0.1"><button class="secondary" style="margin-top:8px" onclick="editorSetStart()">Set Start Here</button></div><div class="field"><label>End Time (seconds)</label><input type="number" id="editorEnd" min="0" value="0" step="0.1"><button class="secondary" style="margin-top:8px" onclick="editorSetEnd()">Set End Here</button></div></div><button class="primary" onclick="editorPreviewTrim()">Preview Selected Clip</button><div class="notice">Choose the start and end points in seconds. Preview Trim plays only the selected section.</div></div>
-<div class="card"><h3>4. Export Edited Video</h3><button class="primary" id="editorExportBtn" onclick="editorExport()">Export Trimmed Video</button><p id="editorStatus" class="status">Upload a video and choose a trim section before exporting.</p><a id="editorDownload" class="editor-download" style="display:none" download="vinay-edited-video.webm">⬇ Download Edited Video</a><div class="notice">Browser-based export uses WebM recording. Export support and quality depend on your browser and device. Keep this page open while exporting.</div></div>
+<h1>Video Editor</h1><p class="subtitle">Upload, preview, select, export and save your edited video.</p>
+<div class="card">
+<h3>1. Upload Video</h3>
+<div class="field"><label>Select video from your device</label><input type="file" id="editorVideoFile" accept="video/mp4,video/webm"></div>
+<video id="editorVideo" class="editor-video" controls playsinline style="display:none"></video>
+<div class="notice" id="editorInfo">Select an MP4 or WebM video. Exported videos can be saved to My Projects. Maximum upload size is 50 MB.</div>
+</div>
+<div class="card">
+<h3>2. Video Timeline</h3>
+<p id="editorCurrentTime">Current position: 0.0 seconds</p>
+<input type="range" class="editor-range" id="editorTimeline" min="0" max="100" value="0" step="0.1">
+<div class="editor-actions">
+<button class="secondary" onclick="editorPlay()">▶ Play</button>
+<button class="secondary" onclick="editorPause()">⏸ Pause</button>
+<button class="secondary" onclick="editorGoStart()">↤ Start</button>
+</div>
+</div>
+<div class="card">
+<h3>3. Trim Video</h3>
+<div class="editor-time">
+<div class="field"><label>Start Time (seconds)</label><input type="number" id="editorStart" min="0" value="0" step="0.1"><button class="secondary" style="margin-top:8px" onclick="editorSetStart()">Set Start Here</button></div>
+<div class="field"><label>End Time (seconds)</label><input type="number" id="editorEnd" min="0" value="0" step="0.1"><button class="secondary" style="margin-top:8px" onclick="editorSetEnd()">Set End Here</button></div>
+</div>
+<button class="primary" onclick="editorPreviewTrim()">Preview Selected Clip</button>
+<div class="notice">Choose the start and end points in seconds. Preview Trim plays only the selected section.</div>
+</div>
+<div class="card">
+<h3>4. Export Edited Video</h3>
+<button class="primary" id="editorExportBtn" onclick="editorExport()">Export Trimmed Video</button>
+<p id="editorStatus" class="status">Upload a video and choose a trim section before exporting.</p>
+<a id="editorDownload" class="editor-download" style="display:none" download="vinay-edited-video.webm">⬇ Download Edited Video</a>
+<div class="notice">Browser-based export uses WebM recording. Keep this page open while exporting.</div>
+</div>
+<div class="card">
+<h3>5. Save Video to My Projects</h3>
+<div class="field"><label>Project Title</label><input id="editedVideoTitle" value="My edited video" placeholder="Enter project title"></div>
+<button class="primary" id="saveEditedVideoBtn" onclick="saveEditedVideo()" disabled>Save Video to My Projects</button>
+<p id="saveEditedVideoStatus" class="status">First export your trimmed video. Then you can save it here.</p>
+<div class="notice">The exported WebM file will be uploaded to your private account. Server upload limit is 50 MB. Please login before saving.</div>
+</div>
 </section>
 
 <section class="page" id="projects">
-<h1>My Projects</h1><p class="subtitle">Your saved projects and uploaded image previews are listed here.</p>
+<h1>My Projects</h1><p class="subtitle">Your saved projects, image previews and video previews are listed here.</p>
 <div class="card"><div id="projectList"><p class="empty">Loading projects...</p></div><button class="secondary" onclick="loadProjects()">Refresh Projects</button></div>
 </section>
 
@@ -200,8 +236,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="auth-wrap"><div class="card">
 <div id="authForms">
 <div class="auth-tabs"><button class="primary" id="loginTab" onclick="switchAuth('login')">Login</button><button class="secondary" id="registerTab" onclick="switchAuth('register')">Register</button></div>
-<div id="loginForm"><div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="Your email"></div><div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="Your password"></div><button class="primary" onclick="loginUser()">Login to Account</button></div>
-<div id="registerForm" style="display:none"><div class="field"><label>Your Name</label><input id="registerName" placeholder="Your name"></div><div class="field"><label>Email</label><input type="email" id="registerEmail" placeholder="Your email"></div><div class="field"><label>Password</label><input type="password" id="registerPassword" placeholder="Create password"></div><button class="primary" onclick="registerUser()">Create Account</button></div>
+<div id="loginForm">
+<div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="Your email"></div>
+<div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="Your password"></div>
+<button class="primary" onclick="loginUser()">Login to Account</button>
+</div>
+<div id="registerForm" style="display:none">
+<div class="field"><label>Your Name</label><input id="registerName" placeholder="Your name"></div>
+<div class="field"><label>Email</label><input type="email" id="registerEmail" placeholder="Your email"></div>
+<div class="field"><label>Password</label><input type="password" id="registerPassword" placeholder="Create password"></div>
+<button class="primary" onclick="registerUser()">Create Account</button>
+</div>
 </div>
 <div class="status" id="authStatus"></div>
 <div id="loggedInBox" style="display:none"><h3>Account Details</h3><p id="accountName"></p><p id="accountEmail"></p><button class="danger" onclick="logoutUser()">Logout</button></div>
@@ -217,26 +262,24 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </main>
 </div>
 
-<!-- Image Preview Popup -->
 <div class="image-modal" id="imageModal" onclick="closeImageModal()">
 <button class="danger" onclick="event.stopPropagation();closeImageModal()">Close ✕</button>
 <img id="modalImage" alt="Project image preview" onclick="event.stopPropagation()">
 </div>
 
-<!-- Edit Project Popup -->
+<div class="video-modal" id="videoModal" onclick="closeVideoModal()">
+<button class="danger" onclick="event.stopPropagation();closeVideoModal()">Close ✕</button>
+<video id="modalVideo" controls playsinline onclick="event.stopPropagation()"></video>
+</div>
+
 <div class="edit-modal" id="editModal" onclick="handleEditModalBackdrop(event)">
 <div class="edit-box">
 <h2>✏️ Edit Project</h2>
 <p class="subtitle">Change your project title and prompt.</p>
 <input type="hidden" id="editProjectId">
-<div class="field">
-<label>Project Title</label>
-<input id="editProjectTitle" maxlength="150" placeholder="Enter project title">
-</div>
-<div class="field">
-<label>Animation Prompt / Description</label>
-<textarea id="editProjectPrompt" placeholder="Enter your animation prompt or project description"></textarea>
-</div>
+<input type="hidden" id="editProjectMarkers">
+<div class="field"><label>Project Title</label><input id="editProjectTitle" maxlength="150" placeholder="Enter project title"></div>
+<div class="field"><label>Animation Prompt / Description</label><textarea id="editProjectPrompt" placeholder="Enter your animation prompt or project description"></textarea></div>
 <div class="edit-buttons">
 <button class="secondary" onclick="closeEditModal()">Cancel</button>
 <button class="primary" id="updateProjectBtn" onclick="updateProject()">Update Project</button>
@@ -250,6 +293,14 @@ const API_URL="https://vinay-ai-studio-api.onrender.com";
 let token=localStorage.getItem("vinay_ai_token")||"";
 let currentUser=null;
 let projectImageUrls=[];
+let projectVideoUrls=[];
+let editorVideoUrl=null;
+let editorExportUrl=null;
+let editorExportBlob=null;
+let editorRecording=false;
+let editorRecorder=null;
+let editorStream=null;
+let editorStopHandler=null;
 
 try{currentUser=JSON.parse(localStorage.getItem("vinay_ai_user")||"null")}catch(e){currentUser=null}
 
@@ -283,12 +334,11 @@ if(!response.ok)throw new Error(result.message||result.error||"Request failed");
 return result;
 }
 
-async function uploadImageFile(file){
+async function uploadFile(file,allowedTypes,label){
 if(!token)throw new Error("Please login first.");
-if(!file)throw new Error("Please select an image.");
-const allowed=["image/jpeg","image/png","image/webp"];
-if(!allowed.includes(file.type))throw new Error("Only JPG, PNG and WEBP images are allowed.");
-if(file.size>50*1024*1024)throw new Error("Image size must be 50 MB or less.");
+if(!file)throw new Error("Please select a file.");
+if(!allowedTypes.includes(file.type))throw new Error("Unsupported "+label+" file type.");
+if(file.size>50*1024*1024)throw new Error(label+" size must be 50 MB or less.");
 const formData=new FormData();
 formData.append("file",file);
 const response=await fetch(API_URL+"/api/upload",{
@@ -298,9 +348,13 @@ body:formData
 });
 const result=await response.json().catch(()=>({}));
 if(!response.ok||!result.success||!result.file||!result.file.id){
-throw new Error(result.message||"Image upload failed.");
+throw new Error(result.message||label+" upload failed.");
 }
 return result.file;
+}
+
+async function uploadImageFile(file){
+return uploadFile(file,["image/jpeg","image/png","image/webp"],"Image");
 }
 
 async function registerUser(){
@@ -359,7 +413,8 @@ setStatus("authStatus","");
 function logoutUser(){
 token="";currentUser=null;
 localStorage.removeItem("vinay_ai_token");localStorage.removeItem("vinay_ai_user");
-clearProjectImageUrls();updateAccountUI();
+clearProjectImageUrls();clearProjectVideoUrls();closeVideoModal();
+updateAccountUI();
 setStatus("authStatus","You have logged out.");
 document.getElementById("projectList").innerHTML='<p class="empty">Login to view your projects.</p>';
 updateProjectCount(0);
@@ -399,7 +454,7 @@ prompt+="\n\n[VINAY_IMAGE_ID:"+uploadedFile.id+"]";
 setStatus(statusId,"Image uploaded. Saving project...");
 }
 await apiRequest("/api/projects","POST",{title,type,prompt,duration});
-setStatus(statusId,type==="image-to-video"?"Image uploaded securely and project saved successfully!":"Project saved successfully!");
+setStatus(statusId,"Project saved successfully!");
 if(type==="image-to-video"){
 document.getElementById("imageFile").value="";
 document.getElementById("imagePreview").style.display="none";
@@ -411,11 +466,15 @@ finally{if(saveButton)saveButton.disabled=false}
 }
 
 function getImageId(project){
-const prompt=String(project.prompt||"");
-const match=prompt.match(/\[VINAY_IMAGE_ID:([a-f0-9]{24})\]/i);
+const match=String(project.prompt||"").match(/\[VINAY_IMAGE_ID:([a-f0-9]{24})\]/i);
 if(match)return match[1];
-const oldMatch=prompt.match(/Uploaded Image ID:\s*([a-f0-9]{24})/i);
+const oldMatch=String(project.prompt||"").match(/Uploaded Image ID:\s*([a-f0-9]{24})/i);
 return oldMatch?oldMatch[1]:null;
+}
+
+function getVideoId(project){
+const match=String(project.prompt||"").match(/\[VINAY_VIDEO_ID:([a-f0-9]{24})\]/i);
+return match?match[1]:null;
 }
 
 function clearProjectImageUrls(){
@@ -423,14 +482,23 @@ projectImageUrls.forEach(url=>URL.revokeObjectURL(url));
 projectImageUrls=[];
 }
 
-async function loadProjectThumbnail(img,fileId){
-try{
+function clearProjectVideoUrls(){
+projectVideoUrls.forEach(url=>URL.revokeObjectURL(url));
+projectVideoUrls=[];
+}
+
+async function fetchUploadedMedia(fileId){
 const response=await fetch(API_URL+"/api/upload/"+encodeURIComponent(fileId),{
 headers:{Authorization:"Bearer "+token}
 });
-if(!response.ok)throw new Error("Image preview unavailable");
-const blob=await response.blob();
-if(!blob.type.startsWith("image/"))throw new Error("Uploaded file is not an image");
+if(!response.ok)throw new Error("Preview unavailable. Please refresh and try again.");
+return response.blob();
+}
+
+async function loadProjectThumbnail(img,fileId){
+try{
+const blob=await fetchUploadedMedia(fileId);
+if(!blob.type.startsWith("image/"))throw new Error("Uploaded file is not an image.");
 const url=URL.createObjectURL(blob);
 projectImageUrls.push(url);
 img.src=url;
@@ -442,12 +510,26 @@ if(placeholder)placeholder.textContent="🖼️";
 }
 }
 
-/* Load Projects with Edit and Delete buttons */
+async function playProjectVideo(fileId,button){
+if(!token){alert("Please login first.");return}
+button.disabled=true;
+const oldText=button.textContent;
+button.textContent="Loading...";
+try{
+const blob=await fetchUploadedMedia(fileId);
+if(!blob.type.startsWith("video/"))throw new Error("Uploaded file is not a video.");
+const url=URL.createObjectURL(blob);
+projectVideoUrls.push(url);
+openVideoModal(url);
+}catch(error){alert(error.message)}
+finally{button.disabled=false;button.textContent=oldText}
+}
+
 async function loadProjects(){
 const list=document.getElementById("projectList");
 if(!token){list.innerHTML='<p class="empty">Please login to view your projects.</p>';updateProjectCount(0);return}
 list.innerHTML='<p class="empty">Loading projects...</p>';
-clearProjectImageUrls();
+clearProjectImageUrls();clearProjectVideoUrls();
 try{
 const result=await apiRequest("/api/projects");
 const projects=Array.isArray(result)?result:(result.projects||result.data||[]);
@@ -457,7 +539,8 @@ list.innerHTML="";
 projects.forEach(project=>{
 const item=document.createElement("div");item.className="project";
 const details=document.createElement("div");details.className="project-info";
-const imageId=project.type==="image-to-video"?getImageId(project):null;
+const imageId=getImageId(project);
+const videoId=getVideoId(project);
 if(imageId){
 const img=document.createElement("img");
 img.className="project-thumb";img.alt="Project image preview";
@@ -470,7 +553,7 @@ loadProjectThumbnail(img,imageId).then(()=>{if(img.src)placeholder.style.display
 }else{
 const placeholder=document.createElement("div");
 placeholder.className="project-placeholder";
-placeholder.textContent=project.type==="text-to-video"?"🎬":"📁";
+placeholder.textContent=videoId?"🎥":project.type==="text-to-video"?"🎬":"📁";
 details.appendChild(placeholder);
 }
 const textBox=document.createElement("div");
@@ -482,6 +565,12 @@ textBox.appendChild(heading);textBox.appendChild(document.createElement("br"));t
 details.appendChild(textBox);
 
 const actions=document.createElement("div");actions.className="project-actions";
+if(videoId){
+const play=document.createElement("button");
+play.className="secondary";play.textContent="▶ Preview";
+play.onclick=()=>playProjectVideo(videoId,play);
+actions.appendChild(play);
+}
 const edit=document.createElement("button");
 edit.className="edit-btn";edit.textContent="✏️ Edit";
 edit.onclick=()=>openEditModal(project);
@@ -497,16 +586,18 @@ const message=document.createElement("p");message.className="empty";message.text
 }
 }
 
-/* Open Edit Popup */
 function openEditModal(project){
 if(!project||!project._id){alert("Project information is missing.");return}
 document.getElementById("editProjectId").value=project._id;
 document.getElementById("editProjectTitle").value=project.title||"";
 let prompt=String(project.prompt||"");
-// Hide the internal image ID marker from the editable prompt.
-// The backend preserves this marker when the project is updated.
-prompt=prompt.replace(/\s*\[VINAY_IMAGE_ID:[a-f0-9]{24}\]/ig,"");
+const markers=[];
+const markerRegex=/\[VINAY_(?:IMAGE|VIDEO)_ID:[a-f0-9]{24}\]/ig;
+let match;
+while((match=markerRegex.exec(prompt))!==null)markers.push(match[0]);
+prompt=prompt.replace(markerRegex,"");
 prompt=prompt.replace(/\s*Uploaded Image ID:\s*[a-f0-9]{24}/ig,"");
+document.getElementById("editProjectMarkers").value=markers.join("\n");
 document.getElementById("editProjectPrompt").value=prompt.trim();
 document.getElementById("editProjectStatus").textContent="";
 document.getElementById("editProjectStatus").style.color="#16c784";
@@ -516,6 +607,7 @@ document.getElementById("editModal").style.display="flex";
 function closeEditModal(){
 document.getElementById("editModal").style.display="none";
 document.getElementById("editProjectId").value="";
+document.getElementById("editProjectMarkers").value="";
 document.getElementById("editProjectStatus").textContent="";
 }
 
@@ -523,19 +615,18 @@ function handleEditModalBackdrop(event){
 if(event.target.id==="editModal")closeEditModal();
 }
 
-/* Save edited project through backend PUT API */
 async function updateProject(){
 const id=document.getElementById("editProjectId").value;
 const title=document.getElementById("editProjectTitle").value.trim();
-const prompt=document.getElementById("editProjectPrompt").value.trim();
+let prompt=document.getElementById("editProjectPrompt").value.trim();
+const markers=document.getElementById("editProjectMarkers").value.trim();
 const button=document.getElementById("updateProjectBtn");
 const status=document.getElementById("editProjectStatus");
 if(!id){status.textContent="Project ID is missing.";status.style.color="#ff8290";return}
 if(!title){status.textContent="Please enter a project title.";status.style.color="#ff8290";return}
 if(!prompt){status.textContent="Please enter a project prompt or description.";status.style.color="#ff8290";return}
-button.disabled=true;
-status.textContent="Updating project...";
-status.style.color="#16c784";
+if(markers)prompt+="\n\n"+markers;
+button.disabled=true;status.textContent="Updating project...";status.style.color="#16c784";
 try{
 const result=await apiRequest("/api/projects/"+encodeURIComponent(id),"PUT",{title,prompt});
 status.textContent=result.message||"Project updated successfully!";
@@ -545,9 +636,7 @@ setTimeout(()=>closeEditModal(),700);
 }catch(error){
 status.textContent=error.message||"Could not update project.";
 status.style.color="#ff8290";
-}finally{
-button.disabled=false;
-}
+}finally{button.disabled=false}
 }
 
 async function deleteProject(id){
@@ -563,12 +652,9 @@ const preview=document.getElementById("imagePreview");
 const file=input.files&&input.files[0];
 if(!file){preview.style.display="none";preview.removeAttribute("src");return}
 if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-alert("Please select a JPG, PNG or WEBP image.");
-input.value="";preview.style.display="none";return;
+alert("Please select a JPG, PNG or WEBP image.");input.value="";preview.style.display="none";return;
 }
-if(file.size>50*1024*1024){
-alert("Image size must be 50 MB or less.");input.value="";preview.style.display="none";return;
-}
+if(file.size>50*1024*1024){alert("Image size must be 50 MB or less.");input.value="";preview.style.display="none";return}
 const reader=new FileReader();
 reader.onload=event=>{preview.src=event.target.result;preview.style.display="block"};
 reader.readAsDataURL(file);
@@ -583,17 +669,38 @@ document.getElementById("imageModal").style.display="none";
 document.getElementById("modalImage").removeAttribute("src");
 }
 
+function openVideoModal(src){
+const video=document.getElementById("modalVideo");
+video.src=src;
+document.getElementById("videoModal").style.display="flex";
+video.play().catch(()=>{});
+}
+function closeVideoModal(){
+const video=document.getElementById("modalVideo");
+video.pause();video.removeAttribute("src");video.load();
+document.getElementById("videoModal").style.display="none";
+}
+
 /* VIDEO EDITOR */
-let editorVideoUrl=null,editorRecording=false,editorRecorder=null,editorStream=null,editorStopHandler=null;
 const editorVideo=document.getElementById("editorVideo");
 const editorTimeline=document.getElementById("editorTimeline");
 
 document.getElementById("editorVideoFile").addEventListener("change",function(event){
 const file=event.target.files&&event.target.files[0];if(!file)return;
-if(!file.type.startsWith("video/")){alert("Please select a valid video file.");event.target.value="";return}
+if(!["video/mp4","video/webm"].includes(file.type)){
+alert("Please select an MP4 or WebM video.");event.target.value="";return;
+}
+if(file.size>50*1024*1024){
+alert("Video must be 50 MB or less.");event.target.value="";return;
+}
 if(editorVideoUrl)URL.revokeObjectURL(editorVideoUrl);
-editorVideoUrl=URL.createObjectURL(file);editorVideo.src=editorVideoUrl;editorVideo.style.display="block";editorVideo.load();
+editorVideoUrl=URL.createObjectURL(file);
+editorVideo.src=editorVideoUrl;editorVideo.style.display="block";editorVideo.load();
+editorExportBlob=null;
+if(editorExportUrl){URL.revokeObjectURL(editorExportUrl);editorExportUrl=null}
 document.getElementById("editorDownload").style.display="none";
+document.getElementById("saveEditedVideoBtn").disabled=true;
+setStatus("saveEditedVideoStatus","Export your trimmed video before saving it.");
 document.getElementById("editorStatus").textContent="";
 document.getElementById("editorInfo").textContent="Loading video information...";
 editorVideo.onloadedmetadata=function(){
@@ -602,7 +709,7 @@ if(!Number.isFinite(duration)){document.getElementById("editorInfo").textContent
 document.getElementById("editorStart").value=0;
 document.getElementById("editorEnd").value=duration.toFixed(1);
 editorTimeline.max=duration;editorTimeline.value=0;
-document.getElementById("editorInfo").textContent="Video loaded successfully. Duration: "+duration.toFixed(1)+" seconds. File size: "+(file.size/(1024*1024)).toFixed(2)+" MB.";
+document.getElementById("editorInfo").textContent="Video loaded. Duration: "+duration.toFixed(1)+" seconds. File size: "+(file.size/(1024*1024)).toFixed(2)+" MB.";
 };
 });
 
@@ -611,9 +718,14 @@ if(!Number.isFinite(editorVideo.duration))return;
 editorTimeline.value=editorVideo.currentTime;
 document.getElementById("editorCurrentTime").textContent="Current position: "+editorVideo.currentTime.toFixed(1)+" / "+editorVideo.duration.toFixed(1)+" seconds";
 });
-editorTimeline.addEventListener("input",function(){if(editorVideo.src&&Number.isFinite(editorVideo.duration))editorVideo.currentTime=Number(editorTimeline.value)});
+editorTimeline.addEventListener("input",function(){
+if(editorVideo.src&&Number.isFinite(editorVideo.duration))editorVideo.currentTime=Number(editorTimeline.value);
+});
 
-function editorPlay(){if(!editorVideo.src){alert("Please upload a video first.");return}editorVideo.play().catch(()=>{document.getElementById("editorStatus").textContent="Could not play this video in your browser."})}
+function editorPlay(){
+if(!editorVideo.src){alert("Please upload a video first.");return}
+editorVideo.play().catch(()=>{document.getElementById("editorStatus").textContent="Could not play this video in your browser."});
+}
 function editorPause(){editorVideo.pause()}
 function editorGoStart(){if(!editorVideo.src)return;editorVideo.pause();editorVideo.currentTime=0}
 function editorSetStart(){if(!editorVideo.src){alert("Please upload a video first.");return}document.getElementById("editorStart").value=editorVideo.currentTime.toFixed(1)}
@@ -632,10 +744,13 @@ try{
 const trim=editorGetTrim();editorVideo.pause();
 const startPlayback=function(){
 editorVideo.removeEventListener("seeked",startPlayback);
-editorVideo.ontimeupdate=function(){if(editorVideo.currentTime>=trim.end){editorVideo.pause();editorVideo.ontimeupdate=null}};
+editorVideo.ontimeupdate=function(){
+if(editorVideo.currentTime>=trim.end){editorVideo.pause();editorVideo.ontimeupdate=null}
+};
 editorVideo.play().catch(()=>{document.getElementById("editorStatus").textContent="Could not preview this clip."});
 };
-editorVideo.addEventListener("seeked",startPlayback,{once:true});editorVideo.currentTime=trim.start;
+editorVideo.addEventListener("seeked",startPlayback,{once:true});
+editorVideo.currentTime=trim.start;
 }catch(error){alert(error.message)}
 }
 
@@ -646,38 +761,50 @@ const button=document.getElementById("editorExportBtn");
 const download=document.getElementById("editorDownload");
 try{
 const trim=editorGetTrim();
-if(typeof editorVideo.captureStream!=="function")throw new Error("This browser does not support video capture. Try a supported desktop browser.");
+if(typeof editorVideo.captureStream!=="function")throw new Error("This browser does not support video capture. Try a supported browser.");
 if(typeof MediaRecorder==="undefined")throw new Error("Media recording is not supported by this browser.");
 const mimeType=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(type=>MediaRecorder.isTypeSupported(type));
 if(!mimeType)throw new Error("No supported WebM export format was found.");
-editorRecording=true;button.disabled=true;download.style.display="none";status.textContent="Preparing video export... Keep this page open.";
+editorRecording=true;button.disabled=true;download.style.display="none";
+document.getElementById("saveEditedVideoBtn").disabled=true;
+editorExportBlob=null;
+status.textContent="Preparing video export... Keep this page open.";
 editorVideo.pause();
 await new Promise((resolve,reject)=>{
 if(Math.abs(editorVideo.currentTime-trim.start)<0.05){resolve();return}
 const timeout=setTimeout(()=>{editorVideo.removeEventListener("seeked",onSeeked);reject(new Error("Could not move to the selected start time."))},10000);
 function onSeeked(){clearTimeout(timeout);resolve()}
-editorVideo.addEventListener("seeked",onSeeked,{once:true});editorVideo.currentTime=trim.start;
+editorVideo.addEventListener("seeked",onSeeked,{once:true});
+editorVideo.currentTime=trim.start;
 });
 editorStream=editorVideo.captureStream();
 if(!editorStream.getVideoTracks().length)throw new Error("Could not capture video stream.");
-const chunks=[];editorRecorder=new MediaRecorder(editorStream,{mimeType});
+const chunks=[];
+editorRecorder=new MediaRecorder(editorStream,{mimeType});
 const recordingFinished=new Promise((resolve,reject)=>{
 editorRecorder.ondataavailable=event=>{if(event.data&&event.data.size>0)chunks.push(event.data)};
 editorRecorder.onstop=resolve;
 editorRecorder.onerror=()=>reject(new Error("Video recording failed."));
 });
 editorStopHandler=function(){
-if(editorVideo.currentTime>=trim.end&&editorRecorder&&editorRecorder.state==="recording"){editorVideo.pause();editorRecorder.stop()}
+if(editorVideo.currentTime>=trim.end&&editorRecorder&&editorRecorder.state==="recording"){
+editorVideo.pause();editorRecorder.stop();
+}
 };
 editorVideo.addEventListener("timeupdate",editorStopHandler);
 editorRecorder.start(250);
-try{await editorVideo.play()}catch(playError){if(editorRecorder.state==="recording")editorRecorder.stop();throw new Error("Video playback could not start for export.")}
+try{await editorVideo.play()}
+catch(playError){if(editorRecorder.state==="recording")editorRecorder.stop();throw new Error("Video playback could not start for export.")}
 await recordingFinished;
 const blob=new Blob(chunks,{type:mimeType});
 if(!blob.size)throw new Error("Exported video is empty. Please try again.");
-const downloadUrl=URL.createObjectURL(blob);
-download.href=downloadUrl;download.style.display="inline-block";
-status.textContent="Export finished. Your trimmed WebM video is ready to download.";
+editorExportBlob=blob;
+if(editorExportUrl)URL.revokeObjectURL(editorExportUrl);
+editorExportUrl=URL.createObjectURL(blob);
+download.href=editorExportUrl;download.style.display="inline-block";
+document.getElementById("saveEditedVideoBtn").disabled=false;
+status.textContent="Export finished. Size: "+(blob.size/(1024*1024)).toFixed(2)+" MB. You can download or save it to My Projects.";
+setStatus("saveEditedVideoStatus","Your exported video is ready to save.");
 }catch(error){status.textContent=error.message}
 finally{
 if(editorStopHandler){editorVideo.removeEventListener("timeupdate",editorStopHandler);editorStopHandler=null}
@@ -686,12 +813,49 @@ editorRecording=false;editorRecorder=null;button.disabled=false;editorVideo.onti
 }
 }
 
+async function saveEditedVideo(){
+if(!token){alert("Please login first.");showPage("account");return}
+if(!editorExportBlob){setStatus("saveEditedVideoStatus","Please export your video first.",true);return}
+if(editorExportBlob.size>50*1024*1024){
+setStatus("saveEditedVideoStatus","Exported video is larger than the server's 50 MB upload limit. Please export a shorter or smaller video.",true);return;
+}
+const title=document.getElementById("editedVideoTitle").value.trim();
+if(!title){setStatus("saveEditedVideoStatus","Please enter a project title.",true);return}
+const button=document.getElementById("saveEditedVideoBtn");
+button.disabled=true;
+try{
+setStatus("saveEditedVideoStatus","Uploading your edited video securely...");
+const file=new File([editorExportBlob],"vinay-edited-video.webm",{type:"video/webm"});
+const uploaded=await uploadFile(file,["video/mp4","video/webm"],"Video");
+setStatus("saveEditedVideoStatus","Video uploaded. Saving project...");
+const duration=Math.max(1,Math.round(Number(document.getElementById("editorEnd").value)-Number(document.getElementById("editorStart").value)));
+const marker="[VINAY_VIDEO_ID:"+uploaded.id+"]";
+await apiRequest("/api/projects","POST",{
+title,
+type:"video-upload",
+prompt:"Edited video uploaded securely. "+marker,
+duration
+});
+setStatus("saveEditedVideoStatus","Your edited video has been saved to My Projects!");
+await loadProjects();
+}catch(error){
+setStatus("saveEditedVideoStatus",error.message,true);
+}finally{button.disabled=false}
+}
+
 function restoreLogin(){
 try{currentUser=JSON.parse(localStorage.getItem("vinay_ai_user")||"null")}catch(e){currentUser=null}
 token=localStorage.getItem("vinay_ai_token")||"";
 updateAccountUI();
 if(token)loadProjects();
 }
+
+window.addEventListener("beforeunload",function(){
+clearProjectImageUrls();clearProjectVideoUrls();
+if(editorVideoUrl)URL.revokeObjectURL(editorVideoUrl);
+if(editorExportUrl)URL.revokeObjectURL(editorExportUrl);
+});
+
 restoreLogin();
 </script>
 </body>
