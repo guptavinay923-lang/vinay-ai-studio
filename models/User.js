@@ -26,6 +26,14 @@ const userSchema = new mongoose.Schema(
       enum: ["user", "admin"],
       default: "user"
     },
+    resetPasswordToken: {
+      type: String,
+      default: undefined
+    },
+    resetPasswordExpires: {
+      type: Date,
+      default: undefined
+    },
     createdAt: {
       type: Date,
       default: Date.now
