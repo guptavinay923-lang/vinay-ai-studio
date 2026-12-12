@@ -4,6 +4,24 @@ const User = require("../models/User");
 
 async function authMiddleware(req, res, next) {
   try {
+    const ownerEmail = (process.env.OWNER_EMAIL || "")
+      .trim()
+      .toLowerCase();
+
+    if (!ownerEmail) {
+      return res.status(503).json({
+        success: false,
+        message: "Owner account is not configured."
+      });
+    }
+
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({
+        success: false,
+        message: "Server security is not configured."
+      });
+    }
+
     const authorization = req.headers.authorization;
 
     if (!authorization || !authorization.startsWith("Bearer ")) {
@@ -14,14 +32,6 @@ async function authMiddleware(req, res, next) {
     }
 
     const token = authorization.split(" ")[1];
-
-    if (!process.env.JWT_SECRET) {
-      return res.status(500).json({
-        success: false,
-        message: "Server security is not configured."
-      });
-    }
-
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     if (!decoded.id) {
@@ -31,12 +41,23 @@ async function authMiddleware(req, res, next) {
       });
     }
 
-    const user = await User.findById(decoded.id).select("_id name email role");
+    const user = await User.findById(decoded.id)
+      .select("_id name email role");
 
     if (!user) {
       return res.status(401).json({
         success: false,
         message: "User account not found."
+      });
+    }
+
+    if (
+      user.email.trim().toLowerCase() !== ownerEmail ||
+      user.role !== "admin"
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. This is a private owner-only platform."
       });
     }
 
@@ -47,7 +68,8 @@ async function authMiddleware(req, res, next) {
       role: user.role
     };
 
-    next();
+    return next();
+
   } catch (error) {
     return res.status(401).json({
       success: false,
