@@ -63,6 +63,7 @@ button{cursor:pointer}
   border-radius:9px;
   margin:3px 0;
   text-align:left;
+  text-decoration:none;
 }
 .nav-btn:hover,.nav-btn.active{
   background:#202b43;
@@ -219,10 +220,42 @@ select option{background:#101827}
   margin-top:35px;
   font-size:13px;
 }
-.empty{
-  color:var(--muted);
-  padding:20px 0;
+.empty{color:var(--muted);padding:20px 0}
+
+/* VIDEO EDITOR */
+.editor-video{
+  width:100%;
+  max-height:420px;
+  background:#000;
+  border-radius:10px;
+  margin-top:12px;
 }
+.editor-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:14px;
+}
+.editor-actions button{margin:0}
+.editor-time{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+.editor-download{
+  display:inline-block;
+  margin-top:15px;
+  color:#a994ff;
+  font-weight:bold;
+  text-decoration:none;
+}
+.editor-download:hover{text-decoration:underline}
+.editor-range{
+  width:100%;
+  accent-color:var(--purple);
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+
 @media(max-width:900px){
   .sidebar{transform:translateX(-100%);transition:.25s}
   .sidebar.open{transform:translateX(0)}
@@ -233,7 +266,7 @@ select option{background:#101827}
 @media(max-width:600px){
   .content{padding:18px}
   .topbar{padding:0 14px}
-  .grid,.two{grid-template-columns:1fr}
+  .grid,.two,.editor-time{grid-template-columns:1fr}
   h1{font-size:23px}
   .youtube{font-size:12px}
   .project{align-items:flex-start;flex-direction:column}
@@ -262,7 +295,7 @@ select option{background:#101827}
   <button class="nav-btn" onclick="showPage('settings',this)">⚙️ Settings</button>
 
   <div class="nav-label">COMMUNITY</div>
-  <a class="nav-btn" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank">▶ YouTube Channel</a>
+  <a class="nav-btn" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener">▶ YouTube Channel</a>
 </aside>
 
 <main class="main">
@@ -272,7 +305,7 @@ select option{background:#101827}
     <strong>VINAY AI STUDIO</strong>
   </div>
   <div class="top-actions">
-    <a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank">▶ YouTube</a>
+    <a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener">▶ YouTube</a>
     <div class="avatar" id="avatar">V</div>
   </div>
 </header>
@@ -380,7 +413,7 @@ select option{background:#101827}
         <option>Other</option>
       </select>
     </div>
-    <div class="notice">Your project details will be saved to your account. Actual AI video generation will require an active AI provider integration.</div>
+    <div class="notice">Your project details will be saved to your account. Actual AI video generation requires an active AI provider integration.</div>
     <button class="primary" onclick="generateProject('text-to-video')">Create Project</button>
     <div class="status" id="createStatus"></div>
   </div>
@@ -485,13 +518,74 @@ select option{background:#101827}
   </div>
 </section>
 
+<!-- WORKING BASIC VIDEO EDITOR -->
 <section class="page" id="editor">
   <h1>Video Editor</h1>
-  <p class="subtitle">Your video editing workspace.</p>
+  <p class="subtitle">Upload, preview, select and export a video clip.</p>
+
   <div class="card">
-    <h3>Editing Tools</h3>
-    <p>Video editing, timeline, transitions, subtitles and export integration are planned for a later development stage.</p>
-    <div class="notice">The editor interface is not connected to a working video editing engine yet.</div>
+    <h3>1. Upload Video</h3>
+    <div class="field">
+      <label>Select video from your device</label>
+      <input type="file" id="editorVideoFile" accept="video/*">
+    </div>
+
+    <video id="editorVideo" class="editor-video" controls playsinline style="display:none"></video>
+
+    <div class="notice" id="editorInfo">
+      Select a video file to start editing. Your video stays in this browser and is not uploaded to the server.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2. Video Timeline</h3>
+    <p id="editorCurrentTime">Current position: 0.0 seconds</p>
+    <input type="range" class="editor-range" id="editorTimeline"
+      min="0" max="100" value="0" step="0.1">
+
+    <div class="editor-actions">
+      <button class="secondary" onclick="editorPlay()">▶ Play</button>
+      <button class="secondary" onclick="editorPause()">⏸ Pause</button>
+      <button class="secondary" onclick="editorGoStart()">↤ Start</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>3. Trim Video</h3>
+    <div class="editor-time">
+      <div class="field">
+        <label>Start Time (seconds)</label>
+        <input type="number" id="editorStart" min="0" value="0" step="0.1">
+        <button class="secondary" style="margin-top:8px" onclick="editorSetStart()">Set Start Here</button>
+      </div>
+      <div class="field">
+        <label>End Time (seconds)</label>
+        <input type="number" id="editorEnd" min="0" value="0" step="0.1">
+        <button class="secondary" style="margin-top:8px" onclick="editorSetEnd()">Set End Here</button>
+      </div>
+    </div>
+
+    <button class="primary" onclick="editorPreviewTrim()">Preview Selected Clip</button>
+    <div class="notice">
+      Choose the start and end points in seconds. Preview Trim plays only the selected section.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>4. Export Edited Video</h3>
+    <button class="primary" id="editorExportBtn" onclick="editorExport()">
+      Export Trimmed Video
+    </button>
+    <p id="editorStatus" class="status">
+      Upload a video and choose a trim section before exporting.
+    </p>
+    <a id="editorDownload" class="editor-download"
+      style="display:none" download="vinay-edited-video.webm">
+      ⬇ Download Edited Video
+    </a>
+    <div class="notice">
+      Browser-based export uses WebM recording. Export support and quality depend on your browser and device. Keep this page open while exporting.
+    </div>
   </div>
 </section>
 
@@ -564,7 +658,7 @@ select option{background:#101827}
     <p>Premium AI video creation workspace.</p>
     <p>Backend: Connected API endpoint configured.</p>
     <p>Database: MongoDB Atlas integration configured on the server.</p>
-    <a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank">Visit YouTube Channel</a>
+    <a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener">Visit YouTube Channel</a>
   </div>
 </section>
 
@@ -573,7 +667,7 @@ select option{background:#101827}
 <footer class="footer">
   VINAY AI STUDIO · Create Without Limits
   <br><br>
-  <a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank">YouTube Channel</a>
+  <a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener">YouTube Channel</a>
 </footer>
 </main>
 </div>
@@ -672,8 +766,8 @@ async function registerUser(){
     return;
   }
 
-  if(password.length < 6){
-    setStatus("authStatus","Password must be at least 6 characters.",true);
+  if(password.length < 8){
+    setStatus("authStatus","Password must be at least 8 characters.",true);
     return;
   }
 
@@ -725,7 +819,6 @@ async function loginUser(){
 
 function saveLogin(result){
   token = result.token;
-
   currentUser = result.user || result.data?.user || null;
 
   localStorage.setItem("vinay_ai_token",token);
@@ -926,6 +1019,295 @@ function previewImage(input){
   };
 
   reader.readAsDataURL(file);
+}
+
+/* VIDEO EDITOR JAVASCRIPT */
+
+let editorVideoUrl = null;
+let editorRecording = false;
+let editorRecorder = null;
+let editorStream = null;
+let editorStopHandler = null;
+
+const editorVideo = document.getElementById("editorVideo");
+const editorTimeline = document.getElementById("editorTimeline");
+
+document.getElementById("editorVideoFile").addEventListener("change",function(event){
+  const file = event.target.files && event.target.files[0];
+
+  if(!file) return;
+
+  if(!file.type.startsWith("video/")){
+    alert("Please select a valid video file.");
+    event.target.value = "";
+    return;
+  }
+
+  if(editorVideoUrl){
+    URL.revokeObjectURL(editorVideoUrl);
+  }
+
+  editorVideoUrl = URL.createObjectURL(file);
+  editorVideo.src = editorVideoUrl;
+  editorVideo.style.display = "block";
+  editorVideo.load();
+
+  document.getElementById("editorDownload").style.display = "none";
+  document.getElementById("editorStatus").textContent = "";
+  document.getElementById("editorInfo").textContent = "Loading video information...";
+
+  editorVideo.onloadedmetadata = function(){
+    const duration = editorVideo.duration;
+
+    if(!Number.isFinite(duration)){
+      document.getElementById("editorInfo").textContent =
+        "Could not read this video's duration.";
+      return;
+    }
+
+    document.getElementById("editorStart").value = 0;
+    document.getElementById("editorEnd").value = duration.toFixed(1);
+    editorTimeline.max = duration;
+    editorTimeline.value = 0;
+
+    document.getElementById("editorInfo").textContent =
+      "Video loaded successfully. Duration: " + duration.toFixed(1) +
+      " seconds. File size: " + (file.size / (1024 * 1024)).toFixed(2) + " MB.";
+  };
+});
+
+editorVideo.addEventListener("timeupdate",function(){
+  if(!Number.isFinite(editorVideo.duration)) return;
+
+  editorTimeline.value = editorVideo.currentTime;
+  document.getElementById("editorCurrentTime").textContent =
+    "Current position: " + editorVideo.currentTime.toFixed(1) +
+    " / " + editorVideo.duration.toFixed(1) + " seconds";
+});
+
+editorTimeline.addEventListener("input",function(){
+  if(editorVideo.src && Number.isFinite(editorVideo.duration)){
+    editorVideo.currentTime = Number(editorTimeline.value);
+  }
+});
+
+function editorPlay(){
+  if(!editorVideo.src){
+    alert("Please upload a video first.");
+    return;
+  }
+  editorVideo.play().catch(() => {
+    document.getElementById("editorStatus").textContent =
+      "Could not play this video in your browser.";
+  });
+}
+
+function editorPause(){
+  editorVideo.pause();
+}
+
+function editorGoStart(){
+  if(!editorVideo.src) return;
+  editorVideo.pause();
+  editorVideo.currentTime = 0;
+}
+
+function editorSetStart(){
+  if(!editorVideo.src){
+    alert("Please upload a video first.");
+    return;
+  }
+  document.getElementById("editorStart").value =
+    editorVideo.currentTime.toFixed(1);
+}
+
+function editorSetEnd(){
+  if(!editorVideo.src){
+    alert("Please upload a video first.");
+    return;
+  }
+  document.getElementById("editorEnd").value =
+    editorVideo.currentTime.toFixed(1);
+}
+
+function editorGetTrim(){
+  if(!editorVideo.src || !Number.isFinite(editorVideo.duration)){
+    throw new Error("Please upload a video first.");
+  }
+
+  const start = Number(document.getElementById("editorStart").value);
+  const end = Number(document.getElementById("editorEnd").value);
+
+  if(!Number.isFinite(start) || !Number.isFinite(end) ||
+     start < 0 || end > editorVideo.duration || end <= start){
+    throw new Error("Please enter valid start and end times.");
+  }
+
+  return {start,end};
+}
+
+function editorPreviewTrim(){
+  try{
+    const trim = editorGetTrim();
+
+    editorVideo.pause();
+
+    const startPlayback = function(){
+      editorVideo.removeEventListener("seeked",startPlayback);
+
+      editorVideo.ontimeupdate = function(){
+        if(editorVideo.currentTime >= trim.end){
+          editorVideo.pause();
+          editorVideo.ontimeupdate = null;
+        }
+      };
+
+      editorVideo.play().catch(() => {
+        document.getElementById("editorStatus").textContent =
+          "Could not preview this clip.";
+      });
+    };
+
+    editorVideo.addEventListener("seeked",startPlayback,{once:true});
+    editorVideo.currentTime = trim.start;
+
+  }catch(error){
+    alert(error.message);
+  }
+}
+
+async function editorExport(){
+  if(editorRecording) return;
+
+  const status = document.getElementById("editorStatus");
+  const button = document.getElementById("editorExportBtn");
+  const download = document.getElementById("editorDownload");
+
+  try{
+    const trim = editorGetTrim();
+
+    if(typeof editorVideo.captureStream !== "function"){
+      throw new Error("This browser does not support video capture. Try a supported desktop browser.");
+    }
+
+    if(typeof MediaRecorder === "undefined"){
+      throw new Error("Media recording is not supported by this browser.");
+    }
+
+    const mimeType = [
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm"
+    ].find(type => MediaRecorder.isTypeSupported(type));
+
+    if(!mimeType){
+      throw new Error("No supported WebM export format was found.");
+    }
+
+    editorRecording = true;
+    button.disabled = true;
+    download.style.display = "none";
+    status.textContent = "Preparing video export... Keep this page open.";
+
+    editorVideo.pause();
+
+    await new Promise((resolve,reject) => {
+      if(Math.abs(editorVideo.currentTime - trim.start) < 0.05){
+        resolve();
+        return;
+      }
+
+      const timeout = setTimeout(() => {
+        editorVideo.removeEventListener("seeked",onSeeked);
+        reject(new Error("Could not move to the selected start time."));
+      },10000);
+
+      function onSeeked(){
+        clearTimeout(timeout);
+        resolve();
+      }
+
+      editorVideo.addEventListener("seeked",onSeeked,{once:true});
+      editorVideo.currentTime = trim.start;
+    });
+
+    editorStream = editorVideo.captureStream();
+
+    if(!editorStream.getVideoTracks().length){
+      throw new Error("Could not capture video stream.");
+    }
+
+    const chunks = [];
+    editorRecorder = new MediaRecorder(editorStream,{mimeType});
+
+    const recordingFinished = new Promise((resolve,reject) => {
+      editorRecorder.ondataavailable = function(event){
+        if(event.data && event.data.size > 0){
+          chunks.push(event.data);
+        }
+      };
+
+      editorRecorder.onstop = resolve;
+      editorRecorder.onerror = function(){
+        reject(new Error("Video recording failed."));
+      };
+    });
+
+    editorStopHandler = function(){
+      if(editorVideo.currentTime >= trim.end &&
+         editorRecorder &&
+         editorRecorder.state === "recording"){
+        editorVideo.pause();
+        editorRecorder.stop();
+      }
+    };
+
+    editorVideo.addEventListener("timeupdate",editorStopHandler);
+
+    editorRecorder.start(250);
+
+    try{
+      await editorVideo.play();
+    }catch(playError){
+      if(editorRecorder.state === "recording"){
+        editorRecorder.stop();
+      }
+      throw new Error("Video playback could not start for export.");
+    }
+
+    await recordingFinished;
+
+    const blob = new Blob(chunks,{type:mimeType});
+
+    if(!blob.size){
+      throw new Error("Exported video is empty. Please try again.");
+    }
+
+    const downloadUrl = URL.createObjectURL(blob);
+
+    download.href = downloadUrl;
+    download.style.display = "inline-block";
+    status.textContent =
+      "Export finished. Your trimmed WebM video is ready to download.";
+
+  }catch(error){
+    status.textContent = error.message;
+  }finally{
+    if(editorStopHandler){
+      editorVideo.removeEventListener("timeupdate",editorStopHandler);
+      editorStopHandler = null;
+    }
+
+    if(editorStream){
+      editorStream.getTracks().forEach(track => track.stop());
+      editorStream = null;
+    }
+
+    editorRecording = false;
+    editorRecorder = null;
+    button.disabled = false;
+    editorVideo.ontimeupdate = null;
+  }
 }
 
 function restoreLogin(){
