@@ -40,6 +40,12 @@ padding:0 27px;background:#0d0d1b
 }
 .menu-btn{display:none}
 .top-actions{display:flex;align-items:center;gap:12px}
+.youtube-header{
+color:#ff5555;text-decoration:none;font-weight:bold;
+font-size:13px;padding:9px 12px;border:1px solid #632c36;
+border-radius:9px;white-space:nowrap
+}
+.youtube-header:hover{background:#35151d}
 .avatar{
 width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
 background:linear-gradient(135deg,#8b5cf6,#3b82f6);font-weight:bold
@@ -116,6 +122,18 @@ background:#211d38;border:1px solid #493b72;padding:12px;
 border-radius:10px;color:#c9c1ec;font-size:12px;line-height:1.6;margin-top:15px
 }
 .footer{text-align:center;color:#77758e;font-size:12px;padding:30px}
+.youtube-footer{
+display:inline-block;background:#e62117;color:white;
+padding:12px 22px;border-radius:9px;text-decoration:none;
+font-weight:bold;margin-bottom:15px
+}
+.youtube-footer:hover{background:#c51d15}
+.youtube-sidebar{
+display:block;padding:13px 12px;color:#ff5555;
+text-decoration:none;border-radius:10px;font-size:13px;
+font-weight:bold
+}
+.youtube-sidebar:hover{background:#282044;color:white}
 .toast{
 display:none;position:fixed;bottom:20px;left:50%;
 transform:translateX(-50%);background:#292044;
@@ -137,7 +155,7 @@ border-radius:10px;z-index:99;font-size:13px;width:max-content;max-width:90%
 .hero{padding:21px}.hero h1{font-size:24px}
 .grid{grid-template-columns:1fr 1fr;gap:9px}
 .tool-card{padding:13px}.two{grid-template-columns:1fr}
-.top-actions .small{display:none}
+.youtube-header{font-size:11px;padding:8px}
 }
 </style>
 </head>
@@ -167,6 +185,14 @@ border-radius:10px;z-index:99;font-size:13px;width:max-content;max-width:90%
 <button onclick="showPage('account',this)">👤 My Account</button>
 <button onclick="showPage('settings',this)">⚙️ Settings</button>
 </div>
+
+<div class="nav-title">MY YOUTUBE CHANNEL</div>
+<a class="youtube-sidebar"
+href="https://www.youtube.com/@VinayAnimationStudio"
+target="_blank" rel="noopener noreferrer">
+▶ Vinay Animation Studio
+</a>
+
 <div class="notice">Your creative world starts here.<br>VINAY AI STUDIO</div>
 </aside>
 
@@ -177,6 +203,9 @@ border-radius:10px;z-index:99;font-size:13px;width:max-content;max-width:90%
 <strong>AI CREATION WORKSPACE</strong>
 </div>
 <div class="top-actions">
+<a class="youtube-header"
+href="https://www.youtube.com/@VinayAnimationStudio"
+target="_blank" rel="noopener noreferrer">▶ YouTube</a>
 <span class="small">Welcome Creator</span>
 <div class="avatar">V</div>
 </div>
@@ -243,7 +272,8 @@ border-radius:10px;z-index:99;font-size:13px;width:max-content;max-width:90%
 <option value="15">15 Seconds</option><option value="30">30 Seconds</option>
 <option value="60">1 Minute</option><option value="120">2 Minutes</option>
 <option value="180">3 Minutes</option><option value="300">5 Minutes</option>
-</select></div>
+</select>
+</div>
 </div>
 <div class="two">
 <div class="field"><label>Aspect Ratio</label>
@@ -361,6 +391,12 @@ border-radius:10px;z-index:99;font-size:13px;width:max-content;max-width:90%
 </div>
 
 <footer class="footer">
+<a class="youtube-footer"
+href="https://www.youtube.com/@VinayAnimationStudio"
+target="_blank" rel="noopener noreferrer">
+▶ Subscribe to Vinay Animation Studio
+</a>
+<br>
 © 2026 VINAY AI STUDIO. All Rights Reserved.<br>
 Create Anything. Imagine Everything.
 </footer>
