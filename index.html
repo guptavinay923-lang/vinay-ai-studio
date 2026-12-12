@@ -74,8 +74,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .edit-box h2{margin:0 0 8px}
 .edit-buttons{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 .edit-status{font-size:14px;margin-top:12px;line-height:1.5}
-
-/* AI ASSISTANT */
 .chat-card{padding:0;overflow:hidden}
 .chat-heading{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .chat-heading h2{margin:0}
@@ -240,7 +238,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 </section>
 
-<!-- AI ASSISTANT PAGE -->
 <section class="page" id="chat">
 <h1>🤖 VINAY AI Assistant</h1>
 <p class="subtitle">आपका अपना AI सहायक — सवाल पूछें, कहानी लिखवाएँ और YouTube के लिए मदद लें।</p>
@@ -330,6 +327,7 @@ let projectImageUrls=[],projectVideoUrls=[];
 let editorVideoUrl=null,editorExportUrl=null,editorExportBlob=null;
 let editorRecording=false,editorRecorder=null,editorStream=null,editorStopHandler=null;
 let chatHistory=[];
+let chatRequestId=0;
 try{currentUser=JSON.parse(localStorage.getItem("vinay_ai_user")||"null")}catch(e){currentUser=null}
 
 function toggleMenu(){document.getElementById("sidebar").classList.toggle("open")}
@@ -410,12 +408,13 @@ document.getElementById("registerTab").className=login?"secondary":"primary";
 setStatus("authStatus","");
 }
 function logoutUser(){
-token="";currentUser=null;chatHistory=[];
+token="";currentUser=null;chatHistory=[];chatRequestId++;
 localStorage.removeItem("vinay_ai_token");localStorage.removeItem("vinay_ai_user");
 clearProjectImageUrls();clearProjectVideoUrls();closeVideoModal();updateAccountUI();
 setStatus("authStatus","You have logged out.");
 document.getElementById("projectList").innerHTML='<p class="empty">Login to view your projects.</p>';
 document.getElementById("chatMessages").innerHTML='<div class="chat-message assistant">लॉगआउट हो गया है। AI Assistant इस्तेमाल करने के लिए दोबारा Login करें।</div>';
+document.getElementById("chatSendBtn").disabled=false;
 updateProjectCount(0);
 }
 async function generateProject(type){
@@ -458,8 +457,15 @@ if(!response.ok)throw new Error("Preview unavailable. Please refresh and try aga
 return response.blob();
 }
 async function loadProjectThumbnail(img,fileId){
-try{const blob=await fetchUploadedMedia(fileId);if(!blob.type.startsWith("image/"))throw new Error("Not an image.");const url=URL.createObjectURL(blob);projectImageUrls.push(url);img.src=url;img.style.display="block"}
-catch(error){img.style.display="none";const placeholder=img.parentElement.querySelector(".project-placeholder");if(placeholder)placeholder.textContent="🖼️"}
+try{
+const blob=await fetchUploadedMedia(fileId);
+if(!blob.type.startsWith("image/"))throw new Error("Not an image.");
+const url=URL.createObjectURL(blob);projectImageUrls.push(url);img.src=url;img.style.display="block";
+return true;
+}catch(error){
+img.style.display="none";
+return false;
+}
 }
 async function playProjectVideo(fileId,button){
 if(!token){alert("Please login first.");return}
@@ -484,8 +490,14 @@ const imageId=getImageId(project),videoId=getVideoId(project);
 if(imageId){
 const img=document.createElement("img");img.className="project-thumb";img.alt="Project image preview";img.title="Tap to view full image";img.style.display="none";img.onclick=()=>{if(img.src)openImageModal(img.src)};
 const placeholder=document.createElement("div");placeholder.className="project-placeholder";placeholder.textContent="⏳";
-details.appendChild(img);details.appendChild(placeholder);loadProjectThumbnail(img,imageId).then(()=>{if(img.src)placeholder.style.display="none"});
-}else{const placeholder=document.createElement("div");placeholder.className="project-placeholder";placeholder.textContent=videoId?"🎥":project.type==="text-to-video"?"🎬":"📁";details.appendChild(placeholder)}
+details.appendChild(img);details.appendChild(placeholder);
+loadProjectThumbnail(img,imageId).then(loaded=>{
+placeholder.textContent="🖼️";
+if(loaded)placeholder.style.display="none";
+});
+}else{
+const placeholder=document.createElement("div");placeholder.className="project-placeholder";placeholder.textContent=videoId?"🎥":project.type==="text-to-video"?"🎬":"📁";details.appendChild(placeholder)
+}
 const textBox=document.createElement("div"),heading=document.createElement("strong"),small=document.createElement("small");
 heading.textContent=project.title||"Untitled Project";small.textContent=(project.type||"Project")+" · "+(project.status||"Saved");
 textBox.appendChild(heading);textBox.appendChild(document.createElement("br"));textBox.appendChild(small);details.appendChild(textBox);
@@ -652,9 +664,11 @@ function handleChatKey(event){
 if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendChatMessage()}
 }
 function clearChat(){
+chatRequestId++;
 chatHistory=[];
 document.getElementById("chatMessages").innerHTML="";
 appendChatMessage("assistant","नमस्ते! मैं VINAY AI STUDIO Assistant हूँ। अपना सवाल पूछें।");
+document.getElementById("chatSendBtn").disabled=false;
 setStatus("chatStatus","नई बातचीत शुरू हो गई है।");
 }
 async function sendChatMessage(){
@@ -663,21 +677,27 @@ const message=input.value.trim();
 if(!message)return;
 if(!token){setStatus("chatStatus","पहले My Account में Login करें।",true);return}
 if(message.length>10000){setStatus("chatStatus","Message बहुत लंबा है।",true);return}
+if(button.disabled)return;
+const requestId=++chatRequestId;
 const previousHistory=chatHistory.slice(-20);
 appendChatMessage("user",message);
 input.value="";button.disabled=true;setStatus("chatStatus","AI जवाब तैयार कर रहा है...");
 try{
 const result=await apiRequest("/api/chat","POST",{message,history:previousHistory});
+if(requestId!==chatRequestId)return;
 if(!result.success||typeof result.reply!=="string")throw new Error(result.message||"AI response नहीं मिला।");
 appendChatMessage("assistant",result.reply);
 chatHistory.push({role:"user",content:message},{role:"assistant",content:result.reply});
 chatHistory=chatHistory.slice(-20);
 setStatus("chatStatus","जवाब मिल गया।");
 }catch(error){
+if(requestId!==chatRequestId)return;
 appendChatMessage("system","जवाब नहीं मिल पाया: "+error.message);
 setStatus("chatStatus",error.message,true);
 }
-finally{button.disabled=false;input.focus()}
+finally{
+if(requestId===chatRequestId){button.disabled=false;input.focus()}
+}
 }
 
 function restoreLogin(){
