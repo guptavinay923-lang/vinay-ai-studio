@@ -16,7 +16,13 @@ const projectSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ["text-to-video", "image-to-video"],
+      enum: [
+        "text-to-video",
+        "image-to-video",
+        "ai-voice",
+        "shorts",
+        "thumbnail"
+      ],
       required: true
     },
     prompt: {
