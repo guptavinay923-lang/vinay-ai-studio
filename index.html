@@ -37,6 +37,7 @@ h1{font-size:27px;margin:0 0 10px}h2{font-size:19px}
 .primary{border:0;color:white;font-weight:bold;padding:12px 18px;border-radius:9px;background:linear-gradient(110deg,var(--purple),var(--blue))}
 .secondary{border:1px solid var(--border);color:white;padding:10px 15px;border-radius:8px;background:#1a263b}
 .danger{background:#3a1825;color:#ff8290;border:1px solid #673040;padding:8px 12px;border-radius:7px}
+.edit-btn{background:#202d48;color:#c6b8ff;border:1px solid #514080;padding:8px 12px;border-radius:7px}
 .field{margin:16px 0}
 label{display:block;color:#cbd5e5;margin-bottom:8px;font-size:14px}
 input,textarea,select{width:100%;background:#0a1220;border:1px solid var(--border);border-radius:9px;color:white;padding:13px;outline:none}
@@ -49,7 +50,7 @@ select option{background:#101827}
 .project{padding:14px;background:#0c1422;border:1px solid var(--border);border-radius:10px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .project-info{display:flex;align-items:center;gap:13px;min-width:0;flex:1}
 .project-info>div:last-child{min-width:0}
-.project small{color:var(--muted)}
+.project-actions{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
 .project-thumb{width:88px;height:68px;flex-shrink:0;object-fit:cover;border-radius:8px;background:#18243b;border:1px solid var(--border);cursor:pointer}
 .project-placeholder{width:88px;height:68px;flex-shrink:0;border-radius:8px;background:#18243b;display:grid;place-items:center;font-size:27px}
 .auth-wrap{max-width:480px;margin:25px auto}
@@ -67,8 +68,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .image-modal{display:none;position:fixed;inset:0;background:#000e;z-index:100;align-items:center;justify-content:center;padding:20px}
 .image-modal img{max-width:100%;max-height:85vh;object-fit:contain;border-radius:10px}
 .image-modal button{position:absolute;top:20px;right:20px}
+
+/* Edit Project Popup */
+.edit-modal{display:none;position:fixed;inset:0;background:#000c;z-index:150;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.edit-box{width:100%;max-width:560px;background:#111827;border:1px solid var(--border);border-radius:15px;padding:22px;margin:auto;box-shadow:0 15px 50px #0009}
+.edit-box h2{margin:0 0 8px}
+.edit-buttons{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.edit-status{font-size:14px;margin-top:12px;line-height:1.5}
 @media(max-width:900px){.sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-btn{display:block}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.content{padding:18px}.topbar{padding:0 14px}.grid,.two,.editor-time{grid-template-columns:1fr}h1{font-size:23px}.youtube{font-size:12px}.project{align-items:flex-start}.project-thumb,.project-placeholder{width:70px;height:60px}}
+@media(max-width:600px){.content{padding:18px}.topbar{padding:0 14px}.grid,.two,.editor-time{grid-template-columns:1fr}h1{font-size:23px}.youtube{font-size:12px}.project{align-items:flex-start;flex-wrap:wrap}.project-thumb,.project-placeholder{width:70px;height:60px}.project-actions{width:100%;justify-content:flex-end}.edit-box{padding:17px}}
 </style>
 </head>
 <body>
@@ -209,7 +217,33 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </main>
 </div>
 
-<div class="image-modal" id="imageModal" onclick="closeImageModal()"><button class="danger" onclick="closeImageModal()">Close ✕</button><img id="modalImage" alt="Project image preview"></div>
+<!-- Image Preview Popup -->
+<div class="image-modal" id="imageModal" onclick="closeImageModal()">
+<button class="danger" onclick="event.stopPropagation();closeImageModal()">Close ✕</button>
+<img id="modalImage" alt="Project image preview" onclick="event.stopPropagation()">
+</div>
+
+<!-- Edit Project Popup -->
+<div class="edit-modal" id="editModal" onclick="handleEditModalBackdrop(event)">
+<div class="edit-box">
+<h2>✏️ Edit Project</h2>
+<p class="subtitle">Change your project title and prompt.</p>
+<input type="hidden" id="editProjectId">
+<div class="field">
+<label>Project Title</label>
+<input id="editProjectTitle" maxlength="150" placeholder="Enter project title">
+</div>
+<div class="field">
+<label>Animation Prompt / Description</label>
+<textarea id="editProjectPrompt" placeholder="Enter your animation prompt or project description"></textarea>
+</div>
+<div class="edit-buttons">
+<button class="secondary" onclick="closeEditModal()">Cancel</button>
+<button class="primary" id="updateProjectBtn" onclick="updateProject()">Update Project</button>
+</div>
+<div class="edit-status" id="editProjectStatus"></div>
+</div>
+</div>
 
 <script>
 const API_URL="https://vinay-ai-studio-api.onrender.com";
@@ -255,10 +289,8 @@ if(!file)throw new Error("Please select an image.");
 const allowed=["image/jpeg","image/png","image/webp"];
 if(!allowed.includes(file.type))throw new Error("Only JPG, PNG and WEBP images are allowed.");
 if(file.size>50*1024*1024)throw new Error("Image size must be 50 MB or less.");
-
 const formData=new FormData();
 formData.append("file",file);
-
 const response=await fetch(API_URL+"/api/upload",{
 method:"POST",
 headers:{Authorization:"Bearer "+token},
@@ -354,26 +386,18 @@ title=document.getElementById("thumbTitle").value.trim();
 prompt=document.getElementById("thumbPrompt").value.trim();statusId="thumbStatus";
 }
 if(!title||!prompt){setStatus(statusId,"Please enter a title and description.",true);return}
-
 const saveButton=type==="image-to-video"?document.getElementById("imageSaveBtn"):null;
 if(saveButton)saveButton.disabled=true;
-
 try{
 if(type==="image-to-video"){
 const fileInput=document.getElementById("imageFile");
 const file=fileInput.files&&fileInput.files[0];
 if(!file)throw new Error("Please select an image before saving.");
-
 setStatus(statusId,"Uploading your image securely...");
 const uploadedFile=await uploadImageFile(file);
-
-// Store the GridFS file ID inside the project prompt.
-// This lets My Projects retrieve the image later.
 prompt+="\n\n[VINAY_IMAGE_ID:"+uploadedFile.id+"]";
-
 setStatus(statusId,"Image uploaded. Saving project...");
 }
-
 await apiRequest("/api/projects","POST",{title,type,prompt,duration});
 setStatus(statusId,type==="image-to-video"?"Image uploaded securely and project saved successfully!":"Project saved successfully!");
 if(type==="image-to-video"){
@@ -390,7 +414,6 @@ function getImageId(project){
 const prompt=String(project.prompt||"");
 const match=prompt.match(/\[VINAY_IMAGE_ID:([a-f0-9]{24})\]/i);
 if(match)return match[1];
-// Also support projects saved with the earlier Uploaded Image ID format.
 const oldMatch=prompt.match(/Uploaded Image ID:\s*([a-f0-9]{24})/i);
 return oldMatch?oldMatch[1]:null;
 }
@@ -419,6 +442,7 @@ if(placeholder)placeholder.textContent="🖼️";
 }
 }
 
+/* Load Projects with Edit and Delete buttons */
 async function loadProjects(){
 const list=document.getElementById("projectList");
 if(!token){list.innerHTML='<p class="empty">Please login to view your projects.</p>';updateProjectCount(0);return}
@@ -437,15 +461,12 @@ const imageId=project.type==="image-to-video"?getImageId(project):null;
 if(imageId){
 const img=document.createElement("img");
 img.className="project-thumb";img.alt="Project image preview";
-img.title="Tap to view full image";
-img.style.display="none";
+img.title="Tap to view full image";img.style.display="none";
 img.onclick=()=>{if(img.src)openImageModal(img.src)};
 const placeholder=document.createElement("div");
 placeholder.className="project-placeholder";placeholder.textContent="⏳";
 details.appendChild(img);details.appendChild(placeholder);
-loadProjectThumbnail(img,imageId).then(()=>{
-if(img.src)placeholder.style.display="none";
-});
+loadProjectThumbnail(img,imageId).then(()=>{if(img.src)placeholder.style.display="none"});
 }else{
 const placeholder=document.createElement("div");
 placeholder.className="project-placeholder";
@@ -459,14 +480,73 @@ const small=document.createElement("small");
 small.textContent=(project.type||"Project")+" · "+(project.status||"Saved");
 textBox.appendChild(heading);textBox.appendChild(document.createElement("br"));textBox.appendChild(small);
 details.appendChild(textBox);
+
+const actions=document.createElement("div");actions.className="project-actions";
+const edit=document.createElement("button");
+edit.className="edit-btn";edit.textContent="✏️ Edit";
+edit.onclick=()=>openEditModal(project);
 const remove=document.createElement("button");
 remove.className="danger";remove.textContent="Delete";
 remove.onclick=()=>deleteProject(project._id);
-item.appendChild(details);item.appendChild(remove);list.appendChild(item);
+actions.appendChild(edit);actions.appendChild(remove);
+item.appendChild(details);item.appendChild(actions);list.appendChild(item);
 });
 }catch(error){
 list.innerHTML="";
 const message=document.createElement("p");message.className="empty";message.textContent=error.message;list.appendChild(message);
+}
+}
+
+/* Open Edit Popup */
+function openEditModal(project){
+if(!project||!project._id){alert("Project information is missing.");return}
+document.getElementById("editProjectId").value=project._id;
+document.getElementById("editProjectTitle").value=project.title||"";
+let prompt=String(project.prompt||"");
+// Hide the internal image ID marker from the editable prompt.
+// The backend preserves this marker when the project is updated.
+prompt=prompt.replace(/\s*\[VINAY_IMAGE_ID:[a-f0-9]{24}\]/ig,"");
+prompt=prompt.replace(/\s*Uploaded Image ID:\s*[a-f0-9]{24}/ig,"");
+document.getElementById("editProjectPrompt").value=prompt.trim();
+document.getElementById("editProjectStatus").textContent="";
+document.getElementById("editProjectStatus").style.color="#16c784";
+document.getElementById("editModal").style.display="flex";
+}
+
+function closeEditModal(){
+document.getElementById("editModal").style.display="none";
+document.getElementById("editProjectId").value="";
+document.getElementById("editProjectStatus").textContent="";
+}
+
+function handleEditModalBackdrop(event){
+if(event.target.id==="editModal")closeEditModal();
+}
+
+/* Save edited project through backend PUT API */
+async function updateProject(){
+const id=document.getElementById("editProjectId").value;
+const title=document.getElementById("editProjectTitle").value.trim();
+const prompt=document.getElementById("editProjectPrompt").value.trim();
+const button=document.getElementById("updateProjectBtn");
+const status=document.getElementById("editProjectStatus");
+if(!id){status.textContent="Project ID is missing.";status.style.color="#ff8290";return}
+if(!title){status.textContent="Please enter a project title.";status.style.color="#ff8290";return}
+if(!prompt){status.textContent="Please enter a project prompt or description.";status.style.color="#ff8290";return}
+button.disabled=true;
+status.textContent="Updating project...";
+status.style.color="#16c784";
+try{
+const result=await apiRequest("/api/projects/"+encodeURIComponent(id),"PUT",{title,prompt});
+status.textContent=result.message||"Project updated successfully!";
+status.style.color="#16c784";
+await loadProjects();
+setTimeout(()=>closeEditModal(),700);
+}catch(error){
+status.textContent=error.message||"Could not update project.";
+status.style.color="#ff8290";
+}finally{
+button.disabled=false;
 }
 }
 
