@@ -1,565 +1,946 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090914">
 <title>VINAY AI STUDIO</title>
+
 <style>
-:root{--bg:#090914;--panel:#121326;--purple:#8b5cf6;--text:#f8f7ff;--muted:#a5a4bd;--border:#292943}
+:root{
+  --bg:#080b14;
+  --panel:#111827;
+  --panel2:#151e30;
+  --border:#263247;
+  --text:#f4f7ff;
+  --muted:#9aa8bd;
+  --purple:#8157ff;
+  --blue:#287cff;
+  --green:#16c784;
+  --red:#ff5364;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-.layout{display:flex;min-height:100vh}
-.sidebar{width:245px;background:#0d0d1b;border-right:1px solid var(--border);padding:22px 15px;position:fixed;top:0;bottom:0;overflow:auto;z-index:10}
-.brand{font-size:21px;font-weight:800;line-height:1.4}.brand span{color:#a78bfa}
-.tagline{font-size:11px;color:var(--muted);margin-top:5px}
-.nav-title{font-size:11px;color:#777791;margin:27px 10px 10px}
-.nav button{width:100%;display:flex;gap:12px;align-items:center;border:0;background:transparent;color:#b9b8ce;padding:13px 12px;border-radius:10px;text-align:left;margin:3px 0}
-.nav button:hover,.nav button.active{color:white;background:#282044}
-.nav button.active{border-left:3px solid #a78bfa}
-.main{margin-left:245px;width:calc(100% - 245px);min-width:0}
-.topbar{height:70px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 27px;background:#0d0d1b}
-.menu-btn{display:none}.top-actions{display:flex;align-items:center;gap:12px}
-.youtube-header{color:#ff5555;text-decoration:none;font-weight:bold;font-size:13px;padding:9px 12px;border:1px solid #632c36;border-radius:9px;white-space:nowrap}
-.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#3b82f6);font-weight:bold}
-.small{font-size:12px;color:var(--muted)}
-.content{max-width:1250px;margin:auto;padding:30px}
-.hero{background:linear-gradient(120deg,#28204c,#171a3b,#151326);border:1px solid #39305c;border-radius:18px;padding:28px;margin-bottom:26px}
-.hero h1{font-size:30px;margin:12px 0}.hero p{color:#c3c0df;line-height:1.6}
-.gradient{background:linear-gradient(90deg,#c4a5ff,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
-.section-title{font-size:20px;margin:28px 0 15px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.tool-card{padding:19px;background:var(--panel);border:1px solid var(--border);border-radius:15px;cursor:pointer;transition:.2s}
-.tool-card:hover{border-color:#8b5cf6;transform:translateY(-2px)}
-.tool-icon{font-size:27px;margin-bottom:12px}.tool-card h3{font-size:15px;margin:0 0 7px}
-.tool-card p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
-.workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);gap:18px;margin-top:20px}
-.panel{background:var(--panel);border:1px solid var(--border);padding:21px;border-radius:16px;min-width:0}
-.panel h2{font-size:18px;margin:0 0 20px}
-.field{margin-bottom:17px}.field label{display:block;font-size:13px;margin-bottom:9px;color:#ddd9f4}
-input,textarea,select{width:100%;background:#0b0b19;border:1px solid var(--border);border-radius:9px;color:white;padding:12px;outline:none}
-textarea{resize:vertical;min-height:125px;line-height:1.5}
-input:focus,textarea:focus,select:focus{border-color:#8b5cf6}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.primary{border:0;border-radius:10px;padding:13px 18px;color:white;font-weight:bold;background:linear-gradient(100deg,#7c3aed,#4f46e5)}
-.primary:disabled{opacity:.6;cursor:wait}
-.secondary{background:#25223e;border:1px solid #48406c;color:white;border-radius:9px;padding:11px 14px}
-.danger{background:#4b202b;border:1px solid #873747;color:#ffb6c1;border-radius:9px;padding:9px 12px}
-.full{width:100%}
-.upload{border:1px dashed #555079;border-radius:12px;padding:23px;text-align:center;background:#0c0c1a;color:var(--muted);display:block}
-.upload input{display:none}.preview{max-width:100%;max-height:180px;object-fit:contain;margin-top:12px}
-.result{min-height:210px;background:#0b0b19;border:1px dashed #383653;border-radius:12px;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);line-height:1.6}
-.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#292044;color:#c9b5ff;font-size:11px}
-.page{display:none}.page.active{display:block}
-.notice{background:#211d38;border:1px solid #493b72;padding:12px;border-radius:10px;color:#c9c1ec;font-size:12px;line-height:1.6;margin-top:15px}
-.footer{text-align:center;color:#77758e;font-size:12px;padding:30px}
-.youtube-footer{display:inline-block;background:#e62117;color:white;padding:12px 22px;border-radius:9px;text-decoration:none;font-weight:bold;margin-bottom:15px}
-.youtube-sidebar{display:block;padding:13px 12px;color:#ff5555;text-decoration:none;border-radius:10px;font-size:13px;font-weight:bold}
-.youtube-sidebar:hover{background:#282044;color:white}
-.toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#292044;border:1px solid #6850a5;padding:13px 19px;border-radius:10px;z-index:99;font-size:13px;width:max-content;max-width:90%}
-.mobile-overlay{display:none}
-.auth-message{font-size:13px;line-height:1.5;margin:12px 0;color:#c9b5ff}
+.app{min-height:100vh}
+.sidebar{
+  width:250px;
+  position:fixed;
+  top:0;bottom:0;left:0;
+  background:#0d1422;
+  border-right:1px solid var(--border);
+  padding:22px 15px;
+  overflow-y:auto;
+  z-index:20;
+}
+.logo{
+  font-size:21px;
+  font-weight:800;
+  margin:5px 8px 28px;
+  color:#fff;
+}
+.logo span{color:#9878ff}
+.nav-label{
+  color:#71819a;
+  font-size:11px;
+  margin:22px 10px 9px;
+  letter-spacing:1px;
+}
+.nav-btn{
+  display:flex;
+  width:100%;
+  gap:12px;
+  align-items:center;
+  border:0;
+  background:transparent;
+  color:#aebbd0;
+  padding:12px;
+  border-radius:9px;
+  margin:3px 0;
+  text-align:left;
+}
+.nav-btn:hover,.nav-btn.active{
+  background:#202b43;
+  color:#fff;
+}
+.main{
+  margin-left:250px;
+  min-height:100vh;
+}
+.topbar{
+  height:68px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 28px;
+  border-bottom:1px solid var(--border);
+  background:#0b101c;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.top-left{display:flex;align-items:center;gap:15px}
+.menu-btn{
+  display:none;
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:white;
+  padding:8px 12px;
+  border-radius:8px;
+}
+.top-actions{display:flex;gap:12px;align-items:center}
+.youtube{
+  color:#ff6b75;
+  text-decoration:none;
+  font-weight:bold;
+  font-size:13px;
+}
+.avatar{
+  background:#754cff;
+  border-radius:50%;
+  width:34px;height:34px;
+  display:grid;place-items:center;
+  font-weight:bold;
+}
+.content{padding:28px;max-width:1250px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:27px;margin:0 0 10px}
+h2{font-size:19px}
+.subtitle{color:var(--muted);margin:0 0 25px;line-height:1.6}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:17px;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+  margin-bottom:18px;
+}
+.card h3{margin:0 0 10px}
+.card p{color:var(--muted);line-height:1.5}
+.stat{font-size:27px;font-weight:bold;margin-top:12px}
+.tool-card{cursor:pointer;transition:.2s}
+.tool-card:hover{border-color:var(--purple);transform:translateY(-2px)}
+.tool-icon{font-size:27px;margin-bottom:12px}
+.primary{
+  border:0;
+  color:white;
+  font-weight:bold;
+  padding:12px 18px;
+  border-radius:9px;
+  background:linear-gradient(110deg,var(--purple),var(--blue));
+}
+.secondary{
+  border:1px solid var(--border);
+  color:white;
+  padding:10px 15px;
+  border-radius:8px;
+  background:#1a263b;
+}
+.danger{
+  background:#3a1825;
+  color:#ff8290;
+  border:1px solid #673040;
+  padding:8px 12px;
+  border-radius:7px;
+}
+.field{margin:16px 0}
+label{
+  display:block;
+  color:#cbd5e5;
+  margin-bottom:8px;
+  font-size:14px;
+}
+input,textarea,select{
+  width:100%;
+  background:#0a1220;
+  border:1px solid var(--border);
+  border-radius:9px;
+  color:white;
+  padding:13px;
+  outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--purple)}
+textarea{min-height:120px;resize:vertical}
+select option{background:#101827}
+.two{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.notice{
+  padding:13px;
+  background:#18243b;
+  color:#b9c8e0;
+  border-radius:9px;
+  font-size:13px;
+  line-height:1.5;
+  margin:15px 0;
+}
+.status{margin-top:12px;color:var(--green);font-size:14px}
+.project{
+  padding:15px;
+  background:#0c1422;
+  border:1px solid var(--border);
+  border-radius:10px;
+  margin:12px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.project small{color:var(--muted)}
+.auth-wrap{max-width:480px;margin:25px auto}
 .auth-tabs{display:flex;gap:10px;margin-bottom:20px}
 .auth-tabs button{flex:1}
-.user-info{background:#0b0b19;border:1px solid var(--border);border-radius:12px;padding:18px;line-height:1.9}
-.project-card{background:#0b0b19;border:1px solid var(--border);border-radius:12px;padding:17px;margin:12px 0}
-.project-card h3{margin:0 0 10px;font-size:16px}
-.project-card p{font-size:13px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
-.project-meta{font-size:11px;color:#b9a5ee;margin:10px 0}
-.project-actions{display:flex;justify-content:flex-end;margin-top:12px}
-@media(max-width:900px){
-.sidebar{transform:translateX(-100%);transition:.2s}
-.sidebar.open{transform:translateX(0)}
-.main{margin-left:0;width:100%}.menu-btn{display:block;background:none;border:0;color:white;font-size:24px}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{grid-template-columns:1fr}
-.mobile-overlay.show{display:block;position:fixed;inset:0;background:#0009;z-index:9}
+.preview{
+  width:100%;
+  max-height:300px;
+  object-fit:contain;
+  border-radius:10px;
+  margin-top:12px;
+  display:none;
+  background:#080b14;
 }
-@media(max-width:520px){
-.content{padding:16px}.topbar{padding:0 15px}.hero{padding:21px}.hero h1{font-size:24px}
-.grid{grid-template-columns:1fr 1fr;gap:9px}.tool-card{padding:13px}.two{grid-template-columns:1fr}
-.youtube-header{font-size:11px;padding:8px}
+.footer{
+  border-top:1px solid var(--border);
+  padding:25px;
+  text-align:center;
+  color:var(--muted);
+  margin-top:35px;
+  font-size:13px;
+}
+.empty{
+  color:var(--muted);
+  padding:20px 0;
+}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%);transition:.25s}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .menu-btn{display:block}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .content{padding:18px}
+  .topbar{padding:0 14px}
+  .grid,.two{grid-template-columns:1fr}
+  h1{font-size:23px}
+  .youtube{font-size:12px}
+  .project{align-items:flex-start;flex-direction:column}
 }
 </style>
 </head>
-<body>
 
-<div class="mobile-overlay" id="overlay" onclick="toggleMenu()"></div>
-<div class="layout">
+<body>
+<div class="app">
+
 <aside class="sidebar" id="sidebar">
-<div class="brand">VINAY <span>AI STUDIO</span></div>
-<div class="tagline">CREATE • IMAGINE • ANIMATE</div>
-<div class="nav-title">MAIN MENU</div>
-<div class="nav">
-<button class="active" onclick="showPage('home',this)">🏠 Dashboard</button>
-<button onclick="showPage('create',this)">🎬 AI Video Creator</button>
-<button onclick="showPage('image',this)">🖼️ Image to Video</button>
-<button onclick="showPage('voice',this)">🎙️ AI Voice Studio</button>
-<button onclick="showPage('shorts',this)">📱 YouTube Shorts</button>
-<button onclick="showPage('thumbnail',this)">🎨 Thumbnail Maker</button>
-<button onclick="showPage('editor',this)">✂️ Video Editor</button>
-</div>
-<div class="nav-title">MY STUDIO</div>
-<div class="nav">
-<button onclick="showPage('projects',this)">📁 My Projects</button>
-<button onclick="showPage('account',this)">👤 My Account</button>
-<button onclick="showPage('settings',this)">⚙️ Settings</button>
-</div>
-<div class="nav-title">MY YOUTUBE CHANNEL</div>
-<a class="youtube-sidebar" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener noreferrer">▶ Vinay Animation Studio</a>
-<div class="notice">Your creative world starts here.<br>VINAY AI STUDIO</div>
+  <div class="logo">VINAY <span>AI STUDIO</span></div>
+
+  <div class="nav-label">MAIN MENU</div>
+  <button class="nav-btn active" onclick="showPage('home',this)">🏠 Dashboard</button>
+  <button class="nav-btn" onclick="showPage('create',this)">🎬 Text to Video</button>
+  <button class="nav-btn" onclick="showPage('image',this)">🖼️ Image to Video</button>
+  <button class="nav-btn" onclick="showPage('voice',this)">🎙️ AI Voice</button>
+  <button class="nav-btn" onclick="showPage('shorts',this)">📱 Shorts Maker</button>
+  <button class="nav-btn" onclick="showPage('thumbnail',this)">🎨 Thumbnail Maker</button>
+  <button class="nav-btn" onclick="showPage('editor',this)">✂️ Video Editor</button>
+
+  <div class="nav-label">YOUR WORKSPACE</div>
+  <button class="nav-btn" onclick="showPage('projects',this)">📁 My Projects</button>
+  <button class="nav-btn" onclick="showPage('account',this)">👤 My Account</button>
+  <button class="nav-btn" onclick="showPage('settings',this)">⚙️ Settings</button>
+
+  <div class="nav-label">COMMUNITY</div>
+  <a class="nav-btn" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank">▶ YouTube Channel</a>
 </aside>
 
 <main class="main">
 <header class="topbar">
-<div style="display:flex;align-items:center;gap:12px">
-<button class="menu-btn" onclick="toggleMenu()">☰</button>
-<strong>AI CREATION WORKSPACE</strong>
-</div>
-<div class="top-actions">
-<a class="youtube-header" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener noreferrer">▶ YouTube</a>
-<span class="small" id="welcomeText">Welcome Creator</span>
-<div class="avatar" id="avatar">V</div>
-</div>
+  <div class="top-left">
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+    <strong>VINAY AI STUDIO</strong>
+  </div>
+  <div class="top-actions">
+    <a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank">▶ YouTube</a>
+    <div class="avatar" id="avatar">V</div>
+  </div>
 </header>
 
 <div class="content">
+
 <section class="page active" id="home">
-<div class="hero">
-<span class="badge">WELCOME TO YOUR AI STUDIO</span>
-<h1>Create Something <span class="gradient">Amazing.</span></h1>
-<p>Turn your ideas, stories and images into amazing videos with VINAY AI STUDIO.</p>
-<button class="primary" onclick="showPage('create')">＋ Start Creating</button>
-</div>
-<h2 class="section-title">AI Creation Tools</h2>
-<div class="grid">
-<div class="tool-card" onclick="showPage('create')"><div class="tool-icon">✍️</div><h3>Text to Video</h3><p>Turn your written ideas into videos.</p></div>
-<div class="tool-card" onclick="showPage('image')"><div class="tool-icon">🖼️</div><h3>Image to Video</h3><p>Animate your photos and images.</p></div>
-<div class="tool-card" onclick="showPage('create')"><div class="tool-icon">🎭</div><h3>2D Animation</h3><p>Create animated cartoon stories.</p></div>
-<div class="tool-card" onclick="showPage('create')"><div class="tool-icon">🧊</div><h3>3D Animation</h3><p>Explore 3D characters and worlds.</p></div>
-<div class="tool-card" onclick="showPage('voice')"><div class="tool-icon">🎙️</div><h3>AI Voice</h3><p>Explore narration and character voices.</p></div>
-<div class="tool-card" onclick="showPage('shorts')"><div class="tool-icon">📱</div><h3>Social Videos</h3><p>Create content for social platforms.</p></div>
-</div>
-<h2 class="section-title">Your Creative Studio</h2>
-<div class="panel"><p class="small">Your saved projects are available in My Projects.</p><button class="secondary" onclick="showPage('projects')">View My Projects →</button></div>
+  <h1>Welcome to VINAY AI STUDIO</h1>
+  <p class="subtitle">Your creative AI video production workspace.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div>🎬 Total Projects</div>
+      <div class="stat" id="projectCount">0</div>
+    </div>
+    <div class="card">
+      <div>✨ AI Tools</div>
+      <div class="stat">7+</div>
+    </div>
+    <div class="card">
+      <div>🌍 Platform</div>
+      <div class="stat">Global</div>
+    </div>
+  </div>
+
+  <h2>Creator Studio</h2>
+  <div class="grid">
+    <div class="card tool-card" onclick="showPage('create')">
+      <div class="tool-icon">🎬</div>
+      <h3>Text to Video</h3>
+      <p>Create video projects from text prompts.</p>
+    </div>
+    <div class="card tool-card" onclick="showPage('image')">
+      <div class="tool-icon">🖼️</div>
+      <h3>Image to Video</h3>
+      <p>Start a video project using an image.</p>
+    </div>
+    <div class="card tool-card" onclick="showPage('voice')">
+      <div class="tool-icon">🎙️</div>
+      <h3>AI Voice</h3>
+      <p>Explore voice-over project options.</p>
+    </div>
+    <div class="card tool-card" onclick="showPage('shorts')">
+      <div class="tool-icon">📱</div>
+      <h3>Shorts Maker</h3>
+      <p>Plan short-form video projects.</p>
+    </div>
+    <div class="card tool-card" onclick="showPage('thumbnail')">
+      <div class="tool-icon">🎨</div>
+      <h3>Thumbnail Maker</h3>
+      <p>Plan a thumbnail project.</p>
+    </div>
+    <div class="card tool-card" onclick="showPage('projects')">
+      <div class="tool-icon">📁</div>
+      <h3>My Projects</h3>
+      <p>View your saved projects.</p>
+    </div>
+  </div>
 </section>
 
 <section class="page" id="create">
-<h1>🎬 AI Video Creator</h1><p class="small">Describe your imagination and prepare your video settings.</p>
-<div class="workspace">
-<div class="panel">
-<h2>Video Description</h2>
-<div class="field"><label>Enter your video prompt</label><textarea id="prompt" placeholder="Describe your story, characters, location, camera movement and actions..."></textarea></div>
-<div class="two">
-<div class="field"><label>Video Style</label><select id="style"><option>2D Cartoon</option><option>3D Animation</option><option>Semi Realistic 2D</option><option>Realistic</option><option>Cinematic</option><option>Anime</option><option>Fantasy</option><option>Documentary</option></select></div>
-<div class="field"><label>Duration</label><select id="duration"><option value="15">15 Seconds</option><option value="30">30 Seconds</option><option value="60">1 Minute</option><option value="120">2 Minutes</option><option value="180">3 Minutes</option><option value="300">5 Minutes</option></select></div>
-</div>
-<div class="two">
-<div class="field"><label>Aspect Ratio</label><select id="ratio"><option>16:9 Landscape</option><option>9:16 Portrait</option><option>1:1 Square</option></select></div>
-<div class="field"><label>Quality</label><select id="quality"><option>HD</option><option>Full HD</option><option>4K (if supported)</option></select></div>
-</div>
-<div class="field"><label>Voice Language</label><select id="language"><option>Hindi</option><option>English</option><option>Spanish</option><option>French</option><option>Arabic</option><option>Other</option></select></div>
-<button class="primary full" onclick="generate('Text to Video')">✨ Save Video Project</button>
-<div class="notice">This saves your project details. Actual AI video generation requires an AI provider connection.</div>
-</div>
-<div class="panel"><h2>Video Preview</h2><div class="result">🎞️<br>Your video preview will appear here.<br><span class="small">No video generated yet.</span></div></div>
-</div>
+  <h1>Text to Video</h1>
+  <p class="subtitle">Create a video project using your own prompt.</p>
+  <div class="card">
+    <div class="field">
+      <label>Project Title</label>
+      <input id="videoTitle" placeholder="Enter project title">
+    </div>
+    <div class="field">
+      <label>Describe Your Video</label>
+      <textarea id="videoPrompt" placeholder="Describe the story or video you want to create..."></textarea>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label>Video Style</label>
+        <select id="videoStyle">
+          <option value="2D Animation">2D Animation</option>
+          <option value="3D Animation">3D Animation</option>
+          <option value="Semi Realistic">Semi Realistic</option>
+          <option value="Realistic">Realistic</option>
+          <option value="Cartoon">Cartoon</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Duration</label>
+        <select id="videoDuration">
+          <option value="15">15 Seconds</option>
+          <option value="30">30 Seconds</option>
+          <option value="60">1 Minute</option>
+          <option value="120">2 Minutes</option>
+          <option value="180">3 Minutes</option>
+          <option value="300">5 Minutes</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Voice Language</label>
+      <select id="videoLanguage">
+        <option>Hindi</option>
+        <option>English</option>
+        <option>Spanish</option>
+        <option>French</option>
+        <option>Arabic</option>
+        <option>Japanese</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="notice">Your project details will be saved to your account. Actual AI video generation will require an active AI provider integration.</div>
+    <button class="primary" onclick="generateProject('text-to-video')">Create Project</button>
+    <div class="status" id="createStatus"></div>
+  </div>
 </section>
 
 <section class="page" id="image">
-<h1>🖼️ Image to Video</h1><div class="workspace">
-<div class="panel"><h2>Upload Your Image</h2>
-<label class="upload" for="imageFile"><div style="font-size:38px">☁️</div>Click to select an image<br><span class="small">JPG, PNG or WebP</span><input type="file" id="imageFile" accept="image/*" onchange="previewImage(event)"></label>
-<img id="imagePreview" class="preview" alt="Image preview" style="display:none">
-<div class="field" style="margin-top:18px"><label>Describe the animation</label><textarea id="imagePrompt" placeholder="Example: Make the character walk slowly, smile and look at the camera..."></textarea></div>
-<button class="primary full" onclick="generate('Image to Video')">✨ Save Image Project</button>
-<div class="notice">This saves project details only. Image animation requires an AI video provider.</div>
-</div>
-<div class="panel"><h2>Animation Preview</h2><div class="result">🎥<br>Your animated video will appear here.</div></div>
-</div>
+  <h1>Image to Video</h1>
+  <p class="subtitle">Choose an image and prepare your video project.</p>
+  <div class="card">
+    <div class="field">
+      <label>Project Title</label>
+      <input id="imageTitle" placeholder="Enter project title">
+    </div>
+    <div class="field">
+      <label>Select Image</label>
+      <input type="file" id="imageFile" accept="image/*" onchange="previewImage(this)">
+      <img id="imagePreview" class="preview" alt="Selected image preview">
+    </div>
+    <div class="field">
+      <label>Animation Prompt</label>
+      <textarea id="imagePrompt" placeholder="Describe how you want the image to move..."></textarea>
+    </div>
+    <div class="notice">This preview selects an image on your device. The image file is not uploaded to the server yet.</div>
+    <button class="primary" onclick="generateProject('image-to-video')">Save Image Project</button>
+    <div class="status" id="imageStatus"></div>
+  </div>
 </section>
 
 <section class="page" id="voice">
-<h1>🎙️ AI Voice Studio</h1><div class="panel" style="margin-top:20px">
-<div class="field"><label>Enter your script</label><textarea id="voiceText" placeholder="Write your narration or character dialogue..."></textarea></div>
-<div class="two">
-<div class="field"><label>Language</label><select id="voiceLang"><option>Hindi</option><option>English</option><option>Spanish</option><option>French</option><option>Arabic</option><option>Other</option></select></div>
-<div class="field"><label>Voice Type</label><select id="voiceType"><option>Male</option><option>Female</option><option>Child (if supported)</option><option>Character Voice</option></select></div>
-</div>
-<div class="field"><label>Voice Emotion</label><select id="emotion"><option>Natural</option><option>Happy</option><option>Sad</option><option>Angry</option><option>Excited</option><option>Dramatic</option></select></div>
-<button class="primary full" onclick="generate('AI Voice')">🎙️ Save Voice Project</button>
-<div class="notice">This saves project details only. Voice generation requires an AI voice provider.</div>
-</div></section>
+  <h1>AI Voice Studio</h1>
+  <p class="subtitle">Prepare a voice-over project.</p>
+  <div class="card">
+    <div class="field">
+      <label>Project Title</label>
+      <input id="voiceTitle" placeholder="Voice project title">
+    </div>
+    <div class="field">
+      <label>Voice Script</label>
+      <textarea id="voicePrompt" placeholder="Write your narration or dialogue..."></textarea>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label>Language</label>
+        <select id="voiceLanguage">
+          <option>Hindi</option><option>English</option>
+          <option>Spanish</option><option>French</option>
+          <option>Arabic</option><option>Japanese</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Voice Style</label>
+        <select id="voiceStyle">
+          <option>Male</option><option>Female</option>
+          <option>Child</option><option>Character Voice</option>
+        </select>
+      </div>
+    </div>
+    <button class="primary" onclick="generateProject('ai-voice')">Save Voice Project</button>
+    <div class="status" id="voiceStatus"></div>
+  </div>
+</section>
 
 <section class="page" id="shorts">
-<h1>📱 YouTube Shorts Studio</h1><div class="panel" style="margin-top:20px">
-<div class="field"><label>Short video idea</label><textarea id="shortPrompt" placeholder="Write your Shorts story or idea..."></textarea></div>
-<div class="field"><label>Duration</label><select id="shortDuration"><option value="15">15 Seconds</option><option value="30">30 Seconds</option><option value="60">60 Seconds</option><option value="90">90 Seconds</option><option value="180">3 Minutes</option></select></div>
-<div class="field"><label>Format</label><select><option>9:16 Vertical</option></select></div>
-<button class="primary full" onclick="generate('YouTube Shorts')">✨ Save Shorts Project</button>
-<div class="notice">This saves project details only. Shorts generation requires an AI provider.</div>
-</div></section>
+  <h1>Shorts Maker</h1>
+  <p class="subtitle">Prepare YouTube Shorts and Reels projects.</p>
+  <div class="card">
+    <div class="field">
+      <label>Project Title</label>
+      <input id="shortTitle" placeholder="Enter Shorts title">
+    </div>
+    <div class="field">
+      <label>Video Idea</label>
+      <textarea id="shortPrompt" placeholder="Describe your short video..."></textarea>
+    </div>
+    <div class="field">
+      <label>Platform</label>
+      <select id="shortPlatform">
+        <option>YouTube Shorts</option>
+        <option>Instagram Reels</option>
+        <option>Facebook Reels</option>
+      </select>
+    </div>
+    <button class="primary" onclick="generateProject('shorts')">Save Shorts Project</button>
+    <div class="status" id="shortStatus"></div>
+  </div>
+</section>
 
 <section class="page" id="thumbnail">
-<h1>🎨 Thumbnail Maker</h1><div class="panel" style="margin-top:20px">
-<div class="field"><label>Thumbnail title</label><input id="thumbTitle" placeholder="Enter YouTube video title"></div>
-<div class="field"><label>Describe your thumbnail</label><textarea id="thumbPrompt" placeholder="Describe background, characters, colors and design..."></textarea></div>
-<div class="field"><label>Thumbnail Format</label><select><option>16:9 YouTube Thumbnail</option></select></div>
-<button class="primary full" onclick="generate('Thumbnail')">🎨 Save Thumbnail Project</button>
-<div class="notice">This saves project details only. AI image generation requires a provider.</div>
-</div></section>
+  <h1>Thumbnail Maker</h1>
+  <p class="subtitle">Prepare a thumbnail design project.</p>
+  <div class="card">
+    <div class="field">
+      <label>Project Title</label>
+      <input id="thumbTitle" placeholder="Thumbnail title">
+    </div>
+    <div class="field">
+      <label>Thumbnail Description</label>
+      <textarea id="thumbPrompt" placeholder="Describe the thumbnail you want..."></textarea>
+    </div>
+    <button class="primary" onclick="generateProject('thumbnail')">Save Thumbnail Project</button>
+    <div class="status" id="thumbStatus"></div>
+  </div>
+</section>
 
 <section class="page" id="editor">
-<h1>✂️ Video Editor</h1><div class="panel" style="margin-top:20px">
-<div class="field"><label>Select Video</label><input type="file" accept="video/*"></div>
-<div class="result">🎬<br>Video editing workspace</div>
-<div class="notice">Timeline editing, trimming, transitions, audio mixing and exporting will be implemented in the editor module.</div>
-</div></section>
+  <h1>Video Editor</h1>
+  <p class="subtitle">Your video editing workspace.</p>
+  <div class="card">
+    <h3>Editing Tools</h3>
+    <p>Video editing, timeline, transitions, subtitles and export integration are planned for a later development stage.</p>
+    <div class="notice">The editor interface is not connected to a working video editing engine yet.</div>
+  </div>
+</section>
 
 <section class="page" id="projects">
-<h1>📁 My Projects</h1>
-<div class="panel">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-<h2 style="margin:0">Your Saved Projects</h2>
-<button class="secondary" onclick="loadProjects()">↻ Refresh</button>
-</div>
-<div id="projectsMessage" class="auth-message">Loading your projects...</div>
-<div id="projectsList"></div>
-</div>
+  <h1>My Projects</h1>
+  <p class="subtitle">Your saved projects are listed here.</p>
+  <div class="card">
+    <div id="projectList"><p class="empty">Loading projects...</p></div>
+    <button class="secondary" onclick="loadProjects()">Refresh Projects</button>
+  </div>
 </section>
 
 <section class="page" id="account">
-<h1>👤 My Account</h1>
-<div class="panel" style="margin-top:20px">
-<div id="authForms">
-<h2>Welcome to VINAY AI STUDIO</h2>
-<p class="small">Create an account or sign in to continue.</p>
-<div class="auth-tabs">
-<button class="primary" id="loginTab" onclick="switchAuth('login')">Login</button>
-<button class="secondary" id="registerTab" onclick="switchAuth('register')">Register</button>
-</div>
-<div id="loginForm">
-<div class="field"><label>Email Address</label><input type="email" id="loginEmail" autocomplete="email" placeholder="Enter your email"></div>
-<div class="field"><label>Password</label><input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter your password"></div>
-<button class="primary full" id="loginButton" onclick="loginUser()">Login to Your Account</button>
-</div>
-<div id="registerForm" style="display:none">
-<div class="field"><label>Your Name</label><input type="text" id="registerName" autocomplete="name" placeholder="Enter your name"></div>
-<div class="field"><label>Email Address</label><input type="email" id="registerEmail" autocomplete="email" placeholder="Enter your email"></div>
-<div class="field"><label>Create Password (minimum 8 characters)</label><input type="password" id="registerPassword" autocomplete="new-password" placeholder="Create a password"></div>
-<button class="primary full" id="registerButton" onclick="registerUser()">Create Account</button>
-</div>
-<div id="authMessage" class="auth-message" role="status"></div>
-<div class="notice">Never share your password with anyone.</div>
-</div>
-<div id="loggedInPanel" style="display:none">
-<h2>You're signed in! 🎉</h2>
-<div class="user-info">
-<div><strong>Name:</strong> <span id="accountName"></span></div>
-<div><strong>Email:</strong> <span id="accountEmail"></span></div>
-<div><strong>Account:</strong> <span id="accountRole">User</span></div>
-</div>
-<p class="small">Your VINAY AI STUDIO account is active.</p>
-<button class="secondary" onclick="logoutUser()">Logout</button>
-</div>
-</div>
+  <h1>My Account</h1>
+  <p class="subtitle">Login or create your VINAY AI STUDIO account.</p>
+  <div class="auth-wrap">
+    <div class="card">
+      <div id="authForms">
+        <div class="auth-tabs">
+          <button class="primary" id="loginTab" onclick="switchAuth('login')">Login</button>
+          <button class="secondary" id="registerTab" onclick="switchAuth('register')">Register</button>
+        </div>
+
+        <div id="loginForm">
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="loginEmail" placeholder="Your email">
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="Your password">
+          </div>
+          <button class="primary" onclick="loginUser()">Login to Account</button>
+        </div>
+
+        <div id="registerForm" style="display:none">
+          <div class="field">
+            <label>Your Name</label>
+            <input id="registerName" placeholder="Your name">
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="registerEmail" placeholder="Your email">
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="registerPassword" placeholder="Create password">
+          </div>
+          <button class="primary" onclick="registerUser()">Create Account</button>
+        </div>
+      </div>
+
+      <div class="status" id="authStatus"></div>
+
+      <div id="loggedInBox" style="display:none">
+        <h3>Account Details</h3>
+        <p id="accountName"></p>
+        <p id="accountEmail"></p>
+        <button class="danger" onclick="logoutUser()">Logout</button>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section class="page" id="settings">
-<h1>⚙️ Settings</h1><div class="panel">
-<div class="field"><label>Display Mode</label><select><option>Premium Dark</option><option>Light Mode (coming soon)</option></select></div>
-<div class="field"><label>Preferred Language</label><select><option>English</option><option>Hindi</option></select></div>
-<button class="secondary" onclick="notify('Settings will be saved after account integration.')">Save Settings</button>
-</div></section>
+  <h1>Settings</h1>
+  <p class="subtitle">Account and application information.</p>
+  <div class="card">
+    <h3>VINAY AI STUDIO</h3>
+    <p>Premium AI video creation workspace.</p>
+    <p>Backend: Connected API endpoint configured.</p>
+    <p>Database: MongoDB Atlas integration configured on the server.</p>
+    <a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank">Visit YouTube Channel</a>
+  </div>
+</section>
+
 </div>
 
 <footer class="footer">
-<a class="youtube-footer" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener noreferrer">▶ Subscribe to Vinay Animation Studio</a>
-<br>© 2026 VINAY AI STUDIO. All Rights Reserved.<br>Create Anything. Imagine Everything.
+  VINAY AI STUDIO · Create Without Limits
+  <br><br>
+  <a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank">YouTube Channel</a>
 </footer>
 </main>
 </div>
 
-<div class="toast" id="toast"></div>
-
 <script>
-const API_URL="https://vinay-ai-studio-api.onrender.com";
+const API_URL = "https://vinay-ai-studio-api.onrender.com";
 
-function getToken(){return localStorage.getItem('vinay_ai_token');}
+let token = localStorage.getItem("vinay_ai_token") || "";
+let currentUser = null;
 
-function notify(message){
-const t=document.getElementById('toast');
-t.textContent=message;t.style.display='block';
-clearTimeout(window.toastTimer);
-window.toastTimer=setTimeout(()=>t.style.display='none',3500);
-}
-
-function showPage(id,button){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-const page=document.getElementById(id);
-if(page)page.classList.add('active');
-document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
-if(button)button.classList.add('active');
-document.getElementById('sidebar').classList.remove('open');
-document.getElementById('overlay').classList.remove('show');
-window.scrollTo(0,0);
-if(id==='projects')loadProjects();
+try {
+  currentUser = JSON.parse(localStorage.getItem("vinay_ai_user") || "null");
+} catch(e) {
+  currentUser = null;
 }
 
 function toggleMenu(){
-document.getElementById('sidebar').classList.toggle('open');
-document.getElementById('overlay').classList.toggle('show');
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+function showPage(page, button){
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+
+  const selected = document.getElementById(page);
+  if(!selected) return;
+
+  selected.classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+
+  if(button && button.classList.contains("nav-btn")){
+    button.classList.add("active");
+  } else {
+    document.querySelectorAll(".nav-btn").forEach(b => {
+      if(b.getAttribute("onclick") && b.getAttribute("onclick").includes("'" + page + "'")){
+        b.classList.add("active");
+      }
+    });
+  }
+
+  document.getElementById("sidebar").classList.remove("open");
+
+  if(page === "projects") loadProjects();
+  if(page === "account") updateAccountUI();
+}
+
+function setStatus(id,message,isError=false){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = message;
+  el.style.color = isError ? "#ff8290" : "#16c784";
+}
+
+async function apiRequest(path,method="GET",data=null){
+  const headers = {"Content-Type":"application/json"};
+
+  if(token){
+    headers.Authorization = "Bearer " + token;
+  }
+
+  const options = {method,headers};
+
+  if(data){
+    options.body = JSON.stringify(data);
+  }
+
+  const response = await fetch(API_URL + path,options);
+  const result = await response.json().catch(() => ({}));
+
+  if(!response.ok){
+    throw new Error(result.message || result.error || "Request failed");
+  }
+
+  return result;
 }
 
 function switchAuth(type){
-const isLogin=type==='login';
-document.getElementById('loginForm').style.display=isLogin?'block':'none';
-document.getElementById('registerForm').style.display=isLogin?'none':'block';
-document.getElementById('loginTab').className=isLogin?'primary':'secondary';
-document.getElementById('registerTab').className=isLogin?'secondary':'primary';
-document.getElementById('authMessage').textContent='';
-}
+  const login = type === "login";
 
-function showAuthMessage(message,isError=false){
-const el=document.getElementById('authMessage');
-el.textContent=message;
-el.style.color=isError?'#ff8585':'#a7f3d0';
-}
+  document.getElementById("loginForm").style.display = login ? "block" : "none";
+  document.getElementById("registerForm").style.display = login ? "none" : "block";
 
-async function authRequest(endpoint,data,buttonId){
-const button=document.getElementById(buttonId);
-const oldText=button.textContent;
-button.disabled=true;button.textContent='Please wait...';
-try{
-const response=await fetch(API_URL+endpoint,{
-method:'POST',
-headers:{'Content-Type':'application/json'},
-body:JSON.stringify(data)
-});
-const result=await response.json();
-if(!response.ok||!result.success)throw new Error(result.message||'Something went wrong.');
-if(!result.token||!result.user)throw new Error('Server response was incomplete.');
-localStorage.setItem('vinay_ai_token',result.token);
-localStorage.setItem('vinay_ai_user',JSON.stringify(result.user));
-updateAccountUI(result.user);
-showAuthMessage(result.message||'Success!');
-return true;
-}catch(error){
-showAuthMessage(error.message||'Unable to connect. Please try again.',true);
-return false;
-}finally{
-button.disabled=false;button.textContent=oldText;
-}
+  document.getElementById("loginTab").className = login ? "primary" : "secondary";
+  document.getElementById("registerTab").className = login ? "secondary" : "primary";
+
+  setStatus("authStatus","");
 }
 
 async function registerUser(){
-const name=document.getElementById('registerName').value.trim();
-const email=document.getElementById('registerEmail').value.trim();
-const password=document.getElementById('registerPassword').value;
-if(!name||!email||!password){showAuthMessage('Please fill in all fields.',true);return;}
-if(password.length<8){showAuthMessage('Password must be at least 8 characters.',true);return;}
-const ok=await authRequest('/api/auth/register',{name,email,password},'registerButton');
-if(ok)notify('Your account has been created successfully!');
+  const name = document.getElementById("registerName").value.trim();
+  const email = document.getElementById("registerEmail").value.trim();
+  const password = document.getElementById("registerPassword").value;
+
+  if(!name || !email || !password){
+    setStatus("authStatus","Please fill all fields.",true);
+    return;
+  }
+
+  if(password.length < 6){
+    setStatus("authStatus","Password must be at least 6 characters.",true);
+    return;
+  }
+
+  try{
+    setStatus("authStatus","Creating your account...");
+
+    const result = await apiRequest("/api/auth/register","POST",{
+      name,email,password
+    });
+
+    if(result.token){
+      saveLogin(result);
+      setStatus("authStatus","Account created successfully!");
+    } else {
+      setStatus("authStatus",result.message || "Registration successful. Please login.");
+      switchAuth("login");
+    }
+  }catch(error){
+    setStatus("authStatus",error.message,true);
+  }
 }
 
 async function loginUser(){
-const email=document.getElementById('loginEmail').value.trim();
-const password=document.getElementById('loginPassword').value;
-if(!email||!password){showAuthMessage('Please enter your email and password.',true);return;}
-const ok=await authRequest('/api/auth/login',{email,password},'loginButton');
-if(ok)notify('Login successful. Welcome!');
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if(!email || !password){
+    setStatus("authStatus","Enter email and password.",true);
+    return;
+  }
+
+  try{
+    setStatus("authStatus","Logging in...");
+
+    const result = await apiRequest("/api/auth/login","POST",{
+      email,password
+    });
+
+    if(!result.token){
+      throw new Error("Login response did not contain a token.");
+    }
+
+    saveLogin(result);
+    setStatus("authStatus","Login successful!");
+  }catch(error){
+    setStatus("authStatus",error.message,true);
+  }
 }
 
-function updateAccountUI(user){
-document.getElementById('authForms').style.display='none';
-document.getElementById('loggedInPanel').style.display='block';
-document.getElementById('accountName').textContent=user.name||'Creator';
-document.getElementById('accountEmail').textContent=user.email||'';
-document.getElementById('accountRole').textContent=user.role||'User';
-document.getElementById('welcomeText').textContent='Welcome, '+(user.name||'Creator');
-document.getElementById('avatar').textContent=(user.name||'V').charAt(0).toUpperCase();
+function saveLogin(result){
+  token = result.token;
+
+  currentUser = result.user || result.data?.user || null;
+
+  localStorage.setItem("vinay_ai_token",token);
+
+  if(currentUser){
+    localStorage.setItem("vinay_ai_user",JSON.stringify(currentUser));
+  }
+
+  updateAccountUI();
+  loadProjects();
+}
+
+function updateAccountUI(){
+  const logged = !!(token && currentUser);
+
+  document.getElementById("authForms").style.display = logged ? "none" : "block";
+  document.getElementById("loggedInBox").style.display = logged ? "block" : "none";
+
+  if(logged){
+    document.getElementById("accountName").textContent = "Name: " + (currentUser.name || "User");
+    document.getElementById("accountEmail").textContent = "Email: " + (currentUser.email || "");
+    document.getElementById("avatar").textContent = (currentUser.name || "V").charAt(0).toUpperCase();
+  } else {
+    document.getElementById("avatar").textContent = "V";
+  }
 }
 
 function logoutUser(){
-localStorage.removeItem('vinay_ai_token');
-localStorage.removeItem('vinay_ai_user');
-document.getElementById('authForms').style.display='block';
-document.getElementById('loggedInPanel').style.display='none';
-document.getElementById('welcomeText').textContent='Welcome Creator';
-document.getElementById('avatar').textContent='V';
-switchAuth('login');
-document.getElementById('projectsList').innerHTML='';
-document.getElementById('projectsMessage').textContent='Please login to see your projects.';
-notify('You have been logged out.');
+  token = "";
+  currentUser = null;
+
+  localStorage.removeItem("vinay_ai_token");
+  localStorage.removeItem("vinay_ai_user");
+
+  updateAccountUI();
+  setStatus("authStatus","You have logged out.");
+  document.getElementById("projectList").innerHTML = '<p class="empty">Login to view your projects.</p>';
+  updateProjectCount(0);
 }
 
-function restoreLogin(){
-try{
-const token=getToken();
-const savedUser=localStorage.getItem('vinay_ai_user');
-if(token&&savedUser){
-const user=JSON.parse(savedUser);
-if(user&&user.email)updateAccountUI(user);
-}
-}catch(error){
-localStorage.removeItem('vinay_ai_token');
-localStorage.removeItem('vinay_ai_user');
-}
-}
+async function generateProject(type){
+  if(!token){
+    alert("Please login first to save your project.");
+    showPage("account");
+    return;
+  }
 
-async function saveProject(title,type,prompt,duration){
-const token=getToken();
-if(!token){
-notify('Please login first to save your project.');
-showPage('account');
-return false;
-}
-try{
-const response=await fetch(API_URL+'/api/projects',{
-method:'POST',
-headers:{
-'Content-Type':'application/json',
-'Authorization':'Bearer '+token
-},
-body:JSON.stringify({title,type,prompt,duration})
-});
-const result=await response.json();
-if(response.status===401){
-logoutUser();
-notify('Your session expired. Please login again.');
-return false;
-}
-if(!response.ok||!result.success)throw new Error(result.message||'Could not save project.');
-notify('Project saved successfully!');
-loadProjects();
-return true;
-}catch(error){
-notify(error.message||'Unable to save project. Please try again.');
-return false;
-}
+  let title = "";
+  let prompt = "";
+  let duration = 15;
+  let statusId = "";
+
+  if(type === "text-to-video"){
+    title = document.getElementById("videoTitle").value.trim();
+    prompt = document.getElementById("videoPrompt").value.trim();
+    duration = Number(document.getElementById("videoDuration").value);
+    statusId = "createStatus";
+  } else if(type === "image-to-video"){
+    title = document.getElementById("imageTitle").value.trim();
+    prompt = document.getElementById("imagePrompt").value.trim();
+    statusId = "imageStatus";
+  } else if(type === "ai-voice"){
+    title = document.getElementById("voiceTitle").value.trim();
+    prompt = document.getElementById("voicePrompt").value.trim();
+    statusId = "voiceStatus";
+  } else if(type === "shorts"){
+    title = document.getElementById("shortTitle").value.trim();
+    prompt = document.getElementById("shortPrompt").value.trim();
+    statusId = "shortStatus";
+  } else if(type === "thumbnail"){
+    title = document.getElementById("thumbTitle").value.trim();
+    prompt = document.getElementById("thumbPrompt").value.trim();
+    statusId = "thumbStatus";
+  }
+
+  if(!title || !prompt){
+    setStatus(statusId,"Please enter a title and description.",true);
+    return;
+  }
+
+  try{
+    setStatus(statusId,"Saving your project...");
+
+    await apiRequest("/api/projects","POST",{
+      title,
+      type,
+      prompt,
+      duration
+    });
+
+    setStatus(statusId,"Project saved successfully!");
+    loadProjects();
+  }catch(error){
+    setStatus(statusId,error.message,true);
+  }
 }
 
 async function loadProjects(){
-const list=document.getElementById('projectsList');
-const message=document.getElementById('projectsMessage');
-if(!getToken()){
-message.textContent='Please login to see your projects.';
-list.innerHTML='<button class="primary" onclick="showPage(\\'account\\')">Login to Your Account</button>';
-return;
-}
-message.textContent='Loading your projects...';
-list.innerHTML='';
-try{
-const response=await fetch(API_URL+'/api/projects',{
-headers:{'Authorization':'Bearer '+getToken()}
-});
-const result=await response.json();
-if(response.status===401){
-logoutUser();
-message.textContent='Your session expired. Please login again.';
-return;
-}
-if(!response.ok||!result.success)throw new Error(result.message||'Could not load projects.');
-const projects=result.projects||[];
-if(projects.length===0){
-message.textContent='No projects saved yet. Start creating to save your first project!';
-return;
-}
-message.textContent=projects.length+' saved project(s).';
-projects.forEach(project=>{
-const card=document.createElement('div');
-card.className='project-card';
-const title=document.createElement('h3');
-title.textContent=project.title||'Untitled Project';
-const type=document.createElement('div');
-type.className='project-meta';
-type.textContent='Type: '+(project.type||'Project')+' • Duration: '+(project.duration||0)+' seconds';
-const prompt=document.createElement('p');
-prompt.textContent=project.prompt||'No description provided.';
-const date=document.createElement('p');
-date.textContent=project.createdAt?'Created: '+new Date(project.createdAt).toLocaleString():'';
-const actions=document.createElement('div');
-actions.className='project-actions';
-const del=document.createElement('button');
-del.className='danger';
-del.textContent='Delete Project';
-del.onclick=()=>deleteProject(project._id,del);
-actions.appendChild(del);
-card.append(title,type,prompt,date,actions);
-list.appendChild(card);
-});
-}catch(error){
-message.textContent=error.message||'Could not load projects. Please try again.';
-}
+  const list = document.getElementById("projectList");
+
+  if(!token){
+    list.innerHTML = '<p class="empty">Please login to view your projects.</p>';
+    updateProjectCount(0);
+    return;
+  }
+
+  list.innerHTML = '<p class="empty">Loading projects...</p>';
+
+  try{
+    const result = await apiRequest("/api/projects");
+
+    const projects = Array.isArray(result) ? result :
+      (result.projects || result.data || []);
+
+    updateProjectCount(projects.length);
+
+    if(!projects.length){
+      list.innerHTML = '<p class="empty">No projects found. Create your first project!</p>';
+      return;
+    }
+
+    list.innerHTML = "";
+
+    projects.forEach(project => {
+      const item = document.createElement("div");
+      item.className = "project";
+
+      const details = document.createElement("div");
+
+      const heading = document.createElement("strong");
+      heading.textContent = project.title || "Untitled Project";
+
+      const info = document.createElement("br");
+      const small = document.createElement("small");
+      small.textContent = (project.type || "Project") + " · " +
+        (project.status || "Saved");
+
+      details.appendChild(heading);
+      details.appendChild(info);
+      details.appendChild(small);
+
+      const remove = document.createElement("button");
+      remove.className = "danger";
+      remove.textContent = "Delete";
+      remove.onclick = () => deleteProject(project._id);
+
+      item.appendChild(details);
+      item.appendChild(remove);
+      list.appendChild(item);
+    });
+
+  }catch(error){
+    list.innerHTML = "";
+    const message = document.createElement("p");
+    message.className = "empty";
+    message.textContent = error.message;
+    list.appendChild(message);
+  }
 }
 
-async function deleteProject(id,button){
-if(!confirm('Are you sure you want to delete this project?'))return;
-button.disabled=true;
-button.textContent='Deleting...';
-try{
-const response=await fetch(API_URL+'/api/projects/'+encodeURIComponent(id),{
-method:'DELETE',
-headers:{'Authorization':'Bearer '+getToken()}
-});
-const result=await response.json();
-if(response.status===401){
-logoutUser();
-notify('Please login again.');
-return;
-}
-if(!response.ok||!result.success)throw new Error(result.message||'Could not delete project.');
-notify('Project deleted.');
-loadProjects();
-}catch(error){
-notify(error.message||'Delete failed.');
-button.disabled=false;
-button.textContent='Delete Project';
-}
+async function deleteProject(id){
+  if(!id || !confirm("Are you sure you want to delete this project?")) return;
+
+  try{
+    await apiRequest("/api/projects/" + encodeURIComponent(id),"DELETE");
+    loadProjects();
+  }catch(error){
+    alert(error.message);
+  }
 }
 
-function generate(type){
-let prompt='',duration=0,title=type;
-if(type==='Text to Video'){
-prompt=document.getElementById('prompt').value.trim();
-duration=Number(document.getElementById('duration').value);
-title=prompt.slice(0,55)||'Text to Video Project';
-if(prompt)prompt+=' | Style: '+document.getElementById('style').value+' | Ratio: '+document.getElementById('ratio').value+' | Quality: '+document.getElementById('quality').value+' | Voice: '+document.getElementById('language').value;
-}
-if(type==='Image to Video'){
-if(!document.getElementById('imageFile').files.length){notify('Please upload an image first.');return;}
-prompt=document.getElementById('imagePrompt').value.trim();
-duration=0;title='Image to Video Project';
-}
-if(type==='AI Voice'){
-prompt=document.getElementById('voiceText').value.trim();
-title='AI Voice Project';
-if(prompt)prompt+=' | Language: '+document.getElementById('voiceLang').value+' | Voice: '+document.getElementById('voiceType').value+' | Emotion: '+document.getElementById('emotion').value;
-}
-if(type==='YouTube Shorts'){
-prompt=document.getElementById('shortPrompt').value.trim();
-duration=Number(document.getElementById('shortDuration').value);
-title=prompt.slice(0,55)||'YouTube Shorts Project';
-}
-if(type==='Thumbnail'){
-prompt=document.getElementById('thumbPrompt').value.trim();
-title=document.getElementById('thumbTitle').value.trim()||'Thumbnail Project';
-}
-if(!prompt){notify('Please enter your description first.');return;}
-saveProject(title,type,prompt,duration);
+function updateProjectCount(count){
+  document.getElementById("projectCount").textContent = count;
 }
 
-function previewImage(event){
-const file=event.target.files[0];if(!file)return;
-if(!file.type.startsWith('image/')){notify('Please select a valid image.');return;}
-const reader=new FileReader();
-reader.onload=e=>{
-const img=document.getElementById('imagePreview');
-img.src=e.target.result;img.style.display='block';
-};
-reader.readAsDataURL(file);
+function previewImage(input){
+  const preview = document.getElementById("imagePreview");
+  const file = input.files && input.files[0];
+
+  if(!file){
+    preview.style.display = "none";
+    preview.removeAttribute("src");
+    return;
+  }
+
+  if(!file.type.startsWith("image/")){
+    alert("Please select an image file.");
+    input.value = "";
+    preview.style.display = "none";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(event){
+    preview.src = event.target.result;
+    preview.style.display = "block";
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function restoreLogin(){
+  try{
+    currentUser = JSON.parse(localStorage.getItem("vinay_ai_user") || "null");
+  }catch(e){
+    currentUser = null;
+  }
+
+  token = localStorage.getItem("vinay_ai_token") || "";
+  updateAccountUI();
+
+  if(token){
+    loadProjects();
+  }
 }
 
 restoreLogin();
