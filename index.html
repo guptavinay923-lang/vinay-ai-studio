@@ -7,154 +7,72 @@
 <meta name="theme-color" content="#090914">
 <title>VINAY AI STUDIO</title>
 <style>
-:root{
---bg:#090914;--panel:#121326;--panel2:#191a32;
---purple:#8b5cf6;--blue:#6366f1;
---text:#f8f7ff;--muted:#a5a4bd;--border:#292943;
-}
+:root{--bg:#090914;--panel:#121326;--purple:#8b5cf6;--text:#f8f7ff;--muted:#a5a4bd;--border:#292943}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .layout{display:flex;min-height:100vh}
-.sidebar{
-width:245px;background:#0d0d1b;border-right:1px solid var(--border);
-padding:22px 15px;position:fixed;top:0;bottom:0;overflow:auto;z-index:10
-}
-.brand{font-size:21px;font-weight:800;line-height:1.4}
-.brand span{color:#a78bfa}
+.sidebar{width:245px;background:#0d0d1b;border-right:1px solid var(--border);padding:22px 15px;position:fixed;top:0;bottom:0;overflow:auto;z-index:10}
+.brand{font-size:21px;font-weight:800;line-height:1.4}.brand span{color:#a78bfa}
 .tagline{font-size:11px;color:var(--muted);margin-top:5px}
 .nav-title{font-size:11px;color:#777791;margin:27px 10px 10px}
-.nav button{
-width:100%;display:flex;gap:12px;align-items:center;
-border:0;background:transparent;color:#b9b8ce;
-padding:13px 12px;border-radius:10px;text-align:left;margin:3px 0
-}
+.nav button{width:100%;display:flex;gap:12px;align-items:center;border:0;background:transparent;color:#b9b8ce;padding:13px 12px;border-radius:10px;text-align:left;margin:3px 0}
 .nav button:hover,.nav button.active{color:white;background:#282044}
 .nav button.active{border-left:3px solid #a78bfa}
 .main{margin-left:245px;width:calc(100% - 245px);min-width:0}
-.topbar{
-height:70px;border-bottom:1px solid var(--border);
-display:flex;align-items:center;justify-content:space-between;
-padding:0 27px;background:#0d0d1b
-}
-.menu-btn{display:none}
-.top-actions{display:flex;align-items:center;gap:12px}
-.youtube-header{
-color:#ff5555;text-decoration:none;font-weight:bold;
-font-size:13px;padding:9px 12px;border:1px solid #632c36;
-border-radius:9px;white-space:nowrap
-}
-.youtube-header:hover{background:#35151d}
-.avatar{
-width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
-background:linear-gradient(135deg,#8b5cf6,#3b82f6);font-weight:bold
-}
+.topbar{height:70px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 27px;background:#0d0d1b}
+.menu-btn{display:none}.top-actions{display:flex;align-items:center;gap:12px}
+.youtube-header{color:#ff5555;text-decoration:none;font-weight:bold;font-size:13px;padding:9px 12px;border:1px solid #632c36;border-radius:9px;white-space:nowrap}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#3b82f6);font-weight:bold}
 .small{font-size:12px;color:var(--muted)}
 .content{max-width:1250px;margin:auto;padding:30px}
-.hero{
-background:linear-gradient(120deg,#28204c,#171a3b,#151326);
-border:1px solid #39305c;border-radius:18px;padding:28px;margin-bottom:26px
-}
-.hero h1{font-size:30px;margin:12px 0}
-.hero p{color:#c3c0df;line-height:1.6}
-.gradient{
-background:linear-gradient(90deg,#c4a5ff,#60a5fa);
--webkit-background-clip:text;background-clip:text;color:transparent
-}
+.hero{background:linear-gradient(120deg,#28204c,#171a3b,#151326);border:1px solid #39305c;border-radius:18px;padding:28px;margin-bottom:26px}
+.hero h1{font-size:30px;margin:12px 0}.hero p{color:#c3c0df;line-height:1.6}
+.gradient{background:linear-gradient(90deg,#c4a5ff,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
 .section-title{font-size:20px;margin:28px 0 15px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.tool-card{
-padding:19px;background:var(--panel);border:1px solid var(--border);
-border-radius:15px;cursor:pointer;transition:.2s
-}
+.tool-card{padding:19px;background:var(--panel);border:1px solid var(--border);border-radius:15px;cursor:pointer;transition:.2s}
 .tool-card:hover{border-color:#8b5cf6;transform:translateY(-2px)}
-.tool-icon{font-size:27px;margin-bottom:12px}
-.tool-card h3{font-size:15px;margin:0 0 7px}
+.tool-icon{font-size:27px;margin-bottom:12px}.tool-card h3{font-size:15px;margin:0 0 7px}
 .tool-card p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
-.workspace{
-display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);
-gap:18px;margin-top:20px
-}
-.panel{
-background:var(--panel);border:1px solid var(--border);
-padding:21px;border-radius:16px;min-width:0
-}
+.workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);gap:18px;margin-top:20px}
+.panel{background:var(--panel);border:1px solid var(--border);padding:21px;border-radius:16px;min-width:0}
 .panel h2{font-size:18px;margin:0 0 20px}
-.field{margin-bottom:17px}
-.field label{display:block;font-size:13px;margin-bottom:9px;color:#ddd9f4}
-input,textarea,select{
-width:100%;background:#0b0b19;border:1px solid var(--border);
-border-radius:9px;color:white;padding:12px;outline:none
-}
+.field{margin-bottom:17px}.field label{display:block;font-size:13px;margin-bottom:9px;color:#ddd9f4}
+input,textarea,select{width:100%;background:#0b0b19;border:1px solid var(--border);border-radius:9px;color:white;padding:12px;outline:none}
 textarea{resize:vertical;min-height:125px;line-height:1.5}
 input:focus,textarea:focus,select:focus{border-color:#8b5cf6}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.primary{
-border:0;border-radius:10px;padding:13px 18px;color:white;font-weight:bold;
-background:linear-gradient(100deg,#7c3aed,#4f46e5)
-}
-.primary:hover{filter:brightness(1.15)}
-.secondary{
-background:#25223e;border:1px solid #48406c;color:white;
-border-radius:9px;padding:11px 14px
-}
+.primary{border:0;border-radius:10px;padding:13px 18px;color:white;font-weight:bold;background:linear-gradient(100deg,#7c3aed,#4f46e5)}
+.secondary{background:#25223e;border:1px solid #48406c;color:white;border-radius:9px;padding:11px 14px}
 .full{width:100%}
-.upload{
-border:1px dashed #555079;border-radius:12px;padding:23px;
-text-align:center;background:#0c0c1a;color:var(--muted);display:block
-}
-.upload input{display:none}
-.preview{max-width:100%;max-height:180px;object-fit:contain;margin-top:12px}
-.result{
-min-height:210px;background:#0b0b19;border:1px dashed #383653;
-border-radius:12px;display:grid;place-items:center;text-align:center;
-padding:20px;color:var(--muted);line-height:1.6
-}
-.badge{
-display:inline-block;padding:5px 9px;border-radius:20px;
-background:#292044;color:#c9b5ff;font-size:11px
-}
-.page{display:none}
-.page.active{display:block}
-.notice{
-background:#211d38;border:1px solid #493b72;padding:12px;
-border-radius:10px;color:#c9c1ec;font-size:12px;line-height:1.6;margin-top:15px
-}
+.upload{border:1px dashed #555079;border-radius:12px;padding:23px;text-align:center;background:#0c0c1a;color:var(--muted);display:block}
+.upload input{display:none}.preview{max-width:100%;max-height:180px;object-fit:contain;margin-top:12px}
+.result{min-height:210px;background:#0b0b19;border:1px dashed #383653;border-radius:12px;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);line-height:1.6}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#292044;color:#c9b5ff;font-size:11px}
+.page{display:none}.page.active{display:block}
+.notice{background:#211d38;border:1px solid #493b72;padding:12px;border-radius:10px;color:#c9c1ec;font-size:12px;line-height:1.6;margin-top:15px}
 .footer{text-align:center;color:#77758e;font-size:12px;padding:30px}
-.youtube-footer{
-display:inline-block;background:#e62117;color:white;
-padding:12px 22px;border-radius:9px;text-decoration:none;
-font-weight:bold;margin-bottom:15px
-}
-.youtube-footer:hover{background:#c51d15}
-.youtube-sidebar{
-display:block;padding:13px 12px;color:#ff5555;
-text-decoration:none;border-radius:10px;font-size:13px;
-font-weight:bold
-}
+.youtube-footer{display:inline-block;background:#e62117;color:white;padding:12px 22px;border-radius:9px;text-decoration:none;font-weight:bold;margin-bottom:15px}
+.youtube-sidebar{display:block;padding:13px 12px;color:#ff5555;text-decoration:none;border-radius:10px;font-size:13px;font-weight:bold}
 .youtube-sidebar:hover{background:#282044;color:white}
-.toast{
-display:none;position:fixed;bottom:20px;left:50%;
-transform:translateX(-50%);background:#292044;
-border:1px solid #6850a5;padding:13px 19px;
-border-radius:10px;z-index:99;font-size:13px;width:max-content;max-width:90%
-}
+.toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#292044;border:1px solid #6850a5;padding:13px 19px;border-radius:10px;z-index:99;font-size:13px;width:max-content;max-width:90%}
 .mobile-overlay{display:none}
+.auth-message{font-size:13px;line-height:1.5;margin:12px 0;color:#c9b5ff}
+.auth-tabs{display:flex;gap:10px;margin-bottom:20px}
+.auth-tabs button{flex:1}
+.user-info{background:#0b0b19;border:1px solid var(--border);border-radius:12px;padding:18px;line-height:1.9}
 @media(max-width:900px){
 .sidebar{transform:translateX(-100%);transition:.2s}
 .sidebar.open{transform:translateX(0)}
-.main{margin-left:0;width:100%}
-.menu-btn{display:block;background:none;border:0;color:white;font-size:24px}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.workspace{grid-template-columns:1fr}
+.main{margin-left:0;width:100%}.menu-btn{display:block;background:none;border:0;color:white;font-size:24px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{grid-template-columns:1fr}
 .mobile-overlay.show{display:block;position:fixed;inset:0;background:#0009;z-index:9}
 }
 @media(max-width:520px){
-.content{padding:16px}.topbar{padding:0 15px}
-.hero{padding:21px}.hero h1{font-size:24px}
-.grid{grid-template-columns:1fr 1fr;gap:9px}
-.tool-card{padding:13px}.two{grid-template-columns:1fr}
+.content{padding:16px}.topbar{padding:0 15px}.hero{padding:21px}.hero h1{font-size:24px}
+.grid{grid-template-columns:1fr 1fr;gap:9px}.tool-card{padding:13px}.two{grid-template-columns:1fr}
 .youtube-header{font-size:11px;padding:8px}
 }
 </style>
@@ -162,12 +80,10 @@ border-radius:10px;z-index:99;font-size:13px;width:max-content;max-width:90%
 <body>
 
 <div class="mobile-overlay" id="overlay" onclick="toggleMenu()"></div>
-
 <div class="layout">
 <aside class="sidebar" id="sidebar">
 <div class="brand">VINAY <span>AI STUDIO</span></div>
 <div class="tagline">CREATE • IMAGINE • ANIMATE</div>
-
 <div class="nav-title">MAIN MENU</div>
 <div class="nav">
 <button class="active" onclick="showPage('home',this)">🏠 Dashboard</button>
@@ -178,21 +94,14 @@ border-radius:10px;z-index:99;font-size:13px;width:max-content;max-width:90%
 <button onclick="showPage('thumbnail',this)">🎨 Thumbnail Maker</button>
 <button onclick="showPage('editor',this)">✂️ Video Editor</button>
 </div>
-
 <div class="nav-title">MY STUDIO</div>
 <div class="nav">
 <button onclick="showPage('projects',this)">📁 My Projects</button>
 <button onclick="showPage('account',this)">👤 My Account</button>
 <button onclick="showPage('settings',this)">⚙️ Settings</button>
 </div>
-
 <div class="nav-title">MY YOUTUBE CHANNEL</div>
-<a class="youtube-sidebar"
-href="https://www.youtube.com/@VinayAnimationStudio"
-target="_blank" rel="noopener noreferrer">
-▶ Vinay Animation Studio
-</a>
-
+<a class="youtube-sidebar" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener noreferrer">▶ Vinay Animation Studio</a>
 <div class="notice">Your creative world starts here.<br>VINAY AI STUDIO</div>
 </aside>
 
@@ -203,16 +112,13 @@ target="_blank" rel="noopener noreferrer">
 <strong>AI CREATION WORKSPACE</strong>
 </div>
 <div class="top-actions">
-<a class="youtube-header"
-href="https://www.youtube.com/@VinayAnimationStudio"
-target="_blank" rel="noopener noreferrer">▶ YouTube</a>
-<span class="small">Welcome Creator</span>
-<div class="avatar">V</div>
+<a class="youtube-header" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener noreferrer">▶ YouTube</a>
+<span class="small" id="welcomeText">Welcome Creator</span>
+<div class="avatar" id="avatar">V</div>
 </div>
 </header>
 
 <div class="content">
-
 <section class="page active" id="home">
 <div class="hero">
 <span class="badge">WELCOME TO YOUR AI STUDIO</span>
@@ -220,185 +126,141 @@ target="_blank" rel="noopener noreferrer">▶ YouTube</a>
 <p>Turn your ideas, stories and images into amazing videos with VINAY AI STUDIO.</p>
 <button class="primary" onclick="showPage('create')">＋ Start Creating</button>
 </div>
-
 <h2 class="section-title">AI Creation Tools</h2>
 <div class="grid">
-<div class="tool-card" onclick="showPage('create')">
-<div class="tool-icon">✍️</div><h3>Text to Video</h3>
-<p>Turn your written ideas into videos.</p></div>
-<div class="tool-card" onclick="showPage('image')">
-<div class="tool-icon">🖼️</div><h3>Image to Video</h3>
-<p>Animate your photos and images.</p></div>
-<div class="tool-card" onclick="showPage('create')">
-<div class="tool-icon">🎭</div><h3>2D Animation</h3>
-<p>Create animated cartoon stories.</p></div>
-<div class="tool-card" onclick="showPage('create')">
-<div class="tool-icon">🧊</div><h3>3D Animation</h3>
-<p>Explore 3D characters and worlds.</p></div>
-<div class="tool-card" onclick="showPage('voice')">
-<div class="tool-icon">🎙️</div><h3>AI Voice</h3>
-<p>Explore narration and character voices.</p></div>
-<div class="tool-card" onclick="showPage('shorts')">
-<div class="tool-icon">📱</div><h3>Social Videos</h3>
-<p>Create content for social platforms.</p></div>
+<div class="tool-card" onclick="showPage('create')"><div class="tool-icon">✍️</div><h3>Text to Video</h3><p>Turn your written ideas into videos.</p></div>
+<div class="tool-card" onclick="showPage('image')"><div class="tool-icon">🖼️</div><h3>Image to Video</h3><p>Animate your photos and images.</p></div>
+<div class="tool-card" onclick="showPage('create')"><div class="tool-icon">🎭</div><h3>2D Animation</h3><p>Create animated cartoon stories.</p></div>
+<div class="tool-card" onclick="showPage('create')"><div class="tool-icon">🧊</div><h3>3D Animation</h3><p>Explore 3D characters and worlds.</p></div>
+<div class="tool-card" onclick="showPage('voice')"><div class="tool-icon">🎙️</div><h3>AI Voice</h3><p>Explore narration and character voices.</p></div>
+<div class="tool-card" onclick="showPage('shorts')"><div class="tool-icon">📱</div><h3>Social Videos</h3><p>Create content for social platforms.</p></div>
 </div>
 <h2 class="section-title">Your Creative Studio</h2>
-<div class="panel">
-<p class="small">Your projects will appear here after the account and cloud storage system is connected.</p>
-<button class="secondary" onclick="showPage('projects')">View My Projects →</button>
-</div>
+<div class="panel"><p class="small">Your projects will appear here after you sign in and save projects.</p><button class="secondary" onclick="showPage('projects')">View My Projects →</button></div>
 </section>
 
 <section class="page" id="create">
-<h1>🎬 AI Video Creator</h1>
-<p class="small">Describe your imagination and prepare your video settings.</p>
+<h1>🎬 AI Video Creator</h1><p class="small">Describe your imagination and prepare your video settings.</p>
 <div class="workspace">
 <div class="panel">
 <h2>Video Description</h2>
-<div class="field">
-<label>Enter your video prompt</label>
-<textarea id="prompt" placeholder="Describe your story, characters, location, camera movement and actions..."></textarea>
+<div class="field"><label>Enter your video prompt</label><textarea id="prompt" placeholder="Describe your story, characters, location, camera movement and actions..."></textarea></div>
+<div class="two">
+<div class="field"><label>Video Style</label><select id="style"><option>2D Cartoon</option><option>3D Animation</option><option>Semi Realistic 2D</option><option>Realistic</option><option>Cinematic</option><option>Anime</option><option>Fantasy</option><option>Documentary</option></select></div>
+<div class="field"><label>Duration</label><select id="duration"><option value="15">15 Seconds</option><option value="30">30 Seconds</option><option value="60">1 Minute</option><option value="120">2 Minutes</option><option value="180">3 Minutes</option><option value="300">5 Minutes</option></select></div>
 </div>
 <div class="two">
-<div class="field"><label>Video Style</label>
-<select id="style">
-<option>2D Cartoon</option><option>3D Animation</option>
-<option>Semi Realistic 2D</option><option>Realistic</option>
-<option>Cinematic</option><option>Anime</option>
-<option>Fantasy</option><option>Documentary</option>
-</select></div>
-<div class="field"><label>Duration</label>
-<select id="duration">
-<option value="15">15 Seconds</option><option value="30">30 Seconds</option>
-<option value="60">1 Minute</option><option value="120">2 Minutes</option>
-<option value="180">3 Minutes</option><option value="300">5 Minutes</option>
-</select>
+<div class="field"><label>Aspect Ratio</label><select id="ratio"><option>16:9 Landscape</option><option>9:16 Portrait</option><option>1:1 Square</option></select></div>
+<div class="field"><label>Quality</label><select id="quality"><option>HD</option><option>Full HD</option><option>4K (if supported)</option></select></div>
 </div>
-</div>
-<div class="two">
-<div class="field"><label>Aspect Ratio</label>
-<select id="ratio"><option>16:9 Landscape</option><option>9:16 Portrait</option><option>1:1 Square</option></select></div>
-<div class="field"><label>Quality</label>
-<select id="quality"><option>HD</option><option>Full HD</option><option>4K (if supported)</option></select></div>
-</div>
-<div class="field"><label>Voice Language</label>
-<select id="language"><option>Hindi</option><option>English</option><option>Spanish</option><option>French</option><option>Arabic</option><option>Other</option></select></div>
+<div class="field"><label>Voice Language</label><select id="language"><option>Hindi</option><option>English</option><option>Spanish</option><option>French</option><option>Arabic</option><option>Other</option></select></div>
 <button class="primary full" onclick="generate('Text to Video')">✨ Generate Video</button>
-<div class="notice">Real AI generation will activate after secure backend and AI provider integration.</div>
+<div class="notice">Actual AI video generation will be connected to an AI provider in a later step.</div>
 </div>
-<div class="panel"><h2>Video Preview</h2>
-<div class="result">🎞️<br>Your video preview will appear here.<br><span class="small">No video generated yet.</span></div></div>
+<div class="panel"><h2>Video Preview</h2><div class="result">🎞️<br>Your video preview will appear here.<br><span class="small">No video generated yet.</span></div></div>
 </div>
 </section>
 
 <section class="page" id="image">
-<h1>🖼️ Image to Video</h1>
-<div class="workspace">
-<div class="panel">
-<h2>Upload Your Image</h2>
-<label class="upload" for="imageFile">
-<div style="font-size:38px">☁️</div>Click to select an image<br><span class="small">JPG, PNG or WebP</span>
-<input type="file" id="imageFile" accept="image/*" onchange="previewImage(event)">
-</label>
+<h1>🖼️ Image to Video</h1><div class="workspace">
+<div class="panel"><h2>Upload Your Image</h2>
+<label class="upload" for="imageFile"><div style="font-size:38px">☁️</div>Click to select an image<br><span class="small">JPG, PNG or WebP</span><input type="file" id="imageFile" accept="image/*" onchange="previewImage(event)"></label>
 <img id="imagePreview" class="preview" alt="Image preview" style="display:none">
-<div class="field" style="margin-top:18px">
-<label>Describe the animation</label>
-<textarea id="imagePrompt" placeholder="Example: Make the character walk slowly, smile and look at the camera..."></textarea>
-</div>
-<button class="primary full" onclick="generate('Image to Video')">✨ Animate Image</button>
-</div>
-<div class="panel"><h2>Animation Preview</h2>
-<div class="result">🎥<br>Your animated video will appear here.</div>
-<div class="notice">Image animation requires a connected AI video provider.</div></div>
+<div class="field" style="margin-top:18px"><label>Describe the animation</label><textarea id="imagePrompt" placeholder="Example: Make the character walk slowly, smile and look at the camera..."></textarea></div>
+<button class="primary full" onclick="generate('Image to Video')">✨ Animate Image</button></div>
+<div class="panel"><h2>Animation Preview</h2><div class="result">🎥<br>Your animated video will appear here.</div><div class="notice">Image animation requires a connected AI video provider.</div></div>
 </div>
 </section>
 
 <section class="page" id="voice">
-<h1>🎙️ AI Voice Studio</h1>
-<div class="panel" style="margin-top:20px">
-<div class="field"><label>Enter your script</label>
-<textarea id="voiceText" placeholder="Write your narration or character dialogue..."></textarea></div>
+<h1>🎙️ AI Voice Studio</h1><div class="panel" style="margin-top:20px">
+<div class="field"><label>Enter your script</label><textarea id="voiceText" placeholder="Write your narration or character dialogue..."></textarea></div>
 <div class="two">
-<div class="field"><label>Language</label>
-<select id="voiceLang"><option>Hindi</option><option>English</option><option>Spanish</option><option>French</option><option>Arabic</option><option>Other</option></select></div>
-<div class="field"><label>Voice Type</label>
-<select id="voiceType"><option>Male</option><option>Female</option><option>Child (if supported)</option><option>Character Voice</option></select></div>
+<div class="field"><label>Language</label><select id="voiceLang"><option>Hindi</option><option>English</option><option>Spanish</option><option>French</option><option>Arabic</option><option>Other</option></select></div>
+<div class="field"><label>Voice Type</label><select id="voiceType"><option>Male</option><option>Female</option><option>Child (if supported)</option><option>Character Voice</option></select></div>
 </div>
-<div class="field"><label>Voice Emotion</label>
-<select id="emotion"><option>Natural</option><option>Happy</option><option>Sad</option><option>Angry</option><option>Excited</option><option>Dramatic</option></select></div>
+<div class="field"><label>Voice Emotion</label><select id="emotion"><option>Natural</option><option>Happy</option><option>Sad</option><option>Angry</option><option>Excited</option><option>Dramatic</option></select></div>
 <button class="primary full" onclick="generate('AI Voice')">🎙️ Generate Voice</button>
 <div class="notice">Voice generation requires an AI voice provider connection.</div>
-</div>
-</section>
+</div></section>
 
 <section class="page" id="shorts">
-<h1>📱 YouTube Shorts Studio</h1>
-<div class="panel" style="margin-top:20px">
-<div class="field"><label>Short video idea</label>
-<textarea id="shortPrompt" placeholder="Write your Shorts story or idea..."></textarea></div>
-<div class="field"><label>Duration</label>
-<select id="shortDuration"><option>15 Seconds</option><option>30 Seconds</option><option>60 Seconds</option><option>90 Seconds</option><option>3 Minutes</option></select></div>
+<h1>📱 YouTube Shorts Studio</h1><div class="panel" style="margin-top:20px">
+<div class="field"><label>Short video idea</label><textarea id="shortPrompt" placeholder="Write your Shorts story or idea..."></textarea></div>
+<div class="field"><label>Duration</label><select id="shortDuration"><option>15 Seconds</option><option>30 Seconds</option><option>60 Seconds</option><option>90 Seconds</option><option>3 Minutes</option></select></div>
 <div class="field"><label>Format</label><select><option>9:16 Vertical</option></select></div>
 <button class="primary full" onclick="generate('YouTube Shorts')">✨ Create Shorts</button>
 <div class="notice">Shorts generation requires video backend integration.</div>
-</div>
-</section>
+</div></section>
 
 <section class="page" id="thumbnail">
-<h1>🎨 Thumbnail Maker</h1>
-<div class="panel" style="margin-top:20px">
+<h1>🎨 Thumbnail Maker</h1><div class="panel" style="margin-top:20px">
 <div class="field"><label>Thumbnail title</label><input id="thumbTitle" placeholder="Enter YouTube video title"></div>
-<div class="field"><label>Describe your thumbnail</label>
-<textarea id="thumbPrompt" placeholder="Describe background, characters, colors and design..."></textarea></div>
+<div class="field"><label>Describe your thumbnail</label><textarea id="thumbPrompt" placeholder="Describe background, characters, colors and design..."></textarea></div>
 <div class="field"><label>Thumbnail Format</label><select><option>16:9 YouTube Thumbnail</option></select></div>
 <button class="primary full" onclick="generate('Thumbnail')">🎨 Create Thumbnail</button>
 <div class="notice">AI image generation requires an image provider connection.</div>
-</div>
-</section>
+</div></section>
 
 <section class="page" id="editor">
-<h1>✂️ Video Editor</h1>
-<div class="panel" style="margin-top:20px">
+<h1>✂️ Video Editor</h1><div class="panel" style="margin-top:20px">
 <div class="field"><label>Select Video</label><input type="file" accept="video/*"></div>
 <div class="result">🎬<br>Video editing workspace</div>
 <div class="notice">Timeline editing, trimming, transitions, audio mixing and exporting will be implemented in the editor module.</div>
-</div>
-</section>
+</div></section>
 
 <section class="page" id="projects">
-<h1>📁 My Projects</h1>
-<div class="panel"><p class="small">Saved projects will appear here after database and cloud storage integration.</p></div>
+<h1>📁 My Projects</h1><div class="panel"><p class="small">Sign in to access your account projects. Project saving will be connected in a later step.</p><button class="primary" onclick="showPage('account')">Open My Account</button></div>
 </section>
 
 <section class="page" id="account">
 <h1>👤 My Account</h1>
-<div class="panel">
+<div class="panel" style="margin-top:20px">
+<div id="authForms">
 <h2>Welcome to VINAY AI STUDIO</h2>
-<p class="small">Secure account registration and login will be enabled through the backend.</p>
-<button class="primary" onclick="showPage('settings')">Account Settings</button>
+<p class="small">Create an account or sign in to continue.</p>
+<div class="auth-tabs">
+<button class="primary" id="loginTab" onclick="switchAuth('login')">Login</button>
+<button class="secondary" id="registerTab" onclick="switchAuth('register')">Register</button>
+</div>
+<div id="loginForm">
+<div class="field"><label>Email Address</label><input type="email" id="loginEmail" autocomplete="email" placeholder="Enter your email"></div>
+<div class="field"><label>Password</label><input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter your password"></div>
+<button class="primary full" id="loginButton" onclick="loginUser()">Login to Your Account</button>
+</div>
+<div id="registerForm" style="display:none">
+<div class="field"><label>Your Name</label><input type="text" id="registerName" autocomplete="name" placeholder="Enter your name"></div>
+<div class="field"><label>Email Address</label><input type="email" id="registerEmail" autocomplete="email" placeholder="Enter your email"></div>
+<div class="field"><label>Create Password (minimum 8 characters)</label><input type="password" id="registerPassword" autocomplete="new-password" placeholder="Create a password"></div>
+<button class="primary full" id="registerButton" onclick="registerUser()">Create Account</button>
+</div>
+<div id="authMessage" class="auth-message" role="status"></div>
+<div class="notice">Your account is connected to the VINAY AI STUDIO secure backend. Never share your password with anyone.</div>
+</div>
+<div id="loggedInPanel" style="display:none">
+<h2>You're signed in! 🎉</h2>
+<div class="user-info">
+<div><strong>Name:</strong> <span id="accountName"></span></div>
+<div><strong>Email:</strong> <span id="accountEmail"></span></div>
+<div><strong>Account:</strong> <span id="accountRole">User</span></div>
+</div>
+<p class="small">Your VINAY AI STUDIO account is active.</p>
+<button class="secondary" onclick="logoutUser()">Logout</button>
+</div>
 </div>
 </section>
 
 <section class="page" id="settings">
-<h1>⚙️ Settings</h1>
-<div class="panel">
+<h1>⚙️ Settings</h1><div class="panel">
 <div class="field"><label>Display Mode</label><select><option>Premium Dark</option><option>Light Mode (coming soon)</option></select></div>
 <div class="field"><label>Preferred Language</label><select><option>English</option><option>Hindi</option></select></div>
 <button class="secondary" onclick="notify('Settings will be saved after account integration.')">Save Settings</button>
-</div>
-</section>
-
+</div></section>
 </div>
 
 <footer class="footer">
-<a class="youtube-footer"
-href="https://www.youtube.com/@VinayAnimationStudio"
-target="_blank" rel="noopener noreferrer">
-▶ Subscribe to Vinay Animation Studio
-</a>
-<br>
-© 2026 VINAY AI STUDIO. All Rights Reserved.<br>
-Create Anything. Imagine Everything.
+<a class="youtube-footer" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener noreferrer">▶ Subscribe to Vinay Animation Studio</a>
+<br>© 2026 VINAY AI STUDIO. All Rights Reserved.<br>Create Anything. Imagine Everything.
 </footer>
 </main>
 </div>
@@ -406,10 +268,11 @@ Create Anything. Imagine Everything.
 <div class="toast" id="toast"></div>
 
 <script>
+const API_URL="https://vinay-ai-studio-api.onrender.com";
+
 function notify(message){
 const t=document.getElementById('toast');
-t.textContent=message;
-t.style.display='block';
+t.textContent=message;t.style.display='block';
 clearTimeout(window.toastTimer);
 window.toastTimer=setTimeout(()=>t.style.display='none',3500);
 }
@@ -430,18 +293,107 @@ document.getElementById('sidebar').classList.toggle('open');
 document.getElementById('overlay').classList.toggle('show');
 }
 
-function previewImage(event){
-const file=event.target.files[0];
-if(!file)return;
-if(!file.type.startsWith('image/')){
-notify('Please select a valid image.');
-return;
+function switchAuth(type){
+const isLogin=type==='login';
+document.getElementById('loginForm').style.display=isLogin?'block':'none';
+document.getElementById('registerForm').style.display=isLogin?'none':'block';
+document.getElementById('loginTab').className=isLogin?'primary':'secondary';
+document.getElementById('registerTab').className=isLogin?'secondary':'primary';
+document.getElementById('authMessage').textContent='';
 }
+
+function showAuthMessage(message,isError=false){
+const el=document.getElementById('authMessage');
+el.textContent=message;
+el.style.color=isError?'#ff8585':'#a7f3d0';
+}
+
+async function authRequest(endpoint,data,buttonId){
+const button=document.getElementById(buttonId);
+const oldText=button.textContent;
+button.disabled=true;button.textContent='Please wait...';
+try{
+const response=await fetch(API_URL+endpoint,{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify(data)
+});
+const result=await response.json();
+if(!response.ok||!result.success)throw new Error(result.message||'Something went wrong.');
+if(!result.token||!result.user)throw new Error('Server response was incomplete.');
+localStorage.setItem('vinay_ai_token',result.token);
+localStorage.setItem('vinay_ai_user',JSON.stringify(result.user));
+updateAccountUI(result.user);
+showAuthMessage(result.message||'Success!');
+return true;
+}catch(error){
+showAuthMessage(error.message||'Unable to connect. Please try again.',true);
+return false;
+}finally{
+button.disabled=false;button.textContent=oldText;
+}
+}
+
+async function registerUser(){
+const name=document.getElementById('registerName').value.trim();
+const email=document.getElementById('registerEmail').value.trim();
+const password=document.getElementById('registerPassword').value;
+if(!name||!email||!password){showAuthMessage('Please fill in all fields.',true);return;}
+if(password.length<8){showAuthMessage('Password must be at least 8 characters.',true);return;}
+const ok=await authRequest('/api/auth/register',{name,email,password},'registerButton');
+if(ok)notify('Your account has been created successfully!');
+}
+
+async function loginUser(){
+const email=document.getElementById('loginEmail').value.trim();
+const password=document.getElementById('loginPassword').value;
+if(!email||!password){showAuthMessage('Please enter your email and password.',true);return;}
+const ok=await authRequest('/api/auth/login',{email,password},'loginButton');
+if(ok)notify('Login successful. Welcome!');
+}
+
+function updateAccountUI(user){
+document.getElementById('authForms').style.display='none';
+document.getElementById('loggedInPanel').style.display='block';
+document.getElementById('accountName').textContent=user.name||'Creator';
+document.getElementById('accountEmail').textContent=user.email||'';
+document.getElementById('accountRole').textContent=user.role||'User';
+document.getElementById('welcomeText').textContent='Welcome, '+(user.name||'Creator');
+document.getElementById('avatar').textContent=(user.name||'V').charAt(0).toUpperCase();
+}
+
+function logoutUser(){
+localStorage.removeItem('vinay_ai_token');
+localStorage.removeItem('vinay_ai_user');
+document.getElementById('authForms').style.display='block';
+document.getElementById('loggedInPanel').style.display='none';
+document.getElementById('welcomeText').textContent='Welcome Creator';
+document.getElementById('avatar').textContent='V';
+switchAuth('login');
+notify('You have been logged out.');
+}
+
+function restoreLogin(){
+try{
+const token=localStorage.getItem('vinay_ai_token');
+const savedUser=localStorage.getItem('vinay_ai_user');
+if(token&&savedUser){
+const user=JSON.parse(savedUser);
+if(user&&user.email)updateAccountUI(user);
+}
+}catch(error){
+localStorage.removeItem('vinay_ai_token');
+localStorage.removeItem('vinay_ai_user');
+}
+}
+
+function previewImage(event){
+const file=event.target.files[0];if(!file)return;
+if(!file.type.startsWith('image/')){notify('Please select a valid image.');return;}
 const reader=new FileReader();
 reader.onload=e=>{
 const img=document.getElementById('imagePreview');
-img.src=e.target.result;
-img.style.display='block';
+img.src=e.target.result;img.style.display='block';
 };
 reader.readAsDataURL(file);
 }
@@ -454,16 +406,12 @@ const fields={
 'YouTube Shorts':document.getElementById('shortPrompt').value,
 'Thumbnail':document.getElementById('thumbPrompt').value
 };
-if(type==='Image to Video'&&!document.getElementById('imageFile').files.length){
-notify('Please upload an image first.');
-return;
+if(type==='Image to Video'&&!document.getElementById('imageFile').files.length){notify('Please upload an image first.');return;}
+if(!fields[type]||!fields[type].trim()){notify('Please enter your description first.');return;}
+notify(type+' is not connected to an AI provider yet.');
 }
-if(!fields[type]||!fields[type].trim()){
-notify('Please enter your description first.');
-return;
-}
-notify(type+' interface is ready. Backend and AI provider connection is the next step.');
-}
+
+restoreLogin();
 </script>
 </body>
 </html>
