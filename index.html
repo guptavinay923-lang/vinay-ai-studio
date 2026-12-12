@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -65,19 +65,33 @@ select option{background:#101827}
 .editor-download{display:inline-block;margin-top:15px;color:#a994ff;font-weight:bold;text-decoration:none}
 .editor-range{width:100%;accent-color:var(--purple)}
 button:disabled{opacity:.5;cursor:not-allowed}
-.image-modal{display:none;position:fixed;inset:0;background:#000e;z-index:100;align-items:center;justify-content:center;padding:20px}
+.image-modal,.video-modal{display:none;position:fixed;inset:0;background:#000e;z-index:120;align-items:center;justify-content:center;padding:20px}
 .image-modal img{max-width:100%;max-height:85vh;object-fit:contain;border-radius:10px}
-.image-modal button{position:absolute;top:20px;right:20px}
+.image-modal button,.video-modal button{position:absolute;top:20px;right:20px}
+.video-modal video{width:100%;max-width:950px;max-height:80vh;background:#000;border-radius:10px}
 .edit-modal{display:none;position:fixed;inset:0;background:#000c;z-index:150;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
 .edit-box{width:100%;max-width:560px;background:#111827;border:1px solid var(--border);border-radius:15px;padding:22px;margin:auto;box-shadow:0 15px 50px #0009}
 .edit-box h2{margin:0 0 8px}
 .edit-buttons{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 .edit-status{font-size:14px;margin-top:12px;line-height:1.5}
-.video-modal{display:none;position:fixed;inset:0;background:#000e;z-index:120;align-items:center;justify-content:center;padding:20px}
-.video-modal video{width:100%;max-width:950px;max-height:80vh;background:#000;border-radius:10px}
-.video-modal button{position:absolute;top:20px;right:20px}
+
+/* AI ASSISTANT */
+.chat-card{padding:0;overflow:hidden}
+.chat-heading{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chat-heading h2{margin:0}
+.chat-messages{height:430px;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.chat-message{max-width:88%;padding:13px 15px;border-radius:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-message.user{align-self:flex-end;background:#4931a0;color:white;border-bottom-right-radius:3px}
+.chat-message.assistant{align-self:flex-start;background:#1a263b;color:#edf1ff;border-bottom-left-radius:3px}
+.chat-message.system{align-self:center;color:#ffb7bd;font-size:13px;background:#351c29}
+.chat-compose{padding:15px;border-top:1px solid var(--border)}
+.chat-compose textarea{min-height:75px;max-height:180px}
+.chat-compose-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.chat-hint{font-size:12px;color:var(--muted)}
+.chat-suggestions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chat-suggestions button{font-size:12px}
 @media(max-width:900px){.sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-btn{display:block}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.content{padding:18px}.topbar{padding:0 14px}.grid,.two,.editor-time{grid-template-columns:1fr}h1{font-size:23px}.youtube{font-size:12px}.project{align-items:flex-start;flex-wrap:wrap}.project-thumb,.project-placeholder{width:70px;height:60px}.project-actions{width:100%;justify-content:flex-end}.edit-box{padding:17px}}
+@media(max-width:600px){.content{padding:18px}.topbar{padding:0 14px}.grid,.two,.editor-time{grid-template-columns:1fr}h1{font-size:23px}.youtube{font-size:12px}.project{align-items:flex-start;flex-wrap:wrap}.project-thumb,.project-placeholder{width:70px;height:60px}.project-actions{width:100%;justify-content:flex-end}.edit-box{padding:17px}.chat-messages{height:55vh;min-height:300px}.chat-message{max-width:95%}}
 </style>
 </head>
 <body>
@@ -92,6 +106,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button class="nav-btn" onclick="showPage('shorts',this)">📱 Shorts Maker</button>
 <button class="nav-btn" onclick="showPage('thumbnail',this)">🎨 Thumbnail Maker</button>
 <button class="nav-btn" onclick="showPage('editor',this)">✂️ Video Editor</button>
+<button class="nav-btn" onclick="showPage('chat',this)">🤖 AI Assistant</button>
 <div class="nav-label">YOUR WORKSPACE</div>
 <button class="nav-btn" onclick="showPage('projects',this)">📁 My Projects</button>
 <button class="nav-btn" onclick="showPage('account',this)">👤 My Account</button>
@@ -111,7 +126,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <h1>Welcome to VINAY AI STUDIO</h1><p class="subtitle">Your creative AI video production workspace.</p>
 <div class="grid">
 <div class="card">🎬 Total Projects<div class="stat" id="projectCount">0</div></div>
-<div class="card">✨ AI Tools<div class="stat">7+</div></div>
+<div class="card">✨ AI Tools<div class="stat">8+</div></div>
 <div class="card">🌍 Platform<div class="stat">Global</div></div>
 </div>
 <h2>Creator Studio</h2>
@@ -121,6 +136,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="card tool-card" onclick="showPage('voice')"><div class="tool-icon">🎙️</div><h3>AI Voice</h3><p>Explore voice-over project options.</p></div>
 <div class="card tool-card" onclick="showPage('shorts')"><div class="tool-icon">📱</div><h3>Shorts Maker</h3><p>Plan short-form video projects.</p></div>
 <div class="card tool-card" onclick="showPage('thumbnail')"><div class="tool-icon">🎨</div><h3>Thumbnail Maker</h3><p>Plan a thumbnail project.</p></div>
+<div class="card tool-card" onclick="showPage('chat')"><div class="tool-icon">🤖</div><h3>AI Assistant</h3><p>Chat, write stories, prompts and YouTube SEO.</p></div>
 <div class="card tool-card" onclick="showPage('projects')"><div class="tool-icon">📁</div><h3>My Projects</h3><p>View your saved projects.</p></div>
 </div>
 </section>
@@ -196,9 +212,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <p id="editorCurrentTime">Current position: 0.0 seconds</p>
 <input type="range" class="editor-range" id="editorTimeline" min="0" max="100" value="0" step="0.1">
 <div class="editor-actions">
-<button class="secondary" onclick="editorPlay()">▶ Play</button>
-<button class="secondary" onclick="editorPause()">⏸ Pause</button>
-<button class="secondary" onclick="editorGoStart()">↤ Start</button>
+<button class="secondary" onclick="editorPlay()">▶ Play</button><button class="secondary" onclick="editorPause()">⏸ Pause</button><button class="secondary" onclick="editorGoStart()">↤ Start</button>
 </div>
 </div>
 <div class="card">
@@ -224,6 +238,39 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <p id="saveEditedVideoStatus" class="status">First export your trimmed video. Then you can save it here.</p>
 <div class="notice">The exported WebM file will be uploaded to your private account. Server upload limit is 50 MB. Please login before saving.</div>
 </div>
+</section>
+
+<!-- AI ASSISTANT PAGE -->
+<section class="page" id="chat">
+<h1>🤖 VINAY AI Assistant</h1>
+<p class="subtitle">आपका अपना AI सहायक — सवाल पूछें, कहानी लिखवाएँ और YouTube के लिए मदद लें।</p>
+<div class="card chat-card">
+<div class="chat-heading">
+<div><h2>VINAY AI CHAT</h2><small style="color:var(--muted)">Multilingual AI Assistant</small></div>
+<button class="secondary" onclick="clearChat()">🗑 Clear Chat</button>
+</div>
+<div class="chat-suggestions" style="padding:0 18px">
+<button class="secondary" onclick="useSuggestion('मेरे लिए एक नई हिंदी कहानी लिखो।')">कहानी लिखो</button>
+<button class="secondary" onclick="useSuggestion('मेरे YouTube वीडियो के लिए SEO title, description और tags बनाओ।')">YouTube SEO</button>
+<button class="secondary" onclick="useSuggestion('एक शानदार 3D animation video prompt लिखो।')">Video Prompt</button>
+</div>
+<div class="chat-messages" id="chatMessages" aria-live="polite">
+<div class="chat-message assistant">नमस्ते! मैं VINAY AI STUDIO Assistant हूँ। 😊
+
+आप मुझसे हिंदी या किसी दूसरी भाषा में सवाल पूछ सकते हैं। मैं कहानी, स्क्रिप्ट, वीडियो प्रॉम्प्ट और YouTube SEO में मदद कर सकता हूँ।
+
+शुरू करने के लिए अपना सवाल लिखें।</div>
+</div>
+<div class="chat-compose">
+<textarea id="chatInput" maxlength="10000" placeholder="यहाँ अपना सवाल लिखें..." onkeydown="handleChatKey(event)"></textarea>
+<div class="chat-compose-row">
+<span class="chat-hint">Enter = Send · Shift + Enter = New line</span>
+<button class="primary" id="chatSendBtn" onclick="sendChatMessage()">➤ Send</button>
+</div>
+<p id="chatStatus" class="status"></p>
+</div>
+</div>
+<div class="notice">AI Chat के लिए लॉगिन और सर्वर पर CHAT_AI_API_KEY सेट होना जरूरी है। Free model की उपलब्धता और दैनिक सीमा provider पर निर्भर करती है।</div>
 </section>
 
 <section class="page" id="projects">
@@ -262,28 +309,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </main>
 </div>
 
-<div class="image-modal" id="imageModal" onclick="closeImageModal()">
-<button class="danger" onclick="event.stopPropagation();closeImageModal()">Close ✕</button>
-<img id="modalImage" alt="Project image preview" onclick="event.stopPropagation()">
-</div>
-
-<div class="video-modal" id="videoModal" onclick="closeVideoModal()">
-<button class="danger" onclick="event.stopPropagation();closeVideoModal()">Close ✕</button>
-<video id="modalVideo" controls playsinline onclick="event.stopPropagation()"></video>
-</div>
-
+<div class="image-modal" id="imageModal" onclick="closeImageModal()"><button class="danger" onclick="event.stopPropagation();closeImageModal()">Close ✕</button><img id="modalImage" alt="Project image preview" onclick="event.stopPropagation()"></div>
+<div class="video-modal" id="videoModal" onclick="closeVideoModal()"><button class="danger" onclick="event.stopPropagation();closeVideoModal()">Close ✕</button><video id="modalVideo" controls playsinline onclick="event.stopPropagation()"></video></div>
 <div class="edit-modal" id="editModal" onclick="handleEditModalBackdrop(event)">
 <div class="edit-box">
-<h2>✏️ Edit Project</h2>
-<p class="subtitle">Change your project title and prompt.</p>
-<input type="hidden" id="editProjectId">
-<input type="hidden" id="editProjectMarkers">
+<h2>✏️ Edit Project</h2><p class="subtitle">Change your project title and prompt.</p>
+<input type="hidden" id="editProjectId"><input type="hidden" id="editProjectMarkers">
 <div class="field"><label>Project Title</label><input id="editProjectTitle" maxlength="150" placeholder="Enter project title"></div>
 <div class="field"><label>Animation Prompt / Description</label><textarea id="editProjectPrompt" placeholder="Enter your animation prompt or project description"></textarea></div>
-<div class="edit-buttons">
-<button class="secondary" onclick="closeEditModal()">Cancel</button>
-<button class="primary" id="updateProjectBtn" onclick="updateProject()">Update Project</button>
-</div>
+<div class="edit-buttons"><button class="secondary" onclick="closeEditModal()">Cancel</button><button class="primary" id="updateProjectBtn" onclick="updateProject()">Update Project</button></div>
 <div class="edit-status" id="editProjectStatus"></div>
 </div>
 </div>
@@ -292,20 +326,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 const API_URL="https://vinay-ai-studio-api.onrender.com";
 let token=localStorage.getItem("vinay_ai_token")||"";
 let currentUser=null;
-let projectImageUrls=[];
-let projectVideoUrls=[];
-let editorVideoUrl=null;
-let editorExportUrl=null;
-let editorExportBlob=null;
-let editorRecording=false;
-let editorRecorder=null;
-let editorStream=null;
-let editorStopHandler=null;
-
+let projectImageUrls=[],projectVideoUrls=[];
+let editorVideoUrl=null,editorExportUrl=null,editorExportBlob=null;
+let editorRecording=false,editorRecorder=null,editorStream=null,editorStopHandler=null;
+let chatHistory=[];
 try{currentUser=JSON.parse(localStorage.getItem("vinay_ai_user")||"null")}catch(e){currentUser=null}
 
 function toggleMenu(){document.getElementById("sidebar").classList.toggle("open")}
-
 function showPage(page,button){
 document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
 const selected=document.getElementById(page);if(!selected)return;
@@ -316,13 +343,12 @@ else document.querySelectorAll(".nav-btn").forEach(b=>{if(b.getAttribute("onclic
 document.getElementById("sidebar").classList.remove("open");
 if(page==="projects")loadProjects();
 if(page==="account")updateAccountUI();
+if(page==="chat"&&!token)setStatus("chatStatus","AI Assistant इस्तेमाल करने के लिए पहले Login करें।",true);
 }
-
 function setStatus(id,message,isError=false){
 const el=document.getElementById(id);if(!el)return;
 el.textContent=message;el.style.color=isError?"#ff8290":"#16c784";
 }
-
 async function apiRequest(path,method="GET",data=null){
 const headers={"Content-Type":"application/json"};
 if(token)headers.Authorization="Bearer "+token;
@@ -333,74 +359,48 @@ const result=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(result.message||result.error||"Request failed");
 return result;
 }
-
 async function uploadFile(file,allowedTypes,label){
 if(!token)throw new Error("Please login first.");
 if(!file)throw new Error("Please select a file.");
 if(!allowedTypes.includes(file.type))throw new Error("Unsupported "+label+" file type.");
 if(file.size>50*1024*1024)throw new Error(label+" size must be 50 MB or less.");
-const formData=new FormData();
-formData.append("file",file);
-const response=await fetch(API_URL+"/api/upload",{
-method:"POST",
-headers:{Authorization:"Bearer "+token},
-body:formData
-});
+const formData=new FormData();formData.append("file",file);
+const response=await fetch(API_URL+"/api/upload",{method:"POST",headers:{Authorization:"Bearer "+token},body:formData});
 const result=await response.json().catch(()=>({}));
-if(!response.ok||!result.success||!result.file||!result.file.id){
-throw new Error(result.message||label+" upload failed.");
-}
+if(!response.ok||!result.success||!result.file||!result.file.id)throw new Error(result.message||label+" upload failed.");
 return result.file;
 }
-
-async function uploadImageFile(file){
-return uploadFile(file,["image/jpeg","image/png","image/webp"],"Image");
-}
+async function uploadImageFile(file){return uploadFile(file,["image/jpeg","image/png","image/webp"],"Image")}
 
 async function registerUser(){
-const name=document.getElementById("registerName").value.trim();
-const email=document.getElementById("registerEmail").value.trim();
-const password=document.getElementById("registerPassword").value;
+const name=document.getElementById("registerName").value.trim(),email=document.getElementById("registerEmail").value.trim(),password=document.getElementById("registerPassword").value;
 if(!name||!email||!password){setStatus("authStatus","Please fill all fields.",true);return}
 if(password.length<8){setStatus("authStatus","Password must be at least 8 characters.",true);return}
-try{
-setStatus("authStatus","Creating your account...");
-const result=await apiRequest("/api/auth/register","POST",{name,email,password});
-if(result.token){saveLogin(result);setStatus("authStatus","Account created successfully!")}
-else{setStatus("authStatus",result.message||"Registration successful. Please login.");switchAuth("login")}
+try{setStatus("authStatus","Creating your account...");const result=await apiRequest("/api/auth/register","POST",{name,email,password});
+if(result.token){saveLogin(result);setStatus("authStatus","Account created successfully!")}else{setStatus("authStatus",result.message||"Registration successful. Please login.");switchAuth("login")}
 }catch(error){setStatus("authStatus",error.message,true)}
 }
-
 async function loginUser(){
-const email=document.getElementById("loginEmail").value.trim();
-const password=document.getElementById("loginPassword").value;
+const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value;
 if(!email||!password){setStatus("authStatus","Enter email and password.",true);return}
-try{
-setStatus("authStatus","Logging in...");
-const result=await apiRequest("/api/auth/login","POST",{email,password});
+try{setStatus("authStatus","Logging in...");const result=await apiRequest("/api/auth/login","POST",{email,password});
 if(!result.token)throw new Error("Login response did not contain a token.");
 saveLogin(result);setStatus("authStatus","Login successful!");
 }catch(error){setStatus("authStatus",error.message,true)}
 }
-
 function saveLogin(result){
 token=result.token;currentUser=result.user||result.data?.user||null;
 localStorage.setItem("vinay_ai_token",token);
 if(currentUser)localStorage.setItem("vinay_ai_user",JSON.stringify(currentUser));
 updateAccountUI();loadProjects();
 }
-
 function updateAccountUI(){
 const logged=!!(token&&currentUser);
 document.getElementById("authForms").style.display=logged?"none":"block";
 document.getElementById("loggedInBox").style.display=logged?"block":"none";
-if(logged){
-document.getElementById("accountName").textContent="Name: "+(currentUser.name||"User");
-document.getElementById("accountEmail").textContent="Email: "+(currentUser.email||"");
-document.getElementById("avatar").textContent=(currentUser.name||"V").charAt(0).toUpperCase();
-}else document.getElementById("avatar").textContent="V";
+if(logged){document.getElementById("accountName").textContent="Name: "+(currentUser.name||"User");document.getElementById("accountEmail").textContent="Email: "+(currentUser.email||"");document.getElementById("avatar").textContent=(currentUser.name||"V").charAt(0).toUpperCase()}
+else document.getElementById("avatar").textContent="V";
 }
-
 function switchAuth(type){
 const login=type==="login";
 document.getElementById("loginForm").style.display=login?"block":"none";
@@ -409,44 +409,29 @@ document.getElementById("loginTab").className=login?"primary":"secondary";
 document.getElementById("registerTab").className=login?"secondary":"primary";
 setStatus("authStatus","");
 }
-
 function logoutUser(){
-token="";currentUser=null;
+token="";currentUser=null;chatHistory=[];
 localStorage.removeItem("vinay_ai_token");localStorage.removeItem("vinay_ai_user");
-clearProjectImageUrls();clearProjectVideoUrls();closeVideoModal();
-updateAccountUI();
+clearProjectImageUrls();clearProjectVideoUrls();closeVideoModal();updateAccountUI();
 setStatus("authStatus","You have logged out.");
 document.getElementById("projectList").innerHTML='<p class="empty">Login to view your projects.</p>';
+document.getElementById("chatMessages").innerHTML='<div class="chat-message assistant">लॉगआउट हो गया है। AI Assistant इस्तेमाल करने के लिए दोबारा Login करें।</div>';
 updateProjectCount(0);
 }
-
 async function generateProject(type){
 if(!token){alert("Please login first to save your project.");showPage("account");return}
 let title="",prompt="",duration=15,statusId="";
-if(type==="text-to-video"){
-title=document.getElementById("videoTitle").value.trim();
-prompt=document.getElementById("videoPrompt").value.trim();
-duration=Number(document.getElementById("videoDuration").value);statusId="createStatus";
-}else if(type==="image-to-video"){
-title=document.getElementById("imageTitle").value.trim();
-prompt=document.getElementById("imagePrompt").value.trim();statusId="imageStatus";
-}else if(type==="ai-voice"){
-title=document.getElementById("voiceTitle").value.trim();
-prompt=document.getElementById("voicePrompt").value.trim();statusId="voiceStatus";
-}else if(type==="shorts"){
-title=document.getElementById("shortTitle").value.trim();
-prompt=document.getElementById("shortPrompt").value.trim();statusId="shortStatus";
-}else if(type==="thumbnail"){
-title=document.getElementById("thumbTitle").value.trim();
-prompt=document.getElementById("thumbPrompt").value.trim();statusId="thumbStatus";
-}
+if(type==="text-to-video"){title=document.getElementById("videoTitle").value.trim();prompt=document.getElementById("videoPrompt").value.trim();duration=Number(document.getElementById("videoDuration").value);statusId="createStatus"}
+else if(type==="image-to-video"){title=document.getElementById("imageTitle").value.trim();prompt=document.getElementById("imagePrompt").value.trim();statusId="imageStatus"}
+else if(type==="ai-voice"){title=document.getElementById("voiceTitle").value.trim();prompt=document.getElementById("voicePrompt").value.trim();statusId="voiceStatus"}
+else if(type==="shorts"){title=document.getElementById("shortTitle").value.trim();prompt=document.getElementById("shortPrompt").value.trim();statusId="shortStatus"}
+else if(type==="thumbnail"){title=document.getElementById("thumbTitle").value.trim();prompt=document.getElementById("thumbPrompt").value.trim();statusId="thumbStatus"}
 if(!title||!prompt){setStatus(statusId,"Please enter a title and description.",true);return}
 const saveButton=type==="image-to-video"?document.getElementById("imageSaveBtn"):null;
 if(saveButton)saveButton.disabled=true;
 try{
 if(type==="image-to-video"){
-const fileInput=document.getElementById("imageFile");
-const file=fileInput.files&&fileInput.files[0];
+const fileInput=document.getElementById("imageFile"),file=fileInput.files&&fileInput.files[0];
 if(!file)throw new Error("Please select an image before saving.");
 setStatus(statusId,"Uploading your image securely...");
 const uploadedFile=await uploadImageFile(file);
@@ -455,354 +440,174 @@ setStatus(statusId,"Image uploaded. Saving project...");
 }
 await apiRequest("/api/projects","POST",{title,type,prompt,duration});
 setStatus(statusId,"Project saved successfully!");
-if(type==="image-to-video"){
-document.getElementById("imageFile").value="";
-document.getElementById("imagePreview").style.display="none";
-document.getElementById("imagePreview").removeAttribute("src");
-}
+if(type==="image-to-video"){document.getElementById("imageFile").value="";document.getElementById("imagePreview").style.display="none";document.getElementById("imagePreview").removeAttribute("src")}
 loadProjects();
 }catch(error){setStatus(statusId,error.message,true)}
 finally{if(saveButton)saveButton.disabled=false}
 }
-
 function getImageId(project){
-const match=String(project.prompt||"").match(/\[VINAY_IMAGE_ID:([a-f0-9]{24})\]/i);
-if(match)return match[1];
-const oldMatch=String(project.prompt||"").match(/Uploaded Image ID:\s*([a-f0-9]{24})/i);
-return oldMatch?oldMatch[1]:null;
+const match=String(project.prompt||"").match(/\[VINAY_IMAGE_ID:([a-f0-9]{24})\]/i);if(match)return match[1];
+const oldMatch=String(project.prompt||"").match(/Uploaded Image ID:\s*([a-f0-9]{24})/i);return oldMatch?oldMatch[1]:null;
 }
-
-function getVideoId(project){
-const match=String(project.prompt||"").match(/\[VINAY_VIDEO_ID:([a-f0-9]{24})\]/i);
-return match?match[1]:null;
-}
-
-function clearProjectImageUrls(){
-projectImageUrls.forEach(url=>URL.revokeObjectURL(url));
-projectImageUrls=[];
-}
-
-function clearProjectVideoUrls(){
-projectVideoUrls.forEach(url=>URL.revokeObjectURL(url));
-projectVideoUrls=[];
-}
-
+function getVideoId(project){const match=String(project.prompt||"").match(/\[VINAY_VIDEO_ID:([a-f0-9]{24})\]/i);return match?match[1]:null}
+function clearProjectImageUrls(){projectImageUrls.forEach(url=>URL.revokeObjectURL(url));projectImageUrls=[]}
+function clearProjectVideoUrls(){projectVideoUrls.forEach(url=>URL.revokeObjectURL(url));projectVideoUrls=[]}
 async function fetchUploadedMedia(fileId){
-const response=await fetch(API_URL+"/api/upload/"+encodeURIComponent(fileId),{
-headers:{Authorization:"Bearer "+token}
-});
+const response=await fetch(API_URL+"/api/upload/"+encodeURIComponent(fileId),{headers:{Authorization:"Bearer "+token}});
 if(!response.ok)throw new Error("Preview unavailable. Please refresh and try again.");
 return response.blob();
 }
-
 async function loadProjectThumbnail(img,fileId){
-try{
-const blob=await fetchUploadedMedia(fileId);
-if(!blob.type.startsWith("image/"))throw new Error("Uploaded file is not an image.");
-const url=URL.createObjectURL(blob);
-projectImageUrls.push(url);
-img.src=url;
-img.style.display="block";
-}catch(error){
-img.style.display="none";
-const placeholder=img.parentElement.querySelector(".project-placeholder");
-if(placeholder)placeholder.textContent="🖼️";
+try{const blob=await fetchUploadedMedia(fileId);if(!blob.type.startsWith("image/"))throw new Error("Not an image.");const url=URL.createObjectURL(blob);projectImageUrls.push(url);img.src=url;img.style.display="block"}
+catch(error){img.style.display="none";const placeholder=img.parentElement.querySelector(".project-placeholder");if(placeholder)placeholder.textContent="🖼️"}
 }
-}
-
 async function playProjectVideo(fileId,button){
 if(!token){alert("Please login first.");return}
-button.disabled=true;
-const oldText=button.textContent;
-button.textContent="Loading...";
-try{
-const blob=await fetchUploadedMedia(fileId);
-if(!blob.type.startsWith("video/"))throw new Error("Uploaded file is not a video.");
-const url=URL.createObjectURL(blob);
-projectVideoUrls.push(url);
-openVideoModal(url);
-}catch(error){alert(error.message)}
+button.disabled=true;const oldText=button.textContent;button.textContent="Loading...";
+try{const blob=await fetchUploadedMedia(fileId);if(!blob.type.startsWith("video/"))throw new Error("Uploaded file is not a video.");const url=URL.createObjectURL(blob);projectVideoUrls.push(url);openVideoModal(url)}
+catch(error){alert(error.message)}
 finally{button.disabled=false;button.textContent=oldText}
 }
-
 async function loadProjects(){
 const list=document.getElementById("projectList");
 if(!token){list.innerHTML='<p class="empty">Please login to view your projects.</p>';updateProjectCount(0);return}
-list.innerHTML='<p class="empty">Loading projects...</p>';
-clearProjectImageUrls();clearProjectVideoUrls();
+list.innerHTML='<p class="empty">Loading projects...</p>';clearProjectImageUrls();clearProjectVideoUrls();
 try{
-const result=await apiRequest("/api/projects");
-const projects=Array.isArray(result)?result:(result.projects||result.data||[]);
+const result=await apiRequest("/api/projects"),projects=Array.isArray(result)?result:(result.projects||result.data||[]);
 updateProjectCount(projects.length);
 if(!projects.length){list.innerHTML='<p class="empty">No projects found. Create your first project!</p>';return}
 list.innerHTML="";
 projects.forEach(project=>{
 const item=document.createElement("div");item.className="project";
 const details=document.createElement("div");details.className="project-info";
-const imageId=getImageId(project);
-const videoId=getVideoId(project);
+const imageId=getImageId(project),videoId=getVideoId(project);
 if(imageId){
-const img=document.createElement("img");
-img.className="project-thumb";img.alt="Project image preview";
-img.title="Tap to view full image";img.style.display="none";
-img.onclick=()=>{if(img.src)openImageModal(img.src)};
-const placeholder=document.createElement("div");
-placeholder.className="project-placeholder";placeholder.textContent="⏳";
-details.appendChild(img);details.appendChild(placeholder);
-loadProjectThumbnail(img,imageId).then(()=>{if(img.src)placeholder.style.display="none"});
-}else{
-const placeholder=document.createElement("div");
-placeholder.className="project-placeholder";
-placeholder.textContent=videoId?"🎥":project.type==="text-to-video"?"🎬":"📁";
-details.appendChild(placeholder);
-}
-const textBox=document.createElement("div");
-const heading=document.createElement("strong");
-heading.textContent=project.title||"Untitled Project";
-const small=document.createElement("small");
-small.textContent=(project.type||"Project")+" · "+(project.status||"Saved");
-textBox.appendChild(heading);textBox.appendChild(document.createElement("br"));textBox.appendChild(small);
-details.appendChild(textBox);
-
+const img=document.createElement("img");img.className="project-thumb";img.alt="Project image preview";img.title="Tap to view full image";img.style.display="none";img.onclick=()=>{if(img.src)openImageModal(img.src)};
+const placeholder=document.createElement("div");placeholder.className="project-placeholder";placeholder.textContent="⏳";
+details.appendChild(img);details.appendChild(placeholder);loadProjectThumbnail(img,imageId).then(()=>{if(img.src)placeholder.style.display="none"});
+}else{const placeholder=document.createElement("div");placeholder.className="project-placeholder";placeholder.textContent=videoId?"🎥":project.type==="text-to-video"?"🎬":"📁";details.appendChild(placeholder)}
+const textBox=document.createElement("div"),heading=document.createElement("strong"),small=document.createElement("small");
+heading.textContent=project.title||"Untitled Project";small.textContent=(project.type||"Project")+" · "+(project.status||"Saved");
+textBox.appendChild(heading);textBox.appendChild(document.createElement("br"));textBox.appendChild(small);details.appendChild(textBox);
 const actions=document.createElement("div");actions.className="project-actions";
-if(videoId){
-const play=document.createElement("button");
-play.className="secondary";play.textContent="▶ Preview";
-play.onclick=()=>playProjectVideo(videoId,play);
-actions.appendChild(play);
-}
-const edit=document.createElement("button");
-edit.className="edit-btn";edit.textContent="✏️ Edit";
-edit.onclick=()=>openEditModal(project);
-const remove=document.createElement("button");
-remove.className="danger";remove.textContent="Delete";
-remove.onclick=()=>deleteProject(project._id);
-actions.appendChild(edit);actions.appendChild(remove);
-item.appendChild(details);item.appendChild(actions);list.appendChild(item);
+if(videoId){const play=document.createElement("button");play.className="secondary";play.textContent="▶ Preview";play.onclick=()=>playProjectVideo(videoId,play);actions.appendChild(play)}
+const edit=document.createElement("button");edit.className="edit-btn";edit.textContent="✏️ Edit";edit.onclick=()=>openEditModal(project);
+const remove=document.createElement("button");remove.className="danger";remove.textContent="Delete";remove.onclick=()=>deleteProject(project._id);
+actions.appendChild(edit);actions.appendChild(remove);item.appendChild(details);item.appendChild(actions);list.appendChild(item);
 });
-}catch(error){
-list.innerHTML="";
-const message=document.createElement("p");message.className="empty";message.textContent=error.message;list.appendChild(message);
+}catch(error){list.innerHTML="";const message=document.createElement("p");message.className="empty";message.textContent=error.message;list.appendChild(message)}
 }
-}
-
 function openEditModal(project){
 if(!project||!project._id){alert("Project information is missing.");return}
-document.getElementById("editProjectId").value=project._id;
-document.getElementById("editProjectTitle").value=project.title||"";
-let prompt=String(project.prompt||"");
-const markers=[];
-const markerRegex=/\[VINAY_(?:IMAGE|VIDEO)_ID:[a-f0-9]{24}\]/ig;
-let match;
+document.getElementById("editProjectId").value=project._id;document.getElementById("editProjectTitle").value=project.title||"";
+let prompt=String(project.prompt||"");const markers=[];const markerRegex=/\[VINAY_(?:IMAGE|VIDEO)_ID:[a-f0-9]{24}\]/ig;let match;
 while((match=markerRegex.exec(prompt))!==null)markers.push(match[0]);
-prompt=prompt.replace(markerRegex,"");
-prompt=prompt.replace(/\s*Uploaded Image ID:\s*[a-f0-9]{24}/ig,"");
-document.getElementById("editProjectMarkers").value=markers.join("\n");
-document.getElementById("editProjectPrompt").value=prompt.trim();
-document.getElementById("editProjectStatus").textContent="";
-document.getElementById("editProjectStatus").style.color="#16c784";
-document.getElementById("editModal").style.display="flex";
+prompt=prompt.replace(markerRegex,"");prompt=prompt.replace(/\s*Uploaded Image ID:\s*[a-f0-9]{24}/ig,"");
+document.getElementById("editProjectMarkers").value=markers.join("\n");document.getElementById("editProjectPrompt").value=prompt.trim();
+document.getElementById("editProjectStatus").textContent="";document.getElementById("editProjectStatus").style.color="#16c784";document.getElementById("editModal").style.display="flex";
 }
-
-function closeEditModal(){
-document.getElementById("editModal").style.display="none";
-document.getElementById("editProjectId").value="";
-document.getElementById("editProjectMarkers").value="";
-document.getElementById("editProjectStatus").textContent="";
-}
-
-function handleEditModalBackdrop(event){
-if(event.target.id==="editModal")closeEditModal();
-}
-
+function closeEditModal(){document.getElementById("editModal").style.display="none";document.getElementById("editProjectId").value="";document.getElementById("editProjectMarkers").value="";document.getElementById("editProjectStatus").textContent=""}
+function handleEditModalBackdrop(event){if(event.target.id==="editModal")closeEditModal()}
 async function updateProject(){
-const id=document.getElementById("editProjectId").value;
-const title=document.getElementById("editProjectTitle").value.trim();
+const id=document.getElementById("editProjectId").value,title=document.getElementById("editProjectTitle").value.trim();
 let prompt=document.getElementById("editProjectPrompt").value.trim();
-const markers=document.getElementById("editProjectMarkers").value.trim();
-const button=document.getElementById("updateProjectBtn");
-const status=document.getElementById("editProjectStatus");
+const markers=document.getElementById("editProjectMarkers").value.trim(),button=document.getElementById("updateProjectBtn"),status=document.getElementById("editProjectStatus");
 if(!id){status.textContent="Project ID is missing.";status.style.color="#ff8290";return}
 if(!title){status.textContent="Please enter a project title.";status.style.color="#ff8290";return}
 if(!prompt){status.textContent="Please enter a project prompt or description.";status.style.color="#ff8290";return}
 if(markers)prompt+="\n\n"+markers;
 button.disabled=true;status.textContent="Updating project...";status.style.color="#16c784";
-try{
-const result=await apiRequest("/api/projects/"+encodeURIComponent(id),"PUT",{title,prompt});
-status.textContent=result.message||"Project updated successfully!";
-status.style.color="#16c784";
-await loadProjects();
-setTimeout(()=>closeEditModal(),700);
-}catch(error){
-status.textContent=error.message||"Could not update project.";
-status.style.color="#ff8290";
-}finally{button.disabled=false}
+try{const result=await apiRequest("/api/projects/"+encodeURIComponent(id),"PUT",{title,prompt});status.textContent=result.message||"Project updated successfully!";status.style.color="#16c784";await loadProjects();setTimeout(()=>closeEditModal(),700)}
+catch(error){status.textContent=error.message||"Could not update project.";status.style.color="#ff8290"}
+finally{button.disabled=false}
 }
-
 async function deleteProject(id){
 if(!id||!confirm("Are you sure you want to delete this project?"))return;
-try{await apiRequest("/api/projects/"+encodeURIComponent(id),"DELETE");loadProjects()}
-catch(error){alert(error.message)}
+try{await apiRequest("/api/projects/"+encodeURIComponent(id),"DELETE");loadProjects()}catch(error){alert(error.message)}
 }
-
 function updateProjectCount(count){document.getElementById("projectCount").textContent=count}
-
 function previewImage(input){
-const preview=document.getElementById("imagePreview");
-const file=input.files&&input.files[0];
+const preview=document.getElementById("imagePreview"),file=input.files&&input.files[0];
 if(!file){preview.style.display="none";preview.removeAttribute("src");return}
-if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-alert("Please select a JPG, PNG or WEBP image.");input.value="";preview.style.display="none";return;
-}
+if(!["image/jpeg","image/png","image/webp"].includes(file.type)){alert("Please select a JPG, PNG or WEBP image.");input.value="";preview.style.display="none";return}
 if(file.size>50*1024*1024){alert("Image size must be 50 MB or less.");input.value="";preview.style.display="none";return}
-const reader=new FileReader();
-reader.onload=event=>{preview.src=event.target.result;preview.style.display="block"};
-reader.readAsDataURL(file);
+const reader=new FileReader();reader.onload=event=>{preview.src=event.target.result;preview.style.display="block"};reader.readAsDataURL(file);
 }
-
-function openImageModal(src){
-document.getElementById("modalImage").src=src;
-document.getElementById("imageModal").style.display="flex";
-}
-function closeImageModal(){
-document.getElementById("imageModal").style.display="none";
-document.getElementById("modalImage").removeAttribute("src");
-}
-
-function openVideoModal(src){
-const video=document.getElementById("modalVideo");
-video.src=src;
-document.getElementById("videoModal").style.display="flex";
-video.play().catch(()=>{});
-}
-function closeVideoModal(){
-const video=document.getElementById("modalVideo");
-video.pause();video.removeAttribute("src");video.load();
-document.getElementById("videoModal").style.display="none";
-}
+function openImageModal(src){document.getElementById("modalImage").src=src;document.getElementById("imageModal").style.display="flex"}
+function closeImageModal(){document.getElementById("imageModal").style.display="none";document.getElementById("modalImage").removeAttribute("src")}
+function openVideoModal(src){const video=document.getElementById("modalVideo");video.src=src;document.getElementById("videoModal").style.display="flex";video.play().catch(()=>{})}
+function closeVideoModal(){const video=document.getElementById("modalVideo");video.pause();video.removeAttribute("src");video.load();document.getElementById("videoModal").style.display="none"}
 
 /* VIDEO EDITOR */
-const editorVideo=document.getElementById("editorVideo");
-const editorTimeline=document.getElementById("editorTimeline");
-
+const editorVideo=document.getElementById("editorVideo"),editorTimeline=document.getElementById("editorTimeline");
 document.getElementById("editorVideoFile").addEventListener("change",function(event){
 const file=event.target.files&&event.target.files[0];if(!file)return;
-if(!["video/mp4","video/webm"].includes(file.type)){
-alert("Please select an MP4 or WebM video.");event.target.value="";return;
-}
-if(file.size>50*1024*1024){
-alert("Video must be 50 MB or less.");event.target.value="";return;
-}
+if(!["video/mp4","video/webm"].includes(file.type)){alert("Please select an MP4 or WebM video.");event.target.value="";return}
+if(file.size>50*1024*1024){alert("Video must be 50 MB or less.");event.target.value="";return}
 if(editorVideoUrl)URL.revokeObjectURL(editorVideoUrl);
-editorVideoUrl=URL.createObjectURL(file);
-editorVideo.src=editorVideoUrl;editorVideo.style.display="block";editorVideo.load();
-editorExportBlob=null;
+editorVideoUrl=URL.createObjectURL(file);editorVideo.src=editorVideoUrl;editorVideo.style.display="block";editorVideo.load();editorExportBlob=null;
 if(editorExportUrl){URL.revokeObjectURL(editorExportUrl);editorExportUrl=null}
-document.getElementById("editorDownload").style.display="none";
-document.getElementById("saveEditedVideoBtn").disabled=true;
-setStatus("saveEditedVideoStatus","Export your trimmed video before saving it.");
-document.getElementById("editorStatus").textContent="";
-document.getElementById("editorInfo").textContent="Loading video information...";
+document.getElementById("editorDownload").style.display="none";document.getElementById("saveEditedVideoBtn").disabled=true;
+setStatus("saveEditedVideoStatus","Export your trimmed video before saving it.");document.getElementById("editorStatus").textContent="";document.getElementById("editorInfo").textContent="Loading video information...";
 editorVideo.onloadedmetadata=function(){
-const duration=editorVideo.duration;
-if(!Number.isFinite(duration)){document.getElementById("editorInfo").textContent="Could not read this video's duration.";return}
-document.getElementById("editorStart").value=0;
-document.getElementById("editorEnd").value=duration.toFixed(1);
-editorTimeline.max=duration;editorTimeline.value=0;
+const duration=editorVideo.duration;if(!Number.isFinite(duration)){document.getElementById("editorInfo").textContent="Could not read this video's duration.";return}
+document.getElementById("editorStart").value=0;document.getElementById("editorEnd").value=duration.toFixed(1);editorTimeline.max=duration;editorTimeline.value=0;
 document.getElementById("editorInfo").textContent="Video loaded. Duration: "+duration.toFixed(1)+" seconds. File size: "+(file.size/(1024*1024)).toFixed(2)+" MB.";
 };
 });
-
 editorVideo.addEventListener("timeupdate",function(){
 if(!Number.isFinite(editorVideo.duration))return;
 editorTimeline.value=editorVideo.currentTime;
 document.getElementById("editorCurrentTime").textContent="Current position: "+editorVideo.currentTime.toFixed(1)+" / "+editorVideo.duration.toFixed(1)+" seconds";
 });
-editorTimeline.addEventListener("input",function(){
-if(editorVideo.src&&Number.isFinite(editorVideo.duration))editorVideo.currentTime=Number(editorTimeline.value);
-});
-
-function editorPlay(){
-if(!editorVideo.src){alert("Please upload a video first.");return}
-editorVideo.play().catch(()=>{document.getElementById("editorStatus").textContent="Could not play this video in your browser."});
-}
+editorTimeline.addEventListener("input",function(){if(editorVideo.src&&Number.isFinite(editorVideo.duration))editorVideo.currentTime=Number(editorTimeline.value)});
+function editorPlay(){if(!editorVideo.src){alert("Please upload a video first.");return}editorVideo.play().catch(()=>{document.getElementById("editorStatus").textContent="Could not play this video in your browser."})}
 function editorPause(){editorVideo.pause()}
 function editorGoStart(){if(!editorVideo.src)return;editorVideo.pause();editorVideo.currentTime=0}
 function editorSetStart(){if(!editorVideo.src){alert("Please upload a video first.");return}document.getElementById("editorStart").value=editorVideo.currentTime.toFixed(1)}
 function editorSetEnd(){if(!editorVideo.src){alert("Please upload a video first.");return}document.getElementById("editorEnd").value=editorVideo.currentTime.toFixed(1)}
-
 function editorGetTrim(){
 if(!editorVideo.src||!Number.isFinite(editorVideo.duration))throw new Error("Please upload a video first.");
-const start=Number(document.getElementById("editorStart").value);
-const end=Number(document.getElementById("editorEnd").value);
+const start=Number(document.getElementById("editorStart").value),end=Number(document.getElementById("editorEnd").value);
 if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>editorVideo.duration||end<=start)throw new Error("Please enter valid start and end times.");
 return{start,end};
 }
-
 function editorPreviewTrim(){
-try{
-const trim=editorGetTrim();editorVideo.pause();
-const startPlayback=function(){
-editorVideo.removeEventListener("seeked",startPlayback);
-editorVideo.ontimeupdate=function(){
-if(editorVideo.currentTime>=trim.end){editorVideo.pause();editorVideo.ontimeupdate=null}
-};
-editorVideo.play().catch(()=>{document.getElementById("editorStatus").textContent="Could not preview this clip."});
-};
-editorVideo.addEventListener("seeked",startPlayback,{once:true});
-editorVideo.currentTime=trim.start;
+try{const trim=editorGetTrim();editorVideo.pause();
+const startPlayback=function(){editorVideo.removeEventListener("seeked",startPlayback);editorVideo.ontimeupdate=function(){if(editorVideo.currentTime>=trim.end){editorVideo.pause();editorVideo.ontimeupdate=null}};editorVideo.play().catch(()=>{document.getElementById("editorStatus").textContent="Could not preview this clip."})};
+editorVideo.addEventListener("seeked",startPlayback,{once:true});editorVideo.currentTime=trim.start;
 }catch(error){alert(error.message)}
 }
-
 async function editorExport(){
 if(editorRecording)return;
-const status=document.getElementById("editorStatus");
-const button=document.getElementById("editorExportBtn");
-const download=document.getElementById("editorDownload");
+const status=document.getElementById("editorStatus"),button=document.getElementById("editorExportBtn"),download=document.getElementById("editorDownload");
 try{
 const trim=editorGetTrim();
 if(typeof editorVideo.captureStream!=="function")throw new Error("This browser does not support video capture. Try a supported browser.");
 if(typeof MediaRecorder==="undefined")throw new Error("Media recording is not supported by this browser.");
 const mimeType=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(type=>MediaRecorder.isTypeSupported(type));
 if(!mimeType)throw new Error("No supported WebM export format was found.");
-editorRecording=true;button.disabled=true;download.style.display="none";
-document.getElementById("saveEditedVideoBtn").disabled=true;
-editorExportBlob=null;
-status.textContent="Preparing video export... Keep this page open.";
+editorRecording=true;button.disabled=true;download.style.display="none";document.getElementById("saveEditedVideoBtn").disabled=true;editorExportBlob=null;status.textContent="Preparing video export... Keep this page open.";
 editorVideo.pause();
 await new Promise((resolve,reject)=>{
 if(Math.abs(editorVideo.currentTime-trim.start)<0.05){resolve();return}
 const timeout=setTimeout(()=>{editorVideo.removeEventListener("seeked",onSeeked);reject(new Error("Could not move to the selected start time."))},10000);
 function onSeeked(){clearTimeout(timeout);resolve()}
-editorVideo.addEventListener("seeked",onSeeked,{once:true});
-editorVideo.currentTime=trim.start;
+editorVideo.addEventListener("seeked",onSeeked,{once:true});editorVideo.currentTime=trim.start;
 });
-editorStream=editorVideo.captureStream();
-if(!editorStream.getVideoTracks().length)throw new Error("Could not capture video stream.");
-const chunks=[];
-editorRecorder=new MediaRecorder(editorStream,{mimeType});
+editorStream=editorVideo.captureStream();if(!editorStream.getVideoTracks().length)throw new Error("Could not capture video stream.");
+const chunks=[];editorRecorder=new MediaRecorder(editorStream,{mimeType});
 const recordingFinished=new Promise((resolve,reject)=>{
 editorRecorder.ondataavailable=event=>{if(event.data&&event.data.size>0)chunks.push(event.data)};
-editorRecorder.onstop=resolve;
-editorRecorder.onerror=()=>reject(new Error("Video recording failed."));
+editorRecorder.onstop=resolve;editorRecorder.onerror=()=>reject(new Error("Video recording failed."));
 });
-editorStopHandler=function(){
-if(editorVideo.currentTime>=trim.end&&editorRecorder&&editorRecorder.state==="recording"){
-editorVideo.pause();editorRecorder.stop();
-}
-};
-editorVideo.addEventListener("timeupdate",editorStopHandler);
-editorRecorder.start(250);
-try{await editorVideo.play()}
-catch(playError){if(editorRecorder.state==="recording")editorRecorder.stop();throw new Error("Video playback could not start for export.")}
+editorStopHandler=function(){if(editorVideo.currentTime>=trim.end&&editorRecorder&&editorRecorder.state==="recording"){editorVideo.pause();editorRecorder.stop()}};
+editorVideo.addEventListener("timeupdate",editorStopHandler);editorRecorder.start(250);
+try{await editorVideo.play()}catch(playError){if(editorRecorder.state==="recording")editorRecorder.stop();throw new Error("Video playback could not start for export.")}
 await recordingFinished;
-const blob=new Blob(chunks,{type:mimeType});
-if(!blob.size)throw new Error("Exported video is empty. Please try again.");
-editorExportBlob=blob;
-if(editorExportUrl)URL.revokeObjectURL(editorExportUrl);
-editorExportUrl=URL.createObjectURL(blob);
-download.href=editorExportUrl;download.style.display="inline-block";
-document.getElementById("saveEditedVideoBtn").disabled=false;
+const blob=new Blob(chunks,{type:mimeType});if(!blob.size)throw new Error("Exported video is empty. Please try again.");
+editorExportBlob=blob;if(editorExportUrl)URL.revokeObjectURL(editorExportUrl);editorExportUrl=URL.createObjectURL(blob);
+download.href=editorExportUrl;download.style.display="inline-block";document.getElementById("saveEditedVideoBtn").disabled=false;
 status.textContent="Export finished. Size: "+(blob.size/(1024*1024)).toFixed(2)+" MB. You can download or save it to My Projects.";
 setStatus("saveEditedVideoStatus","Your exported video is ready to save.");
 }catch(error){status.textContent=error.message}
@@ -812,50 +617,79 @@ if(editorStream){editorStream.getTracks().forEach(track=>track.stop());editorStr
 editorRecording=false;editorRecorder=null;button.disabled=false;editorVideo.ontimeupdate=null;
 }
 }
-
 async function saveEditedVideo(){
 if(!token){alert("Please login first.");showPage("account");return}
 if(!editorExportBlob){setStatus("saveEditedVideoStatus","Please export your video first.",true);return}
-if(editorExportBlob.size>50*1024*1024){
-setStatus("saveEditedVideoStatus","Exported video is larger than the server's 50 MB upload limit. Please export a shorter or smaller video.",true);return;
-}
+if(editorExportBlob.size>50*1024*1024){setStatus("saveEditedVideoStatus","Exported video is larger than the server's 50 MB upload limit. Please export a shorter or smaller video.",true);return}
 const title=document.getElementById("editedVideoTitle").value.trim();
 if(!title){setStatus("saveEditedVideoStatus","Please enter a project title.",true);return}
-const button=document.getElementById("saveEditedVideoBtn");
-button.disabled=true;
+const button=document.getElementById("saveEditedVideoBtn");button.disabled=true;
 try{
 setStatus("saveEditedVideoStatus","Uploading your edited video securely...");
-const file=new File([editorExportBlob],"vinay-edited-video.webm",{type:"video/webm"});
-const uploaded=await uploadFile(file,["video/mp4","video/webm"],"Video");
+const file=new File([editorExportBlob],"vinay-edited-video.webm",{type:"video/webm"}),uploaded=await uploadFile(file,["video/mp4","video/webm"],"Video");
 setStatus("saveEditedVideoStatus","Video uploaded. Saving project...");
 const duration=Math.max(1,Math.round(Number(document.getElementById("editorEnd").value)-Number(document.getElementById("editorStart").value)));
 const marker="[VINAY_VIDEO_ID:"+uploaded.id+"]";
-await apiRequest("/api/projects","POST",{
-title,
-type:"video-upload",
-prompt:"Edited video uploaded securely. "+marker,
-duration
-});
-setStatus("saveEditedVideoStatus","Your edited video has been saved to My Projects!");
-await loadProjects();
+await apiRequest("/api/projects","POST",{title,type:"video-upload",prompt:"Edited video uploaded securely. "+marker,duration});
+setStatus("saveEditedVideoStatus","Your edited video has been saved to My Projects!");await loadProjects();
+}catch(error){setStatus("saveEditedVideoStatus",error.message,true)}
+finally{button.disabled=false}
+}
+
+/* AI ASSISTANT CHAT */
+function appendChatMessage(role,content){
+const box=document.getElementById("chatMessages"),message=document.createElement("div");
+message.className="chat-message "+role;
+message.textContent=content;
+box.appendChild(message);box.scrollTop=box.scrollHeight;
+return message;
+}
+function useSuggestion(text){
+document.getElementById("chatInput").value=text;
+document.getElementById("chatInput").focus();
+}
+function handleChatKey(event){
+if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendChatMessage()}
+}
+function clearChat(){
+chatHistory=[];
+document.getElementById("chatMessages").innerHTML="";
+appendChatMessage("assistant","नमस्ते! मैं VINAY AI STUDIO Assistant हूँ। अपना सवाल पूछें।");
+setStatus("chatStatus","नई बातचीत शुरू हो गई है।");
+}
+async function sendChatMessage(){
+const input=document.getElementById("chatInput"),button=document.getElementById("chatSendBtn");
+const message=input.value.trim();
+if(!message)return;
+if(!token){setStatus("chatStatus","पहले My Account में Login करें।",true);return}
+if(message.length>10000){setStatus("chatStatus","Message बहुत लंबा है।",true);return}
+const previousHistory=chatHistory.slice(-20);
+appendChatMessage("user",message);
+input.value="";button.disabled=true;setStatus("chatStatus","AI जवाब तैयार कर रहा है...");
+try{
+const result=await apiRequest("/api/chat","POST",{message,history:previousHistory});
+if(!result.success||typeof result.reply!=="string")throw new Error(result.message||"AI response नहीं मिला।");
+appendChatMessage("assistant",result.reply);
+chatHistory.push({role:"user",content:message},{role:"assistant",content:result.reply});
+chatHistory=chatHistory.slice(-20);
+setStatus("chatStatus","जवाब मिल गया।");
 }catch(error){
-setStatus("saveEditedVideoStatus",error.message,true);
-}finally{button.disabled=false}
+appendChatMessage("system","जवाब नहीं मिल पाया: "+error.message);
+setStatus("chatStatus",error.message,true);
+}
+finally{button.disabled=false;input.focus()}
 }
 
 function restoreLogin(){
 try{currentUser=JSON.parse(localStorage.getItem("vinay_ai_user")||"null")}catch(e){currentUser=null}
 token=localStorage.getItem("vinay_ai_token")||"";
-updateAccountUI();
-if(token)loadProjects();
+updateAccountUI();if(token)loadProjects();
 }
-
 window.addEventListener("beforeunload",function(){
 clearProjectImageUrls();clearProjectVideoUrls();
 if(editorVideoUrl)URL.revokeObjectURL(editorVideoUrl);
 if(editorExportUrl)URL.revokeObjectURL(editorExportUrl);
 });
-
 restoreLogin();
 </script>
 </body>
