@@ -44,13 +44,34 @@ async function generateReply({ message, history = [] }) {
   }
 
   const data = await response.json();
-  const reply = data.choices?.[0]?.message?.content;
+  const aiMessage = data.choices?.[0]?.message;
+  const content = aiMessage?.content;
 
-  if (typeof reply !== "string" || !reply.trim()) {
-    throw new Error("Invalid AI response.");
+  let reply = "";
+
+  if (typeof content === "string") {
+    reply = content;
+  } else if (Array.isArray(content)) {
+    reply = content
+      .filter(part => part && typeof part.text === "string")
+      .map(part => part.text)
+      .join("\n");
   }
 
-  return reply;
+  if (!reply.trim()) {
+    console.error(
+      "OpenRouter returned an empty or unsupported response.",
+      {
+        hasChoices: Array.isArray(data.choices),
+        finishReason: data.choices?.[0]?.finish_reason,
+        contentType: typeof content
+      }
+    );
+
+    throw new Error("AI returned an empty response.");
+  }
+
+  return reply.trim();
 }
 
 module.exports = { generateReply };
