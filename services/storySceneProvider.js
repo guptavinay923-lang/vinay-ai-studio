@@ -1,5 +1,9 @@
 
 function extractJSON(text) {
+  if (typeof text !== "string" || !text.trim()) {
+    throw new Error("AI का जवाब खाली है।");
+  }
+
   const cleaned = text
     .replace(/```json/gi, "")
     .replace(/```/g, "")
@@ -8,11 +12,49 @@ function extractJSON(text) {
   const start = cleaned.indexOf("{");
   const end = cleaned.lastIndexOf("}");
 
-  if (start === -1 || end === -1) {
+  if (start === -1 || end <= start) {
     throw new Error("AI ने सही JSON नहीं दिया।");
   }
 
   return JSON.parse(cleaned.slice(start, end + 1));
+}
+
+async function callAI(apiKey, messages, maxTokens = 7000) {
+  const response = await fetch(
+    "https://openrouter.ai/api/v1/chat/completions",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "X-Title": "VINAY AI STUDIO"
+      },
+      body: JSON.stringify({
+        model: "openrouter/free",
+        messages,
+        temperature: 0.2,
+        max_tokens: maxTokens,
+        response_format: {
+          type: "json_object"
+        }
+      })
+    }
+  );
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error("Story AI provider error:", response.status, errorText);
+    throw new Error(`AI Provider Error: ${response.status}`);
+  }
+
+  const data = await response.json();
+  const content = data.choices?.[0]?.message?.content;
+
+  if (typeof content !== "string" || !content.trim()) {
+    throw new Error("AI का जवाब खाली है।");
+  }
+
+  return content;
 }
 
 async function generateScenes({
@@ -33,28 +75,27 @@ async function generateScenes({
   const systemPrompt = `
 तुम VINAY AI STUDIO के Professional Story-to-Scenes Director हो।
 
-तुम्हारा काम पूरी कहानी को वीडियो निर्माण के लिए Scenes में बदलना है।
+पूरी कहानी को वीडियो बनाने योग्य Scenes में बदलो।
 
 नियम:
-1. पूरी कहानी ध्यान से पढ़ो।
-2. कहानी का क्रम और अर्थ मत बदलो।
-3. ठीक उतने Scenes बनाओ जितने माँगे गए हैं।
-4. हर Scene में दृश्य का स्पष्ट वर्णन हो।
-5. हर Scene का Hindi Voiceover लिखो।
-6. जरूरी संवाद भी हिंदी में लिखो।
-7. हर Scene के लिए Image Prompt लिखो।
-8. हर Scene के लिए Video Animation Prompt लिखो।
-9. सभी पात्रों का चेहरा, उम्र, बाल, कपड़े और आवाज़ एक जैसे रखो।
-10. कहानी में नया पात्र अपनी तरफ से मत जोड़ो।
-11. Animation Style हर Scene में एक जैसा रखो।
-12. Image और Video Prompt स्पष्ट और विस्तार से लिखो।
-13. Voiceover स्वाभाविक हिंदी में हो।
-14. कहानी का अंत पूरा होना चाहिए।
+1. कहानी का क्रम और अर्थ बिल्कुल मत बदलो।
+2. ठीक ${sceneCount} Scenes बनाओ।
+3. हर Scene में visualDescription, Hindi voiceover,
+   dialogue, imagePrompt और videoPrompt लिखो।
+4. कहानी में अपनी तरफ से नया पात्र मत जोड़ो।
+5. सभी पात्रों का चेहरा, उम्र, बाल, कपड़े और आवाज
+   हर Scene में एक जैसे रखो।
+6. Animation style सभी Scenes में समान रखो।
+7. कहानी का पूरा और सही अंत लिखो।
+8. सभी विवरण स्पष्ट और उपयोगी हों।
+9. सभी JSON values सही JSON strings हों।
+10. Strings के अंदर quotation marks और नई पंक्तियों को
+    JSON नियमों के अनुसार escape करो।
 
 Character Memory:
-${characterInstructions || "इस कहानी के पात्रों का रूप कहानी के अनुसार स्थिर रखो।"}
+${characterInstructions || "पात्रों का रूप कहानी के अनुसार स्थिर रखो।"}
 
-केवल इस JSON संरचना में उत्तर दो:
+केवल वैध JSON दो। JSON का प्रारूप:
 
 {
   "scenes": [
@@ -65,70 +106,105 @@ ${characterInstructions || "इस कहानी के पात्रों 
       "visualDescription": "दृश्य का वर्णन",
       "voiceover": "हिंदी में Voiceover",
       "dialogue": "पात्रों के संवाद",
-      "imagePrompt": "Detailed image generation prompt",
-      "videoPrompt": "Detailed video animation prompt",
+      "imagePrompt": "Detailed image prompt",
+      "videoPrompt": "Detailed animation prompt",
       "characterConsistency": "Character consistency instructions"
     }
   ]
 }
 
-JSON के बाहर कोई अतिरिक्त टेक्स्ट मत लिखना।
+JSON के बाहर कोई टेक्स्ट मत लिखना।
 `;
 
-  const response = await fetch(
-    "https://openrouter.ai/api/v1/chat/completions",
+  const messages = [
     {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "X-Title": "VINAY AI STUDIO"
-      },
-      body: JSON.stringify({
-        model: "openrouter/free",
-        messages: [
-          {
-            role: "system",
-            content: systemPrompt
-          },
-          {
-            role: "user",
-            content:
-              "कहानी:\\n" + story +
-              "\\n\\nकुल Scenes: " + sceneCount
-          }
-        ],
-  temperature: 0.4,
-max_tokens: 7000,
-response_format: {
-  type: "json_object"
-}
-      })
+      role: "system",
+      content: systemPrompt
+    },
+    {
+      role: "user",
+      content: `कहानी:\n${story}\n\nकुल Scenes: ${sceneCount}`
     }
-  );
+  ];
 
-  if (!response.ok) {
-    console.error(
-      "Story AI provider error:",
-      response.status,
-      await response.text()
+  let content;
+
+  // पहली कोशिश और खाली जवाब पर एक पुनः कोशिश
+  try {
+    content = await callAI(apiKey, messages);
+  } catch (firstError) {
+    console.error("First scene generation attempt failed:", firstError.message);
+    content = await callAI(apiKey, messages);
+  }
+
+  let result;
+
+  try {
+    result = extractJSON(content);
+  } catch (parseError) {
+    console.error("Scene JSON parse failed:", parseError.message);
+
+    // गलत JSON को ठीक करवाने की कोशिश
+    const repairMessages = [
+      {
+        role: "system",
+        content: `तुम JSON repair expert हो।
+दिए गए JSON को ठीक करो।
+सभी हिंदी शब्द और कहानी का अर्थ सुरक्षित रखो।
+केवल वैध JSON लौटाओ।
+JSON का format {"scenes": [...]} होना चाहिए।`
+      },
+      {
+        role: "user",
+        content: `इस JSON को ठीक करो:\n${content}`
+      }
+    ];
+
+    const repairedContent = await callAI(
+      apiKey,
+      repairMessages,
+      7000
     );
-    throw new Error("AI Scene Generator अभी जवाब नहीं दे पाया।");
+
+    result = extractJSON(repairedContent);
   }
 
-  const data = await response.json();
-  const content = data.choices?.[0]?.message?.content;
-
-  if (typeof content !== "string" || !content.trim()) {
-    throw new Error("AI का जवाब खाली है।");
+  if (!result || !Array.isArray(result.scenes)) {
+    throw new Error("AI ने Scenes की सही सूची नहीं दी।");
   }
 
-  const result = extractJSON(content);
-
-  if (!Array.isArray(result.scenes) ||
-      result.scenes.length !== sceneCount) {
-    throw new Error("AI ने सही संख्या में Scenes नहीं बनाए।");
+  if (result.scenes.length !== sceneCount) {
+    throw new Error(
+      `AI ने ${sceneCount} की जगह ${result.scenes.length} Scenes बनाए।`
+    );
   }
+
+  const requiredFields = [
+    "title",
+    "duration",
+    "visualDescription",
+    "voiceover",
+    "dialogue",
+    "imagePrompt",
+    "videoPrompt",
+    "characterConsistency"
+  ];
+
+  result.scenes.forEach((scene, index) => {
+    if (!scene || typeof scene !== "object") {
+      throw new Error(`Scene ${index + 1} गलत है।`);
+    }
+
+    requiredFields.forEach(field => {
+      if (typeof scene[field] !== "string" || !scene[field].trim()) {
+        throw new Error(
+          `Scene ${index + 1} में ${field} उपलब्ध नहीं है।`
+        );
+      }
+    });
+
+    scene.sceneNumber = index + 1;
+  });
 
   return result.scenes;
 }
