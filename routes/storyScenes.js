@@ -102,13 +102,12 @@ router.post("/generate", async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Story scenes error:", error.message);
+    console.error("Story scenes error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Scenes नहीं बन सके। कृपया दोबारा कोशिश करें।"
+      message: "Scenes Error: " + String(error.message || "Unknown error").slice(0, 500)
     });
   }
-});
 
 module.exports = router;
