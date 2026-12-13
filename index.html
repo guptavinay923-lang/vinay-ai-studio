@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -87,7 +86,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .chat-message.assistant h1{font-size:20px}
 .chat-message.assistant h2{font-size:18px}
 .chat-message.assistant h3{font-size:16px}
-.chat-message.assistant ul{padding-left:23px;margin:7px 0 13px}
+.chat-message.assistant ul,.chat-message.assistant ol{padding-left:23px;margin:7px 0 13px}
 .chat-message.assistant li{margin:5px 0}
 .chat-message.assistant blockquote{margin:10px 0;padding:8px 12px;border-left:3px solid var(--purple);background:#111c30;border-radius:4px;color:#cbd5e5}
 .chat-message.assistant hr{border:0;border-top:1px solid #42516b;margin:13px 0}
@@ -164,236 +163,73 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 </section>
 
-  <section class="page" id="voice">
-    
 <section class="page" id="voice">
-  <h1>AI Voice Studio</h1>
-  <p class="subtitle">Create and preview voiceovers for free.</p>
-
-  <div class="card">
-    <div class="field">
-      <label>Project Title</label>
-      <input id="voiceTitle" placeholder="Voice project title">
-    </div>
-
-    <div class="field">
-      <label>Voice Script</label>
-      <textarea id="voicePrompt" rows="6"
-        placeholder="अपनी कहानी या डायलॉग यहाँ लिखें..."></textarea>
-    </div>
-
-    <div class="two">
-      <div class="field">
-        <label>Language</label>
-        <select id="voiceLanguage">
-          <option value="hi-IN">Hindi</option>
-          <option value="en-IN">English India</option>
-          <option value="en-US">English US</option>
-          <option value="es-ES">Spanish</option>
-          <option value="fr-FR">French</option>
-          <option value="ar-SA">Arabic</option>
-          <option value="ja-JP">Japanese</option>
-          <option value="de-DE">German</option>
-          <option value="pt-BR">Portuguese</option>
-          <option value="zh-CN">Chinese</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label>Voice Style</label>
-        <select id="voiceStyle">
-          <option value="Narrator">Narrator</option>
-          <option value="Male">Male</option>
-          <option value="Female">Female</option>
-          <option value="Child">Child</option>
-          <option value="Character Voice">Character Voice</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="field">
-      <label>Available Device Voices</label>
-      <select id="deviceVoice">
-        <option value="">Loading voices...</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label>Speaking Speed: <span id="speedValue">1</span></label>
-      <input type="range" id="voiceSpeed"
-        min="0.5" max="2" step="0.1" value="1">
-    </div>
-
-    <div class="field">
-      <label>Pitch: <span id="pitchValue">1</span></label>
-      <input type="range" id="voicePitch"
-        min="0.5" max="2" step="0.1" value="1">
-    </div>
-
-    <div class="field">
-      <label>Volume: <span id="volumeValue">100%</span></label>
-      <input type="range" id="voiceVolume"
-        min="0" max="1" step="0.1" value="1">
-    </div>
-
-    <div class="two">
-      <button class="primary" type="button"
-        onclick="previewAIVoice()">▶ Play Voice</button>
-
-      <button class="primary" type="button"
-        onclick="stopAIVoice()">■ Stop Voice</button>
-    </div>
-
-    <br>
-
-    <button class="primary" type="button"
-      onclick="generateProject('ai-voice')">
-      Save Voice Project
-    </button>
-
-    <div class="status" id="voiceStatus"></div>
-
-    <p class="notice">
-      Free device-based voice preview. Voice availability and
-      quality depend on your browser and installed languages.
-    </p>
-  </div>
+<h1>AI Voice Studio</h1>
+<p class="subtitle">Create and preview voiceovers for free.</p>
+<div class="card">
+<div class="field">
+<label>Project Title</label>
+<input id="voiceTitle" placeholder="Voice project title">
+</div>
+<div class="field">
+<label>Voice Script</label>
+<textarea id="voicePrompt" rows="6" placeholder="अपनी कहानी या डायलॉग यहाँ लिखें..."></textarea>
+</div>
+<div class="two">
+<div class="field">
+<label>Language</label>
+<select id="voiceLanguage">
+<option value="hi-IN">Hindi</option>
+<option value="en-IN">English India</option>
+<option value="en-US">English US</option>
+<option value="es-ES">Spanish</option>
+<option value="fr-FR">French</option>
+<option value="ar-SA">Arabic</option>
+<option value="ja-JP">Japanese</option>
+<option value="de-DE">German</option>
+<option value="pt-BR">Portuguese</option>
+<option value="zh-CN">Chinese</option>
+</select>
+</div>
+<div class="field">
+<label>Voice Style</label>
+<select id="voiceStyle">
+<option value="Narrator">Narrator</option>
+<option value="Male">Male</option>
+<option value="Female">Female</option>
+<option value="Child">Child</option>
+<option value="Character Voice">Character Voice</option>
+</select>
+</div>
+</div>
+<div class="field">
+<label>Available Device Voices</label>
+<select id="deviceVoice">
+<option value="">Loading voices...</option>
+</select>
+</div>
+<div class="field">
+<label>Speaking Speed: <span id="speedValue">1</span></label>
+<input type="range" id="voiceSpeed" min="0.5" max="2" step="0.1" value="1">
+</div>
+<div class="field">
+<label>Pitch: <span id="pitchValue">1</span></label>
+<input type="range" id="voicePitch" min="0.5" max="2" step="0.1" value="1">
+</div>
+<div class="field">
+<label>Volume: <span id="volumeValue">100%</span></label>
+<input type="range" id="voiceVolume" min="0" max="1" step="0.1" value="1">
+</div>
+<div class="two">
+<button class="primary" type="button" onclick="previewAIVoice()">▶ Play Voice</button>
+<button class="primary" type="button" onclick="stopAIVoice()">■ Stop Voice</button>
+</div>
+<br>
+<button class="primary" type="button" onclick="generateProject('ai-voice')">Save Voice Project</button>
+<div class="status" id="voiceStatus"></div>
+<p class="notice">Free device-based voice preview. Voice availability and quality depend on your browser and installed languages. This browser feature does not directly export MP3 or WAV files.</p>
+</div>
 </section>
-
-    <section class="page" id="voice">
-      
-let aiStudioVoices = [];
-
-function loadAIVoices() {
-  if (!("speechSynthesis" in window)) {
-    document.getElementById("voiceStatus").textContent =
-      "Your browser does not support voice playback.";
-    return;
-  }
-
-  aiStudioVoices = speechSynthesis.getVoices();
-
-  const selector = document.getElementById("deviceVoice");
-  if (!selector) return;
-
-  const language =
-    document.getElementById("voiceLanguage").value;
-
-  const matching = aiStudioVoices.filter(voice =>
-    voice.lang.toLowerCase().startsWith(
-      language.split("-")[0].toLowerCase()
-    )
-  );
-
-  selector.innerHTML = "";
-
-  const available = matching.length ? matching : aiStudioVoices;
-
-  available.forEach(voice => {
-    const option = document.createElement("option");
-    option.value = voice.name;
-    option.textContent = voice.name + " (" + voice.lang + ")";
-    selector.appendChild(option);
-  });
-
-  if (!available.length) {
-    selector.innerHTML =
-      '<option value="">No device voices available</option>';
-  }
-}
-
-function previewAIVoice() {
-  const script =
-    document.getElementById("voicePrompt").value.trim();
-
-  if (!script) {
-    document.getElementById("voiceStatus").textContent =
-      "Please enter your voice script first.";
-    return;
-  }
-
-  if (!("speechSynthesis" in window)) {
-    document.getElementById("voiceStatus").textContent =
-      "Voice playback is not supported.";
-    return;
-  }
-
-  speechSynthesis.cancel();
-
-  const utterance = new SpeechSynthesisUtterance(script);
-
-  const language =
-    document.getElementById("voiceLanguage").value;
-
-  utterance.lang = language;
-
-  const selectedName =
-    document.getElementById("deviceVoice").value;
-
-  const selectedVoice = aiStudioVoices.find(
-    voice => voice.name === selectedName
-  );
-
-  if (selectedVoice) {
-    utterance.voice = selectedVoice;
-  }
-
-  utterance.rate =
-    Number(document.getElementById("voiceSpeed").value);
-
-  utterance.pitch =
-    Number(document.getElementById("voicePitch").value);
-
-  utterance.volume =
-    Number(document.getElementById("voiceVolume").value);
-
-  utterance.onstart = () => {
-    document.getElementById("voiceStatus").textContent =
-      "Playing voice...";
-  };
-
-  utterance.onend = () => {
-    document.getElementById("voiceStatus").textContent =
-      "Voice playback completed.";
-  };
-
-  utterance.onerror = () => {
-    document.getElementById("voiceStatus").textContent =
-      "Voice playback failed. Try another voice.";
-  };
-
-  speechSynthesis.speak(utterance);
-}
-
-function stopAIVoice() {
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-    document.getElementById("voiceStatus").textContent =
-      "Voice stopped.";
-  }
-}
-
-document.getElementById("voiceSpeed").addEventListener("input", e => {
-  document.getElementById("speedValue").textContent = e.target.value;
-});
-
-document.getElementById("voicePitch").addEventListener("input", e => {
-  document.getElementById("pitchValue").textContent = e.target.value;
-});
-
-document.getElementById("voiceVolume").addEventListener("input", e => {
-  document.getElementById("volumeValue").textContent =
-    Math.round(Number(e.target.value) * 100) + "%";
-});
-
-document.getElementById("voiceLanguage").addEventListener("change", () => {
-  loadAIVoices();
-});
-
-if ("speechSynthesis" in window) {
-  loadAIVoices();
-  speechSynthesis.onvoiceschanged = loadAIVoices;
-}
 
 <section class="page" id="image">
 <h1>Image to Video</h1><p class="subtitle">Choose an image and prepare your video project.</p>
@@ -403,19 +239,6 @@ if ("speechSynthesis" in window) {
 <div class="field"><label>Animation Prompt</label><textarea id="imagePrompt" placeholder="Describe how you want the image to move..."></textarea></div>
 <div class="notice">JPG, PNG और WEBP इमेज सुरक्षित रूप से सर्वर पर अपलोड होंगी। अधिकतम फ़ाइल आकार 50 MB है।</div>
 <button class="primary" id="imageSaveBtn" onclick="generateProject('image-to-video')">Save Image Project</button><div class="status" id="imageStatus"></div>
-</div>
-</section>
-
-<section class="page" id="voice">
-<h1>AI Voice Studio</h1><p class="subtitle">Prepare a voice-over project.</p>
-<div class="card">
-<div class="field"><label>Project Title</label><input id="voiceTitle" placeholder="Voice project title"></div>
-<div class="field"><label>Voice Script</label><textarea id="voicePrompt" placeholder="Write your narration or dialogue..."></textarea></div>
-<div class="two">
-<div class="field"><label>Language</label><select id="voiceLanguage"><option>Hindi</option><option>English</option><option>Spanish</option><option>French</option><option>Arabic</option><option>Japanese</option></select></div>
-<div class="field"><label>Voice Style</label><select id="voiceStyle"><option>Male</option><option>Female</option><option>Child</option><option>Character Voice</option></select></div>
-</div>
-<button class="primary" onclick="generateProject('ai-voice')">Save Voice Project</button><div class="status" id="voiceStatus"></div>
 </div>
 </section>
 
@@ -559,7 +382,6 @@ if ("speechSynthesis" in window) {
 <div class="edit-status" id="editProjectStatus"></div>
 </div>
 </div>
-
 <script>
 const API_URL="https://vinay-ai-studio-api.onrender.com";
 let token=localStorage.getItem("vinay_ai_token")||"";
@@ -569,6 +391,8 @@ let editorVideoUrl=null,editorExportUrl=null,editorExportBlob=null;
 let editorRecording=false,editorRecorder=null,editorStream=null,editorStopHandler=null;
 let chatHistory=[];
 let chatRequestId=0;
+let aiStudioVoices=[];
+
 try{currentUser=JSON.parse(localStorage.getItem("vinay_ai_user")||"null")}catch(e){currentUser=null}
 
 function toggleMenu(){document.getElementById("sidebar").classList.toggle("open")}
@@ -583,6 +407,7 @@ document.getElementById("sidebar").classList.remove("open");
 if(page==="projects")loadProjects();
 if(page==="account")updateAccountUI();
 if(page==="chat"&&!token)setStatus("chatStatus","AI Assistant इस्तेमाल करने के लिए पहले Login करें।",true);
+if(page==="voice")loadAIVoices();
 }
 function setStatus(id,message,isError=false){
 const el=document.getElementById(id);if(!el)return;
@@ -610,6 +435,97 @@ if(!response.ok||!result.success||!result.file||!result.file.id)throw new Error(
 return result.file;
 }
 async function uploadImageFile(file){return uploadFile(file,["image/jpeg","image/png","image/webp"],"Image")}
+
+/* FREE DEVICE AI VOICE */
+
+function loadAIVoices(){
+if(!("speechSynthesis" in window)){
+setStatus("voiceStatus","आपका ब्राउज़र Voice Playback सपोर्ट नहीं करता।",true);
+return;
+}
+aiStudioVoices=window.speechSynthesis.getVoices();
+const selector=document.getElementById("deviceVoice");
+if(!selector)return;
+
+const language=document.getElementById("voiceLanguage").value.toLowerCase();
+const matching=aiStudioVoices.filter(v=>v.lang.toLowerCase().startsWith(language.split("-")[0]));
+const available=matching.length?matching:aiStudioVoices;
+const previous=selector.value;
+
+selector.innerHTML="";
+if(!available.length){
+selector.innerHTML='<option value="">No device voices available</option>';
+setStatus("voiceStatus","इस समय कोई device voice उपलब्ध नहीं है। फोन की Text-to-Speech settings जाँचें।",true);
+return;
+}
+
+available.forEach(voice=>{
+const option=document.createElement("option");
+option.value=voice.name;
+option.textContent=voice.name+" ("+voice.lang+")";
+selector.appendChild(option);
+});
+
+if(available.some(v=>v.name===previous))selector.value=previous;
+else{
+const preferred=available.find(v=>v.lang.toLowerCase()===language);
+if(preferred)selector.value=preferred.name;
+}
+}
+
+function previewAIVoice(){
+const script=document.getElementById("voicePrompt").value.trim();
+if(!script){setStatus("voiceStatus","पहले Voice Script लिखें।",true);return}
+if(!("speechSynthesis" in window)){setStatus("voiceStatus","Voice Playback समर्थित नहीं है।",true);return}
+
+const synthesis=window.speechSynthesis;
+synthesis.cancel();
+
+const utterance=new SpeechSynthesisUtterance(script);
+const language=document.getElementById("voiceLanguage").value;
+utterance.lang=language;
+
+const selectedName=document.getElementById("deviceVoice").value;
+const selectedVoice=aiStudioVoices.find(v=>v.name===selectedName);
+if(selectedVoice)utterance.voice=selectedVoice;
+
+utterance.rate=Number(document.getElementById("voiceSpeed").value);
+utterance.pitch=Number(document.getElementById("voicePitch").value);
+utterance.volume=Number(document.getElementById("voiceVolume").value);
+
+utterance.onstart=()=>setStatus("voiceStatus","आवाज़ चल रही है...");
+utterance.onend=()=>setStatus("voiceStatus","Voice Playback पूरा हुआ।");
+utterance.onerror=event=>{
+if(event.error!=="canceled")setStatus("voiceStatus","Voice Playback नहीं हो पाया। दूसरी device voice चुनकर देखें।",true);
+};
+
+synthesis.speak(utterance);
+}
+
+function stopAIVoice(){
+if("speechSynthesis" in window){
+window.speechSynthesis.cancel();
+setStatus("voiceStatus","Voice रोक दी गई है।");
+}
+}
+
+document.getElementById("voiceSpeed").addEventListener("input",e=>{
+document.getElementById("speedValue").textContent=e.target.value;
+});
+document.getElementById("voicePitch").addEventListener("input",e=>{
+document.getElementById("pitchValue").textContent=e.target.value;
+});
+document.getElementById("voiceVolume").addEventListener("input",e=>{
+document.getElementById("volumeValue").textContent=Math.round(Number(e.target.value)*100)+"%";
+});
+document.getElementById("voiceLanguage").addEventListener("change",loadAIVoices);
+
+if("speechSynthesis" in window){
+loadAIVoices();
+window.speechSynthesis.onvoiceschanged=loadAIVoices;
+}
+
+/* ACCOUNT */
 
 async function registerUser(){
 const name=document.getElementById("registerName").value.trim(),email=document.getElementById("registerEmail").value.trim(),password=document.getElementById("registerPassword").value;
@@ -658,17 +574,40 @@ document.getElementById("chatMessages").innerHTML='<div class="chat-message assi
 document.getElementById("chatSendBtn").disabled=false;
 updateProjectCount(0);
 }
+
+/* PROJECT SAVE */
+
 async function generateProject(type){
 if(!token){alert("Please login first to save your project.");showPage("account");return}
 let title="",prompt="",duration=15,statusId="";
-if(type==="text-to-video"){title=document.getElementById("videoTitle").value.trim();prompt=document.getElementById("videoPrompt").value.trim();duration=Number(document.getElementById("videoDuration").value);statusId="createStatus"}
-else if(type==="image-to-video"){title=document.getElementById("imageTitle").value.trim();prompt=document.getElementById("imagePrompt").value.trim();statusId="imageStatus"}
-else if(type==="ai-voice"){title=document.getElementById("voiceTitle").value.trim();prompt=document.getElementById("voicePrompt").value.trim();statusId="voiceStatus"}
-else if(type==="shorts"){title=document.getElementById("shortTitle").value.trim();prompt=document.getElementById("shortPrompt").value.trim();statusId="shortStatus"}
-else if(type==="thumbnail"){title=document.getElementById("thumbTitle").value.trim();prompt=document.getElementById("thumbPrompt").value.trim();statusId="thumbStatus"}
+if(type==="text-to-video"){
+title=document.getElementById("videoTitle").value.trim();
+prompt=document.getElementById("videoPrompt").value.trim();
+duration=Number(document.getElementById("videoDuration").value);
+statusId="createStatus";
+}else if(type==="image-to-video"){
+title=document.getElementById("imageTitle").value.trim();
+prompt=document.getElementById("imagePrompt").value.trim();
+statusId="imageStatus";
+}else if(type==="ai-voice"){
+title=document.getElementById("voiceTitle").value.trim();
+prompt=document.getElementById("voicePrompt").value.trim();
+statusId="voiceStatus";
+}else if(type==="shorts"){
+title=document.getElementById("shortTitle").value.trim();
+prompt=document.getElementById("shortPrompt").value.trim();
+statusId="shortStatus";
+}else if(type==="thumbnail"){
+title=document.getElementById("thumbTitle").value.trim();
+prompt=document.getElementById("thumbPrompt").value.trim();
+statusId="thumbStatus";
+}
+
 if(!title||!prompt){setStatus(statusId,"Please enter a title and description.",true);return}
+
 const saveButton=type==="image-to-video"?document.getElementById("imageSaveBtn"):null;
 if(saveButton)saveButton.disabled=true;
+
 try{
 if(type==="image-to-video"){
 const fileInput=document.getElementById("imageFile"),file=fileInput.files&&fileInput.files[0];
@@ -678,13 +617,32 @@ const uploadedFile=await uploadImageFile(file);
 prompt+="\n\n[VINAY_IMAGE_ID:"+uploadedFile.id+"]";
 setStatus(statusId,"Image uploaded. Saving project...");
 }
+
+if(type==="ai-voice"){
+const voiceSettings={
+language:document.getElementById("voiceLanguage").value,
+style:document.getElementById("voiceStyle").value,
+deviceVoice:document.getElementById("deviceVoice").value,
+speed:Number(document.getElementById("voiceSpeed").value),
+pitch:Number(document.getElementById("voicePitch").value),
+volume:Number(document.getElementById("voiceVolume").value)
+};
+prompt+="\n\n[VINAY_VOICE_SETTINGS:"+encodeURIComponent(JSON.stringify(voiceSettings))+"]";
+}
+
 await apiRequest("/api/projects","POST",{title,type,prompt,duration});
 setStatus(statusId,"Project saved successfully!");
-if(type==="image-to-video"){document.getElementById("imageFile").value="";document.getElementById("imagePreview").style.display="none";document.getElementById("imagePreview").removeAttribute("src")}
+
+if(type==="image-to-video"){
+document.getElementById("imageFile").value="";
+document.getElementById("imagePreview").style.display="none";
+document.getElementById("imagePreview").removeAttribute("src");
+}
 loadProjects();
 }catch(error){setStatus(statusId,error.message,true)}
 finally{if(saveButton)saveButton.disabled=false}
 }
+
 function getImageId(project){
 const match=String(project.prompt||"").match(/\[VINAY_IMAGE_ID:([a-f0-9]{24})\]/i);if(match)return match[1];
 const oldMatch=String(project.prompt||"").match(/Uploaded Image ID:\s*([a-f0-9]{24})/i);return oldMatch?oldMatch[1]:null;
@@ -703,10 +661,7 @@ const blob=await fetchUploadedMedia(fileId);
 if(!blob.type.startsWith("image/"))throw new Error("Not an image.");
 const url=URL.createObjectURL(blob);projectImageUrls.push(url);img.src=url;img.style.display="block";
 return true;
-}catch(error){
-img.style.display="none";
-return false;
-}
+}catch(error){img.style.display="none";return false}
 }
 async function playProjectVideo(fileId,button){
 if(!token){alert("Please login first.");return}
@@ -732,10 +687,7 @@ if(imageId){
 const img=document.createElement("img");img.className="project-thumb";img.alt="Project image preview";img.title="Tap to view full image";img.style.display="none";img.onclick=()=>{if(img.src)openImageModal(img.src)};
 const placeholder=document.createElement("div");placeholder.className="project-placeholder";placeholder.textContent="⏳";
 details.appendChild(img);details.appendChild(placeholder);
-loadProjectThumbnail(img,imageId).then(loaded=>{
-placeholder.textContent="🖼️";
-if(loaded)placeholder.style.display="none";
-});
+loadProjectThumbnail(img,imageId).then(loaded=>{placeholder.textContent="🖼️";if(loaded)placeholder.style.display="none"});
 }else{
 const placeholder=document.createElement("div");placeholder.className="project-placeholder";placeholder.textContent=videoId?"🎥":project.type==="text-to-video"?"🎬":"📁";details.appendChild(placeholder)
 }
@@ -750,16 +702,34 @@ actions.appendChild(edit);actions.appendChild(remove);item.appendChild(details);
 });
 }catch(error){list.innerHTML="";const message=document.createElement("p");message.className="empty";message.textContent=error.message;list.appendChild(message)}
 }
+
+/* EDIT PROJECT */
+
 function openEditModal(project){
 if(!project||!project._id){alert("Project information is missing.");return}
-document.getElementById("editProjectId").value=project._id;document.getElementById("editProjectTitle").value=project.title||"";
-let prompt=String(project.prompt||"");const markers=[];const markerRegex=/\[VINAY_(?:IMAGE|VIDEO)_ID:[a-f0-9]{24}\]/ig;let match;
+document.getElementById("editProjectId").value=project._id;
+document.getElementById("editProjectTitle").value=project.title||"";
+let prompt=String(project.prompt||"");
+const markers=[];
+const markerRegex=/\[VINAY_(?:IMAGE|VIDEO)_ID:[a-f0-9]{24}\]/ig;
+let match;
 while((match=markerRegex.exec(prompt))!==null)markers.push(match[0]);
-prompt=prompt.replace(markerRegex,"");prompt=prompt.replace(/\s*Uploaded Image ID:\s*[a-f0-9]{24}/ig,"");
-document.getElementById("editProjectMarkers").value=markers.join("\n");document.getElementById("editProjectPrompt").value=prompt.trim();
-document.getElementById("editProjectStatus").textContent="";document.getElementById("editProjectStatus").style.color="#16c784";document.getElementById("editModal").style.display="flex";
+const voiceMarkerRegex=/\[VINAY_VOICE_SETTINGS:[^\]]+\]/g;
+while((match=voiceMarkerRegex.exec(prompt))!==null)markers.push(match[0]);
+prompt=prompt.replace(markerRegex,"").replace(voiceMarkerRegex,"");
+prompt=prompt.replace(/\s*Uploaded Image ID:\s*[a-f0-9]{24}/ig,"");
+document.getElementById("editProjectMarkers").value=markers.join("\n");
+document.getElementById("editProjectPrompt").value=prompt.trim();
+document.getElementById("editProjectStatus").textContent="";
+document.getElementById("editProjectStatus").style.color="#16c784";
+document.getElementById("editModal").style.display="flex";
 }
-function closeEditModal(){document.getElementById("editModal").style.display="none";document.getElementById("editProjectId").value="";document.getElementById("editProjectMarkers").value="";document.getElementById("editProjectStatus").textContent=""}
+function closeEditModal(){
+document.getElementById("editModal").style.display="none";
+document.getElementById("editProjectId").value="";
+document.getElementById("editProjectMarkers").value="";
+document.getElementById("editProjectStatus").textContent="";
+}
 function handleEditModalBackdrop(event){if(event.target.id==="editModal")closeEditModal()}
 async function updateProject(){
 const id=document.getElementById("editProjectId").value,title=document.getElementById("editProjectTitle").value.trim();
@@ -792,6 +762,7 @@ function openVideoModal(src){const video=document.getElementById("modalVideo");v
 function closeVideoModal(){const video=document.getElementById("modalVideo");video.pause();video.removeAttribute("src");video.load();document.getElementById("videoModal").style.display="none"}
 
 /* VIDEO EDITOR */
+
 const editorVideo=document.getElementById("editorVideo"),editorTimeline=document.getElementById("editorTimeline");
 document.getElementById("editorVideoFile").addEventListener("change",function(event){
 const file=event.target.files&&event.target.files[0];if(!file)return;
@@ -891,139 +862,62 @@ finally{button.disabled=false}
 
 /* AI ASSISTANT - SAFE MARKDOWN DISPLAY */
 
-/* Inline Markdown को सुरक्षित DOM elements में बदलता है। */
 function appendInlineMarkdown(parent,text){
 const pattern=/(\*\*[^*]+?\*\*|__[^_]+?__|\*[^*]+?\*|_[^_]+?_)/g;
 let lastIndex=0,match;
 while((match=pattern.exec(text))!==null){
-if(match.index>lastIndex){
-parent.appendChild(document.createTextNode(text.slice(lastIndex,match.index)));
+if(match.index>lastIndex)parent.appendChild(document.createTextNode(text.slice(lastIndex,match.index)));
+const token=match[0];let element,content;
+if(token.startsWith("**")||token.startsWith("__")){element=document.createElement("strong");content=token.slice(2,-2)}
+else{element=document.createElement("em");content=token.slice(1,-1)}
+element.textContent=content;parent.appendChild(element);lastIndex=pattern.lastIndex;
 }
-const token=match[0];
-let element,content;
-if(token.startsWith("**")||token.startsWith("__")){
-element=document.createElement("strong");
-content=token.slice(2,-2);
-}else{
-element=document.createElement("em");
-content=token.slice(1,-1);
+if(lastIndex<text.length)parent.appendChild(document.createTextNode(text.slice(lastIndex)));
 }
-element.textContent=content;
-parent.appendChild(element);
-lastIndex=pattern.lastIndex;
-}
-if(lastIndex<text.length){
-parent.appendChild(document.createTextNode(text.slice(lastIndex)));
-}
-}
-
-/* AI के escaped Markdown निशानों को सामान्य Markdown में बदलता है। */
 function normalizeMarkdown(text){
-return String(text||"")
-.replace(/\\([\\`*_{}\[\]()#+\-.!>])/g,"$1")
-.replace(/\r\n/g,"\n")
-.replace(/\r/g,"\n");
+return String(text||"").replace(/\\([\\`*_{}\[\]()#+\-.!>])/g,"$1").replace(/\r\n/g,"\n").replace(/\r/g,"\n");
 }
-
-/* सुरक्षित तरीके से headings, lists, quotes और paragraphs बनाता है। */
 function renderSafeMarkdown(container,rawText){
 container.replaceChildren();
-const text=normalizeMarkdown(rawText);
-const lines=text.split("\n");
-let paragraph=[];
-let list=null;
-
+const text=normalizeMarkdown(rawText),lines=text.split("\n");
+let paragraph=[],list=null;
 function flushParagraph(){
 if(!paragraph.length)return;
-const p=document.createElement("p");
-appendInlineMarkdown(p,paragraph.join(" "));
-container.appendChild(p);
-paragraph=[];
+const p=document.createElement("p");appendInlineMarkdown(p,paragraph.join(" "));
+container.appendChild(p);paragraph=[];
 }
-function closeList(){
-if(list){container.appendChild(list);list=null}
-}
+function closeList(){if(list){container.appendChild(list);list=null}}
 function addListItem(line){
-if(!list){list=document.createElement("ul")}
-const li=document.createElement("li");
-appendInlineMarkdown(li,line);
-list.appendChild(li);
+if(!list)list=document.createElement("ul");
+const li=document.createElement("li");appendInlineMarkdown(li,line);list.appendChild(li);
 }
-
 for(let i=0;i<lines.length;i++){
-const line=lines[i];
-const trimmed=line.trim();
-
-if(!trimmed){
-flushParagraph();
-closeList();
-continue;
-}
-
-if(/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)){
-flushParagraph();closeList();
-container.appendChild(document.createElement("hr"));
-continue;
-}
-
+const line=lines[i],trimmed=line.trim();
+if(!trimmed){flushParagraph();closeList();continue}
+if(/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)){flushParagraph();closeList();container.appendChild(document.createElement("hr"));continue}
 const heading=trimmed.match(/^(#{1,3})\s+(.+)$/);
-if(heading){
-flushParagraph();closeList();
-const level=heading[1].length;
-const h=document.createElement("h"+level);
-appendInlineMarkdown(h,heading[2]);
-container.appendChild(h);
-continue;
-}
-
+if(heading){flushParagraph();closeList();const h=document.createElement("h"+heading[1].length);appendInlineMarkdown(h,heading[2]);container.appendChild(h);continue}
 const quote=trimmed.match(/^>\s?(.*)$/);
-if(quote){
-flushParagraph();closeList();
-const block=document.createElement("blockquote");
-appendInlineMarkdown(block,quote[1]);
-container.appendChild(block);
-continue;
-}
-
+if(quote){flushParagraph();closeList();const block=document.createElement("blockquote");appendInlineMarkdown(block,quote[1]);container.appendChild(block);continue}
 const bullet=trimmed.match(/^[-*+]\s+(.+)$/);
-if(bullet){
-flushParagraph();
-addListItem(bullet[1]);
-continue;
-}
-
+if(bullet){flushParagraph();addListItem(bullet[1]);continue}
 const numbered=trimmed.match(/^\d+[.)]\s+(.+)$/);
 if(numbered){
 flushParagraph();
-if(!list){
-list=document.createElement("ol");
+if(!list)list=document.createElement("ol");
+const li=document.createElement("li");appendInlineMarkdown(li,numbered[1]);list.appendChild(li);continue;
 }
-const li=document.createElement("li");
-appendInlineMarkdown(li,numbered[1]);
-list.appendChild(li);
-continue;
+closeList();paragraph.push(trimmed);
 }
-
-closeList();
-paragraph.push(trimmed);
+flushParagraph();closeList();
 }
-flushParagraph();
-closeList();
-}
-
 function appendChatMessage(role,content){
 const box=document.getElementById("chatMessages"),message=document.createElement("div");
 message.className="chat-message "+role;
-if(role==="assistant"){
-renderSafeMarkdown(message,content);
-}else{
-message.textContent=String(content||"");
+if(role==="assistant")renderSafeMarkdown(message,content);
+else message.textContent=String(content||"");
+box.appendChild(message);box.scrollTop=box.scrollHeight;return message;
 }
-box.appendChild(message);
-box.scrollTop=box.scrollHeight;
-return message;
-}
-
 function useSuggestion(text){
 document.getElementById("chatInput").value=text;
 document.getElementById("chatInput").focus();
@@ -1032,8 +926,7 @@ function handleChatKey(event){
 if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendChatMessage()}
 }
 function clearChat(){
-chatRequestId++;
-chatHistory=[];
+chatRequestId++;chatHistory=[];
 document.getElementById("chatMessages").replaceChildren();
 appendChatMessage("assistant","नमस्ते! मैं VINAY AI STUDIO Assistant हूँ। अपना सवाल पूछें।");
 document.getElementById("chatSendBtn").disabled=false;
@@ -1046,8 +939,7 @@ if(!message)return;
 if(!token){setStatus("chatStatus","पहले My Account में Login करें।",true);return}
 if(message.length>10000){setStatus("chatStatus","Message बहुत लंबा है।",true);return}
 if(button.disabled)return;
-const requestId=++chatRequestId;
-const previousHistory=chatHistory.slice(-20);
+const requestId=++chatRequestId,previousHistory=chatHistory.slice(-20);
 appendChatMessage("user",message);
 input.value="";button.disabled=true;setStatus("chatStatus","AI जवाब तैयार कर रहा है...");
 try{
@@ -1063,9 +955,7 @@ if(requestId!==chatRequestId)return;
 appendChatMessage("system","जवाब नहीं मिल पाया: "+error.message);
 setStatus("chatStatus",error.message,true);
 }
-finally{
-if(requestId===chatRequestId){button.disabled=false;input.focus()}
-}
+finally{if(requestId===chatRequestId){button.disabled=false;input.focus()}}
 }
 
 function restoreLogin(){
@@ -1080,46 +970,28 @@ if(editorExportUrl)URL.revokeObjectURL(editorExportUrl);
 });
 restoreLogin();
 </script>
-  
+
 <!-- VINAY AI STUDIO - WhatsApp Floating Button -->
 <style>
 #vinay-whatsapp-button{
-  position:fixed;
-  right:20px;
-  bottom:20px;
-  width:60px;
-  height:60px;
-  border-radius:50%;
-  background:#25D366;
-  color:#fff;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  z-index:999999;
-  box-shadow:0 4px 14px #0008;
-  text-decoration:none;
-  transition:transform .2s;
+position:fixed;right:20px;bottom:20px;width:60px;height:60px;
+border-radius:50%;background:#25D366;color:#fff;display:flex;
+align-items:center;justify-content:center;z-index:999999;
+box-shadow:0 4px 14px #0008;text-decoration:none;transition:transform .2s;
 }
-#vinay-whatsapp-button:hover{
-  transform:scale(1.08);
-  background:#1ebe5d;
-}
-#vinay-whatsapp-button svg{
-  width:35px;
-  height:35px;
-  fill:currentColor;
-}
+#vinay-whatsapp-button:hover{transform:scale(1.08);background:#1ebe5d}
+#vinay-whatsapp-button svg{width:35px;height:35px;fill:currentColor}
 </style>
 
 <a id="vinay-whatsapp-button"
-   href="https://wa.me/918626818797"
-   target="_blank"
-   rel="noopener noreferrer"
-   aria-label="WhatsApp पर संपर्क करें"
-   title="WhatsApp पर संपर्क करें">
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M20.52 3.48A11.8 11.8 0 0 0 12.1 0C5.55 0 .22 5.33.22 11.88c0 2.09.55 4.13 1.6 5.93L.12 24l6.34-1.66a11.9 11.9 0 0 0 5.64 1.43h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.24-6.15-3.47-8.41ZM12.1 21.75a9.85 9.85 0 0 1-5.02-1.37l-.36-.21-3.76.99 1-3.66-.24-.38a9.83 9.83 0 1 1 8.38 4.63Zm5.4-7.37c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.47-2.4-1.49-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.17.3 2.1 3.21 5.08 4.5.71.31 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/>
-  </svg>
+href="https://wa.me/918626818797"
+target="_blank"
+rel="noopener noreferrer"
+aria-label="WhatsApp पर संपर्क करें"
+title="WhatsApp पर संपर्क करें">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M20.52 3.48A11.8 11.8 0 0 0 12.1 0C5.55 0 .22 5.33.22 11.88c0 2.09.55 4.13 1.6 5.93L.12 24l6.34-1.66a11.9 11.9 0 0 0 5.64 1.43h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.24-6.15-3.47-8.41ZM12.1 21.75a9.85 9.85 0 0 1-5.02-1.37l-.36-.21-3.76.99 1-3.66-.24-.38a9.83 9.83 0 1 1 8.38 4.63Zm5.4-7.37c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.47-2.4-1.49-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.17.3 2.1 3.21 5.08 4.5.71.31 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/>
+</svg>
 </a>
 
 </body>
