@@ -36,12 +36,13 @@ button:disabled{opacity:.5}
 
 <form id="chatForm">
 <input id="messageInput" maxlength="3000" placeholder="अपना संदेश लिखें..." autocomplete="off" required>
-<button id="sendButton" type="submit">Send</button>
+<button id="sendButton" type="submit" disabled>Send</button>
 </form>
 </main>
 
 <script>
 const API = "https://vinay-ai-studio-api.onrender.com/api/guest-chat";
+
 const messagesBox = document.getElementById("messages");
 const statusBox = document.getElementById("status");
 const input = document.getElementById("messageInput");
@@ -49,22 +50,78 @@ const sendButton = document.getElementById("sendButton");
 const form = document.getElementById("chatForm");
 
 function createVisitorId(){
-  if(window.crypto && crypto.randomUUID){
-    return crypto.randomUUID();
-  }
-  const bytes = new Uint8Array(16);
+  return crypto.randomUUID();
+}
+
+function createVisitorToken(){
+  const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
-  return Array.from(bytes, b => b.toString(16).padStart(2,"0")).join("-");
+
+  return Array.from(
+    bytes,
+    b => b.toString(16).padStart(2,"0")
+  ).join("");
 }
 
 let visitorId = localStorage.getItem("vinay_guest_visitor_id");
+let visitorToken = localStorage.getItem("vinay_guest_visitor_token");
 
 if(!visitorId){
   visitorId = createVisitorId();
   localStorage.setItem("vinay_guest_visitor_id", visitorId);
 }
 
+if(!visitorToken){
+  visitorToken = createVisitorToken();
+  localStorage.setItem("vinay_guest_visitor_token", visitorToken);
+}
+
+let sessionReady = false;
+let sessionFailed = false;
 let lastRendered = "";
+
+async function registerSession(){
+  try{
+    statusBox.textContent = "Securing your private chat...";
+
+    const response = await fetch(API + "/session", {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        visitorId:visitorId,
+        token:visitorToken
+      })
+    });
+
+    const result = await response.json();
+
+    if(!response.ok || !result.success){
+      if(response.status === 403 || response.status === 409){
+        throw new Error(
+          "यह पुराना Chat Session सत्यापित नहीं हो सका। कृपया वेबसाइट Owner से सहायता लें।"
+        );
+      }
+
+      throw new Error(
+        result.message || "Chat session could not be created."
+      );
+    }
+
+    sessionReady = true;
+    sendButton.disabled = false;
+    statusBox.textContent = "Private Chat Connected";
+
+    await loadMessages();
+
+  }catch(error){
+    sessionFailed = true;
+    sendButton.disabled = true;
+    statusBox.textContent = error.message ||
+      "Private Chat अभी उपलब्ध नहीं है।";
+  }
+}
 
 function addMessage(text, type, date){
   const bubble = document.createElement("div");
@@ -83,14 +140,32 @@ function addMessage(text, type, date){
 }
 
 async function loadMessages(){
+  if(!sessionReady || sessionFailed) return;
+
   try{
     const response = await fetch(
-      API + "/conversation/" + encodeURIComponent(visitorId)
+      API + "/conversation/" + encodeURIComponent(visitorId),
+      {
+        method:"GET",
+        headers:{
+          "X-Visitor-Token":visitorToken
+        }
+      }
     );
 
-    if(!response.ok) throw new Error("Chat unavailable");
+    if(response.status === 401 || response.status === 403){
+      sessionFailed = true;
+      sessionReady = false;
+      sendButton.disabled = true;
+      throw new Error("Private Chat Session सत्यापित नहीं हुआ।");
+    }
+
+    if(!response.ok){
+      throw new Error("Chat unavailable");
+    }
 
     const result = await response.json();
+
     if(!result.success) throw new Error("Unable to load chat");
 
     const signature = JSON.stringify(result.messages);
@@ -101,7 +176,8 @@ async function loadMessages(){
 
       if(result.messages.length === 0){
         const welcome = document.createElement("p");
-        welcome.textContent = "नमस्ते! अपना संदेश भेजें। हम जल्द जवाब देने की कोशिश करेंगे।";
+        welcome.textContent =
+          "नमस्ते! अपना संदेश भेजें। हम जल्द जवाब देने की कोशिश करेंगे।";
         welcome.style.color = "#aab6ce";
         messagesBox.appendChild(welcome);
       }
@@ -110,21 +186,30 @@ async function loadMessages(){
         addMessage(item.message, "visitor", item.createdAt);
 
         if(item.ownerReply){
-          addMessage("Owner: " + item.ownerReply, "owner", item.updatedAt);
+          addMessage(
+            "Owner: " + item.ownerReply,
+            "owner",
+            item.updatedAt
+          );
         }
       });
 
       messagesBox.scrollTop = messagesBox.scrollHeight;
     }
 
-    statusBox.textContent = "Connected • आपके संदेश यहाँ दिखाई देंगे";
+    statusBox.textContent =
+      "Connected • आपके संदेश यहाँ दिखाई देंगे";
+
   }catch(error){
-    statusBox.textContent = "Chat अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद प्रयास करें।";
+    statusBox.textContent = error.message ||
+      "Chat अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद प्रयास करें।";
   }
 }
 
 form.addEventListener("submit", async function(event){
   event.preventDefault();
+
+  if(!sessionReady || sessionFailed) return;
 
   const message = input.value.trim();
   if(!message) return;
@@ -134,9 +219,11 @@ form.addEventListener("submit", async function(event){
   try{
     const response = await fetch(API + "/message", {
       method:"POST",
-      headers:{"Content-Type":"application/json"},
+      headers:{
+        "Content-Type":"application/json",
+        "X-Visitor-Token":visitorToken
+      },
       body:JSON.stringify({
-        visitorId:visitorId,
         visitorName:"Website Visitor",
         message:message
       })
@@ -145,21 +232,31 @@ form.addEventListener("submit", async function(event){
     const result = await response.json();
 
     if(!response.ok || !result.success){
-      throw new Error(result.message || "Message could not be sent");
+      throw new Error(
+        result.message || "Message could not be sent"
+      );
     }
 
     input.value = "";
     await loadMessages();
+
   }catch(error){
-    statusBox.textContent = error.message || "संदेश नहीं भेजा जा सका।";
+    statusBox.textContent =
+      error.message || "संदेश नहीं भेजा जा सका।";
+
   }finally{
-    sendButton.disabled = false;
+    sendButton.disabled = !sessionReady || sessionFailed;
     input.focus();
   }
 });
 
-loadMessages();
-setInterval(loadMessages, 5000);
+registerSession();
+
+setInterval(function(){
+  if(sessionReady && !sessionFailed){
+    loadMessages();
+  }
+},5000);
 </script>
 </body>
 </html>
