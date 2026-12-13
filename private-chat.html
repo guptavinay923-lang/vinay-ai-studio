@@ -217,7 +217,7 @@ function showWelcome(){
 async function newChat(){
  conversationId=null;
  showWelcome();
- document.querySelectorAll(".chat-item").forEach(x=>x.style.outline="none");
+ document.querySelectorAll(".chat-item").forEach(x=>x.classList.remove("active"));
  await loadHistory();
  document.getElementById("message").focus();
 }
