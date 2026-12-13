@@ -98,8 +98,11 @@ JSON के बाहर कोई अतिरिक्त टेक्स्�
               "\\n\\nकुल Scenes: " + sceneCount
           }
         ],
-        temperature: 0.4,
-        max_tokens: 7000
+  temperature: 0.4,
+max_tokens: 7000,
+response_format: {
+  type: "json_object"
+}
       })
     }
   );
