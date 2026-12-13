@@ -1,108 +1,56 @@
-
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VINAY AI STUDIO</title>
 <style>
 :root{--bg:#080b14;--panel:#111827;--border:#263247;--text:#f4f7ff;--muted:#9aa8bd;--purple:#8157ff;--blue:#287cff;--green:#16c784;--red:#ff5364}
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-.app{min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea,select{font:inherit}button{cursor:pointer}.app{min-height:100vh}
 .sidebar{width:250px;position:fixed;top:0;bottom:0;left:0;background:#0d1422;border-right:1px solid var(--border);padding:22px 15px;overflow-y:auto;z-index:20}
-.logo{font-size:21px;font-weight:800;margin:5px 8px 28px}
-.logo span{color:#9878ff}
-.nav-label{color:#71819a;font-size:11px;margin:22px 10px 9px;letter-spacing:1px}
+.logo{font-size:21px;font-weight:800;margin:5px 8px 28px}.logo span{color:#9878ff}.nav-label{color:#71819a;font-size:11px;margin:22px 10px 9px;letter-spacing:1px}
 .nav-btn{display:flex;width:100%;gap:12px;align-items:center;border:0;background:transparent;color:#aebbd0;padding:12px;border-radius:9px;margin:3px 0;text-align:left;text-decoration:none}
-.nav-btn:hover,.nav-btn.active{background:#202b43;color:#fff}
-.main{margin-left:250px;min-height:100vh}
+.nav-btn:hover,.nav-btn.active{background:#202b43;color:#fff}.main{margin-left:250px;min-height:100vh}
 .topbar{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid var(--border);background:#0b101c;position:sticky;top:0;z-index:10}
-.top-left,.top-actions{display:flex;align-items:center;gap:15px}
-.menu-btn{display:none;border:1px solid var(--border);background:var(--panel);color:white;padding:8px 12px;border-radius:8px}
-.youtube{color:#ff6b75;text-decoration:none;font-weight:bold;font-size:13px}
-.avatar{background:#754cff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-weight:bold}
-.content{padding:28px;max-width:1250px;margin:auto}
-.page{display:none}.page.active{display:block}
-h1{font-size:27px;margin:0 0 10px}h2{font-size:19px}
-.subtitle{color:var(--muted);margin:0 0 25px;line-height:1.6}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:18px}
-.card h3{margin:0 0 10px}.card p{color:var(--muted);line-height:1.5}
-.stat{font-size:27px;font-weight:bold;margin-top:12px}
-.tool-card{cursor:pointer;transition:.2s}.tool-card:hover{border-color:var(--purple);transform:translateY(-2px)}
-.tool-icon{font-size:27px;margin-bottom:12px}
+.top-left,.top-actions{display:flex;align-items:center;gap:15px}.menu-btn{display:none;border:1px solid var(--border);background:var(--panel);color:white;padding:8px 12px;border-radius:8px}
+.youtube{color:#ff6b75;text-decoration:none;font-weight:bold;font-size:13px}.avatar{background:#754cff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-weight:bold}
+.content{padding:28px;max-width:1250px;margin:auto}.page{display:none}.page.active{display:block}
+h1{font-size:27px;margin:0 0 10px}h2{font-size:19px}.subtitle{color:var(--muted);margin:0 0 25px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:18px}
+.card h3{margin:0 0 10px}.card p{color:var(--muted);line-height:1.5}.stat{font-size:27px;font-weight:bold;margin-top:12px}
+.tool-card{cursor:pointer;transition:.2s}.tool-card:hover{border-color:var(--purple);transform:translateY(-2px)}.tool-icon{font-size:27px;margin-bottom:12px}
 .primary{border:0;color:white;font-weight:bold;padding:12px 18px;border-radius:9px;background:linear-gradient(110deg,var(--purple),var(--blue))}
 .secondary{border:1px solid var(--border);color:white;padding:10px 15px;border-radius:8px;background:#1a263b}
 .danger{background:#3a1825;color:#ff8290;border:1px solid #673040;padding:8px 12px;border-radius:7px}
 .edit-btn{background:#202d48;color:#c6b8ff;border:1px solid #514080;padding:8px 12px;border-radius:7px}
-.field{margin:16px 0}
-label{display:block;color:#cbd5e5;margin-bottom:8px;font-size:14px}
+.field{margin:16px 0}label{display:block;color:#cbd5e5;margin-bottom:8px;font-size:14px}
 input,textarea,select{width:100%;background:#0a1220;border:1px solid var(--border);border-radius:9px;color:white;padding:13px;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--purple)}
-textarea{min-height:120px;resize:vertical}
-select option{background:#101827}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.notice{padding:13px;background:#18243b;color:#b9c8e0;border-radius:9px;font-size:13px;line-height:1.5;margin:15px 0}
+input:focus,textarea:focus,select:focus{border-color:var(--purple)}textarea{min-height:120px;resize:vertical}select option{background:#101827}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.notice{padding:13px;background:#18243b;color:#b9c8e0;border-radius:9px;font-size:13px;line-height:1.5;margin:15px 0}
 .status{margin-top:12px;color:var(--green);font-size:14px;line-height:1.5}
 .project{padding:14px;background:#0c1422;border:1px solid var(--border);border-radius:10px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.project-info{display:flex;align-items:center;gap:13px;min-width:0;flex:1}
-.project-info>div:last-child{min-width:0}
+.project-info{display:flex;align-items:center;gap:13px;min-width:0;flex:1}.project-info>div:last-child{min-width:0}
 .project-actions{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
-.project-thumb{width:88px;height:68px;flex-shrink:0;object-fit:cover;border-radius:8px;background:#18243b;border:1px solid var(--border);cursor:pointer}
+.project-thumb,.project-video-thumb{width:88px;height:68px;flex-shrink:0;object-fit:cover;border-radius:8px;background:#18243b;border:1px solid var(--border);cursor:pointer}
 .project-placeholder{width:88px;height:68px;flex-shrink:0;border-radius:8px;background:#18243b;display:grid;place-items:center;font-size:27px}
-.auth-wrap{max-width:480px;margin:25px auto}
-.auth-tabs{display:flex;gap:10px;margin-bottom:20px}
-.auth-tabs button{flex:1}
+.auth-wrap{max-width:480px;margin:25px auto}.auth-tabs{display:flex;gap:10px;margin-bottom:20px}.auth-tabs button{flex:1}
 .preview{width:100%;max-height:300px;object-fit:contain;border-radius:10px;margin-top:12px;display:none;background:#080b14}
 .footer{border-top:1px solid var(--border);padding:25px;text-align:center;color:var(--muted);margin-top:35px;font-size:13px}
-.empty{color:var(--muted);padding:20px 0}
-.editor-video{width:100%;max-height:420px;background:#000;border-radius:10px;margin-top:12px}
-.editor-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.editor-time{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.editor-download{display:inline-block;margin-top:15px;color:#a994ff;font-weight:bold;text-decoration:none}
-.editor-range{width:100%;accent-color:var(--purple)}
+.empty{color:var(--muted);padding:20px 0}.editor-video{width:100%;max-height:420px;background:#000;border-radius:10px;margin-top:12px}
+.editor-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.editor-time{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.editor-download{display:inline-block;margin-top:15px;color:#a994ff;font-weight:bold;text-decoration:none}.editor-range{width:100%;accent-color:var(--purple)}
 button:disabled{opacity:.5;cursor:not-allowed}
-.image-modal,.video-modal{display:none;position:fixed;inset:0;background:#000e;z-index:120;align-items:center;justify-content:center;padding:20px}
-.image-modal img{max-width:100%;max-height:85vh;object-fit:contain;border-radius:10px}
-.image-modal button,.video-modal button{position:absolute;top:20px;right:20px}
-.video-modal video{width:100%;max-width:950px;max-height:80vh;background:#000;border-radius:10px}
+.image-modal{display:none;position:fixed;inset:0;background:#000e;z-index:100;align-items:center;justify-content:center;padding:20px}
+.image-modal img{max-width:100%;max-height:85vh;object-fit:contain;border-radius:10px}.image-modal button{position:absolute;top:20px;right:20px}
+.media-modal{display:none;position:fixed;inset:0;background:#000e;z-index:120;align-items:center;justify-content:center;padding:20px}
+.media-modal video{width:min(100%,1000px);max-height:82vh;background:#000;border-radius:10px}.media-modal button{position:absolute;top:20px;right:20px}
 .edit-modal{display:none;position:fixed;inset:0;background:#000c;z-index:150;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
 .edit-box{width:100%;max-width:560px;background:#111827;border:1px solid var(--border);border-radius:15px;padding:22px;margin:auto;box-shadow:0 15px 50px #0009}
-.edit-box h2{margin:0 0 8px}
-.edit-buttons{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
-.edit-status{font-size:14px;margin-top:12px;line-height:1.5}
-.chat-card{padding:0;overflow:hidden}
-.chat-heading{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px}
-.chat-heading h2{margin:0}
-.chat-messages{height:430px;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
-.chat-message{max-width:88%;padding:13px 15px;border-radius:13px;line-height:1.7;overflow-wrap:anywhere}
-.chat-message.user{align-self:flex-end;background:#4931a0;color:white;border-bottom-right-radius:3px;white-space:pre-wrap}
-.chat-message.assistant{align-self:flex-start;background:#1a263b;color:#edf1ff;border-bottom-left-radius:3px}
-.chat-message.system{align-self:center;color:#ffb7bd;font-size:13px;background:#351c29;white-space:pre-wrap}
-.chat-message.assistant p{margin:5px 0 12px;color:inherit}
-.chat-message.assistant h1,.chat-message.assistant h2,.chat-message.assistant h3{color:#c8baff;margin:14px 0 8px;line-height:1.4}
-.chat-message.assistant h1{font-size:20px}.chat-message.assistant h2{font-size:18px}.chat-message.assistant h3{font-size:16px}
-.chat-message.assistant ul,.chat-message.assistant ol{padding-left:23px;margin:7px 0 13px}
-.chat-message.assistant li{margin:5px 0}
-.chat-message.assistant blockquote{margin:10px 0;padding:8px 12px;border-left:3px solid var(--purple);background:#111c30;border-radius:4px;color:#cbd5e5}
-.chat-message.assistant hr{border:0;border-top:1px solid #42516b;margin:13px 0}
-.chat-message.assistant strong{color:#fff}
-.chat-compose{padding:15px;border-top:1px solid var(--border)}
-.chat-compose textarea{min-height:75px;max-height:180px}
-.chat-compose-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
-.chat-hint{font-size:12px;color:var(--muted)}
-.chat-suggestions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.chat-suggestions button{font-size:12px}
-.voice-tools{display:flex;gap:10px;flex-wrap:wrap}
-.voice-tools button{flex:1;min-width:135px}
-.voice-meta{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
-.voice-choice{background:#0c1422;border:1px solid var(--border);border-radius:10px;padding:12px;margin:10px 0}
-.voice-status-box{padding:12px;border:1px solid var(--border);border-radius:9px;background:#0c1422;margin-top:12px;line-height:1.5}
+.edit-box h2{margin:0 0 8px}.edit-buttons{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}.edit-status{font-size:14px;margin-top:12px;line-height:1.5}
+.founder-card{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.founder-photo{width:112px;height:112px;object-fit:cover;object-position:center;border-radius:50%;border:3px solid var(--purple);background:#18243b;flex-shrink:0}.founder-copy h2{margin:0 0 8px}.founder-copy p{margin:6px 0;color:var(--muted);line-height:1.5}
 @media(max-width:900px){.sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-btn{display:block}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.content{padding:18px}.topbar{padding:0 14px}.grid,.two,.editor-time{grid-template-columns:1fr}h1{font-size:23px}.youtube{font-size:12px}.project{align-items:flex-start;flex-wrap:wrap}.project-thumb,.project-placeholder{width:70px;height:60px}.project-actions{width:100%;justify-content:flex-end}.edit-box{padding:17px}.chat-messages{height:55vh;min-height:300px}.chat-message{max-width:95%}}
+@media(max-width:600px){.content{padding:18px}.topbar{padding:0 14px}.grid,.two,.editor-time{grid-template-columns:1fr}h1{font-size:23px}.youtube{font-size:12px}.project{align-items:flex-start;flex-wrap:wrap}.project-thumb,.project-video-thumb,.project-placeholder{width:70px;height:60px}.project-actions{width:100%;justify-content:flex-end}.edit-box{padding:17px}}
 </style>
 </head>
 <body>
@@ -117,1083 +65,249 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button class="nav-btn" onclick="showPage('shorts',this)">📱 Shorts Maker</button>
 <button class="nav-btn" onclick="showPage('thumbnail',this)">🎨 Thumbnail Maker</button>
 <button class="nav-btn" onclick="showPage('editor',this)">✂️ Video Editor</button>
-<button class="nav-btn" onclick="showPage('chat',this)">🤖 AI Assistant</button>
 <div class="nav-label">YOUR WORKSPACE</div>
 <button class="nav-btn" onclick="showPage('projects',this)">📁 My Projects</button>
 <button class="nav-btn" onclick="showPage('account',this)">👤 My Account</button>
 <button class="nav-btn" onclick="showPage('settings',this)">⚙️ Settings</button>
+<button class="nav-btn" onclick="showPage('about',this)">ℹ️ About Us</button>
 <div class="nav-label">COMMUNITY</div>
 <a class="nav-btn" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener">▶ YouTube Channel</a>
 </aside>
 <main class="main">
-<header class="topbar">
-<div class="top-left"><button class="menu-btn" onclick="toggleMenu()">☰</button><strong>VINAY AI STUDIO</strong></div>
-<div class="top-actions"><a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener">▶ YouTube</a><div class="avatar" id="avatar">V</div></div>
-</header>
+<header class="topbar"><div class="top-left"><button class="menu-btn" onclick="toggleMenu()">☰</button><strong>VINAY AI STUDIO</strong></div><div class="top-actions"><a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener">▶ YouTube</a><div class="avatar" id="avatar">V</div></div></header>
 <div class="content">
-
 <section class="page active" id="home">
 <h1>Welcome to VINAY AI STUDIO</h1><p class="subtitle">Your creative AI video production workspace.</p>
-<div class="grid">
-<div class="card">🎬 Total Projects<div class="stat" id="projectCount">0</div></div>
-<div class="card">✨ AI Tools<div class="stat">8+</div></div>
-<div class="card">🌍 Platform<div class="stat">Global</div></div>
-</div>
-<h2>Creator Studio</h2>
-<div class="grid">
+<div class="card founder-card"><img class="founder-photo" src="https://raw.githubusercontent.com/guptavinay923-lang/vinay-ai-studio/main/file_00000000508c8211a70c0f60d61746af.png" alt="Vinay Gupta - Founder" loading="lazy"><div class="founder-copy"><h2>Vinay Gupta</h2><p>Founder – VINAY AI STUDIO</p><p>Create Without Limits</p></div></div>
+<div class="grid"><div class="card">🎬 Total Projects<div class="stat" id="projectCount">0</div></div><div class="card">✨ AI Tools<div class="stat">7+</div></div><div class="card">🌍 Platform<div class="stat">Global</div></div></div>
+<h2>Creator Studio</h2><div class="grid">
 <div class="card tool-card" onclick="showPage('create')"><div class="tool-icon">🎬</div><h3>Text to Video</h3><p>Create video projects from text prompts.</p></div>
 <div class="card tool-card" onclick="showPage('image')"><div class="tool-icon">🖼️</div><h3>Image to Video</h3><p>Start a video project using an image.</p></div>
 <div class="card tool-card" onclick="showPage('voice')"><div class="tool-icon">🎙️</div><h3>AI Voice</h3><p>Explore voice-over project options.</p></div>
 <div class="card tool-card" onclick="showPage('shorts')"><div class="tool-icon">📱</div><h3>Shorts Maker</h3><p>Plan short-form video projects.</p></div>
 <div class="card tool-card" onclick="showPage('thumbnail')"><div class="tool-icon">🎨</div><h3>Thumbnail Maker</h3><p>Plan a thumbnail project.</p></div>
-<div class="card tool-card" onclick="showPage('chat')"><div class="tool-icon">🤖</div><h3>AI Assistant</h3><p>Chat, write stories, prompts and YouTube SEO.</p></div>
 <div class="card tool-card" onclick="showPage('projects')"><div class="tool-icon">📁</div><h3>My Projects</h3><p>View your saved projects.</p></div>
-</div>
-</section>
-
-<section class="page" id="create">
-<h1>Text to Video</h1><p class="subtitle">Create a video project using your own prompt.</p>
-<div class="card">
-<div class="field"><label>Project Title</label><input id="videoTitle" placeholder="Enter project title"></div>
-<div class="field"><label>Describe Your Video</label><textarea id="videoPrompt" placeholder="Describe the story or video you want to create..."></textarea></div>
-<div class="two">
-<div class="field"><label>Video Style</label><select id="videoStyle"><option>2D Animation</option><option>3D Animation</option><option>Semi Realistic</option><option>Realistic</option><option>Cartoon</option></select></div>
-<div class="field"><label>Duration</label><select id="videoDuration"><option value="15">15 Seconds</option><option value="30">30 Seconds</option><option value="60">1 Minute</option><option value="120">2 Minutes</option><option value="180">3 Minutes</option><option value="300">5 Minutes</option></select></div>
-</div>
+</div></section>
+<section class="page" id="create"><h1>Text to Video</h1><p class="subtitle">Create a video project using your own prompt.</p><div class="card">
+<div class="field"><label>Project Title</label><input id="videoTitle" placeholder="Enter project title"></div><div class="field"><label>Describe Your Video</label><textarea id="videoPrompt" placeholder="Describe the story or video you want to create..."></textarea></div>
+<div class="two"><div class="field"><label>Video Style</label><select id="videoStyle"><option>2D Animation</option><option>3D Animation</option><option>Semi Realistic</option><option>Realistic</option><option>Cartoon</option></select></div><div class="field"><label>Duration</label><select id="videoDuration"><option value="15">15 Seconds</option><option value="30">30 Seconds</option><option value="60">1 Minute</option><option value="120">2 Minutes</option><option value="180">3 Minutes</option><option value="300">5 Minutes</option></select></div></div>
 <div class="field"><label>Voice Language</label><select id="videoLanguage"><option>Hindi</option><option>English</option><option>Spanish</option><option>French</option><option>Arabic</option><option>Japanese</option><option>Other</option></select></div>
-<div class="notice">Your project details will be saved to your account. Actual AI video generation requires an active AI provider integration.</div>
-<button class="primary" onclick="generateProject('text-to-video')">Create Project</button><div class="status" id="createStatus"></div>
-</div>
-</section>
-
-<!-- IMPROVED AI VOICE STUDIO -->
-<section class="page" id="voice">
-<h1>AI Voice Studio</h1>
-<p class="subtitle">अपनी स्क्रिप्ट को फोन में उपलब्ध वास्तविक आवाजों से सुनें।</p>
-<div class="card">
-<div class="field"><label>Project Title</label><input id="voiceTitle" maxlength="150" placeholder="Voice project title"></div>
-<div class="field"><label>Voice Script</label><textarea id="voicePrompt" rows="7" maxlength="12000" placeholder="अपनी कहानी या डायलॉग यहाँ लिखें..."></textarea><div class="voice-meta"><span id="voiceCharCount">0</span> / 12000 characters</div></div>
-<div class="two">
-<div class="field"><label>Language</label>
-<select id="voiceLanguage">
-<option value="hi-IN">Hindi (भारत)</option>
-<option value="en-IN">English (India)</option>
-<option value="en-US">English (US)</option>
-<option value="es-ES">Spanish</option>
-<option value="fr-FR">French</option>
-<option value="ar-SA">Arabic</option>
-<option value="ja-JP">Japanese</option>
-<option value="de-DE">German</option>
-<option value="pt-BR">Portuguese</option>
-<option value="zh-CN">Chinese</option>
-</select></div>
-<div class="field"><label>Speaking Style</label>
-<select id="voiceStyle">
-<option value="standard">Standard</option>
-<option value="narrator">Story Narrator</option>
-<option value="character">Character Dialogue</option>
-</select>
-<div class="voice-meta">यह बोलने की गति और अंदाज़ बदलता है, आवाज का लिंग नहीं।</div>
-</div>
-</div>
-<div class="field">
-<label>Available Device Voices</label>
-<select id="deviceVoice"><option value="">आवाजें लोड हो रही हैं...</option></select>
-<div class="voice-meta" id="voiceAvailability">फोन की उपलब्ध आवाजें खोजी जा रही हैं।</div>
-</div>
-<div class="voice-tools">
-<button class="secondary" type="button" id="refreshVoicesBtn" onclick="loadAIVoices(true)">↻ Refresh Voices</button>
-<button class="secondary" type="button" id="testVoiceBtn" onclick="testSelectedVoice()">🔊 Test Selected Voice</button>
-</div>
-<div class="field">
-<label>Speaking Speed: <span id="speedValue">1.0</span></label>
-<input type="range" id="voiceSpeed" min="0.75" max="1.35" step="0.05" value="1">
-<div class="voice-meta">सामान्य गति के आसपास रखें ताकि शब्द साफ सुनाई दें।</div>
-</div>
-<div class="field">
-<label>Pitch: <span id="pitchValue">1.0</span></label>
-<input type="range" id="voicePitch" min="0.9" max="1.1" step="0.05" value="1">
-<div class="voice-meta">Pitch में बहुत बदलाव करने से आवाज अस्वाभाविक हो सकती है।</div>
-</div>
-<div class="field">
-<label>Volume: <span id="volumeValue">100%</span></label>
-<input type="range" id="voiceVolume" min="0" max="1" step="0.05" value="1">
-</div>
-<div class="voice-tools">
-<button class="primary" type="button" onclick="previewAIVoice()">▶ Play Script</button>
-<button class="secondary" type="button" onclick="stopAIVoice()">■ Stop Voice</button>
-</div>
-<div class="voice-status-box" id="voiceStatus" aria-live="polite">पहले भाषा और उपलब्ध आवाज चुनें। फिर Test Selected Voice दबाकर आवाज जाँचें।</div>
-<br>
-<button class="primary" type="button" onclick="generateProject('ai-voice')">💾 Save Voice Project</button>
-<p class="notice">यह ₹0 फोन-आधारित Voice Preview है। आवाजों की गुणवत्ता और Male/Female विकल्प आपके फोन तथा ब्राउज़र में उपलब्ध वास्तविक आवाजों पर निर्भर हैं। यह सिस्टम सीधे MP3/WAV फाइल नहीं बनाता।</p>
-</div>
-</section>
-
-<section class="page" id="image">
-<h1>Image to Video</h1><p class="subtitle">Choose an image and prepare your video project.</p>
-<div class="card">
-<div class="field"><label>Project Title</label><input id="imageTitle" placeholder="Enter project title"></div>
-<div class="field"><label>Select Image</label><input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp" onchange="previewImage(this)"><img id="imagePreview" class="preview" alt="Selected image preview"></div>
+<div class="notice">Your project details will be saved to your account. Actual AI video generation requires an active AI provider integration.</div><button class="primary" onclick="generateProject('text-to-video')">Create Project</button><div class="status" id="createStatus"></div>
+</div></section>
+<section class="page" id="image"><h1>Image to Video</h1><p class="subtitle">Choose an image and prepare your video project.</p><div class="card">
+<div class="field"><label>Project Title</label><input id="imageTitle" placeholder="Enter project title"></div><div class="field"><label>Select Image</label><input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp" onchange="previewImage(this)"><img id="imagePreview" class="preview" alt="Selected image preview"></div>
 <div class="field"><label>Animation Prompt</label><textarea id="imagePrompt" placeholder="Describe how you want the image to move..."></textarea></div>
-<div class="notice">JPG, PNG और WEBP इमेज सुरक्षित रूप से सर्वर पर अपलोड होंगी। अधिकतम फ़ाइल आकार 50 MB है।</div>
-<button class="primary" id="imageSaveBtn" onclick="generateProject('image-to-video')">Save Image Project</button><div class="status" id="imageStatus"></div>
-</div>
+<div class="notice">JPG, PNG और WEBP इमेज सुरक्षित रूप से सर्वर पर अपलोड होंगी। अधिकतम फ़ाइल आकार 50 MB है। Save दबाने पर इमेज अपलोड होगी और प्रोजेक्ट में उसका Preview सुरक्षित होगा।</div><button class="primary" id="imageSaveBtn" onclick="generateProject('image-to-video')">Save Image Project</button><div class="status" id="imageStatus"></div>
+</div></section>
+<section class="page" id="voice"><h1>AI Voice Studio</h1><p class="subtitle">Prepare a voice-over project.</p><div class="card">
+<div class="field"><label>Project Title</label><input id="voiceTitle" placeholder="Voice project title"></div><div class="field"><label>Voice Script</label><textarea id="voicePrompt" placeholder="Write your narration or dialogue..."></textarea></div>
+<div class="two"><div class="field"><label>Language</label><select id="voiceLanguage"><option>Hindi</option><option>English</option><option>Spanish</option><option>French</option><option>Arabic</option><option>Japanese</option></select></div><div class="field"><label>Voice Style</label><select id="voiceStyle"><option>Male</option><option>Female</option><option>Child</option><option>Character Voice</option></select></div></div>
+<button class="primary" onclick="generateProject('ai-voice')">Save Voice Project</button><div class="status" id="voiceStatus"></div>
+</div></section>
+<section class="page" id="shorts"><h1>Shorts Maker</h1><p class="subtitle">Prepare YouTube Shorts and Reels projects.</p><div class="card">
+<div class="field"><label>Project Title</label><input id="shortTitle" placeholder="Enter Shorts title"></div><div class="field"><label>Video Idea</label><textarea id="shortPrompt" placeholder="Describe your short video..."></textarea></div>
+<div class="field"><label>Platform</label><select id="shortPlatform"><option>YouTube Shorts</option><option>Instagram Reels</option><option>Facebook Reels</option></select></div><button class="primary" onclick="generateProject('shorts')">Save Shorts Project</button><div class="status" id="shortStatus"></div>
+</div></section>
+<section class="page" id="thumbnail"><h1>Thumbnail Maker</h1><p class="subtitle">Prepare a thumbnail design project.</p><div class="card">
+<div class="field"><label>Project Title</label><input id="thumbTitle" placeholder="Thumbnail title"></div><div class="field"><label>Thumbnail Description</label><textarea id="thumbPrompt" placeholder="Describe the thumbnail you want..."></textarea></div><button class="primary" onclick="generateProject('thumbnail')">Save Thumbnail Project</button><div class="status" id="thumbStatus"></div>
+</div></section>
+<section class="page" id="editor"><h1>Video Editor</h1><p class="subtitle">Upload, preview, select, export and save a video clip.</p>
+<div class="card"><h3>1. Upload Video</h3><div class="field"><label>Select video from your device</label><input type="file" id="editorVideoFile" accept="video/mp4,video/webm"></div><video id="editorVideo" class="editor-video" controls playsinline style="display:none"></video><div class="notice" id="editorInfo">Select a video file to start editing. The editor preview stays in this browser until you choose to save it to My Projects.</div></div>
+<div class="card"><h3>2. Video Timeline</h3><p id="editorCurrentTime">Current position: 0.0 seconds</p><input type="range" class="editor-range" id="editorTimeline" min="0" max="100" value="0" step="0.1"><div class="editor-actions"><button class="secondary" onclick="editorPlay()">▶ Play</button><button class="secondary" onclick="editorPause()">⏸ Pause</button><button class="secondary" onclick="editorGoStart()">↤ Start</button></div></div>
+<div class="card"><h3>3. Trim Video</h3><div class="editor-time"><div class="field"><label>Start Time (seconds)</label><input type="number" id="editorStart" min="0" value="0" step="0.1"><button class="secondary" style="margin-top:8px" onclick="editorSetStart()">Set Start Here</button></div><div class="field"><label>End Time (seconds)</label><input type="number" id="editorEnd" min="0" value="0" step="0.1"><button class="secondary" style="margin-top:8px" onclick="editorSetEnd()">Set End Here</button></div></div><button class="primary" onclick="editorPreviewTrim()">Preview Selected Clip</button><div class="notice">Choose the start and end points in seconds. Preview Trim plays only the selected section.</div></div>
+<div class="card"><h3>4. Export Edited Video</h3><button class="primary" id="editorExportBtn" onclick="editorExport()">Export Trimmed Video</button><p id="editorStatus" class="status">Upload a video and choose a trim section before exporting.</p><a id="editorDownload" class="editor-download" style="display:none" download="vinay-edited-video.webm">⬇ Download Edited Video</a><div class="notice">Browser-based export uses WebM recording. Export support and quality depend on your browser and device. Keep this page open while exporting.</div></div>
+<div class="card"><h3>5. Save Video to My Projects</h3><div class="field"><label>Project Title</label><input id="savedVideoTitle" maxlength="150" placeholder="Enter a title for this video"></div><div class="field"><label>Choose video to save</label><input type="file" id="saveVideoFile" accept="video/mp4,video/webm"></div><div class="notice">यहाँ अपने फोन से वीडियो चुनें। Export किया हुआ WebM वीडियो डाउनलोड करके यहाँ चुन सकते हैं। MP4 या WebM अपलोड हो सकता है। अधिकतम आकार 50 MB है। वीडियो सुरक्षित सर्वर पर सेव होगा और My Projects में Play Preview मिलेगा।</div><button class="primary" id="saveVideoBtn" onclick="saveVideoProject()">⬆ Save Video to My Projects</button><p class="status" id="saveVideoStatus"></p></div>
 </section>
-
-<section class="page" id="shorts">
-<h1>Shorts Maker</h1><p class="subtitle">Prepare YouTube Shorts and Reels projects.</p>
-<div class="card">
-<div class="field"><label>Project Title</label><input id="shortTitle" placeholder="Enter Shorts title"></div>
-<div class="field"><label>Video Idea</label><textarea id="shortPrompt" placeholder="Describe your short video..."></textarea></div>
-<div class="field"><label>Platform</label><select id="shortPlatform"><option>YouTube Shorts</option><option>Instagram Reels</option><option>Facebook Reels</option></select></div>
-<button class="primary" onclick="generateProject('shorts')">Save Shorts Project</button><div class="status" id="shortStatus"></div>
-</div>
+<section class="page" id="projects"><h1>My Projects</h1><p class="subtitle">Your saved projects, uploaded image previews and video previews are listed here.</p><div class="card"><div id="projectList"><p class="empty">Loading projects...</p></div><button class="secondary" onclick="loadProjects()">Refresh Projects</button></div></section>
+<section class="page" id="account"><h1>My Account</h1><p class="subtitle">Login or create your VINAY AI STUDIO account.</p><div class="card founder-card"><img class="founder-photo" src="https://raw.githubusercontent.com/guptavinay923-lang/vinay-ai-studio/main/file_00000000508c8211a70c0f60d61746af.png" alt="Vinay Gupta - Founder" loading="lazy"><div class="founder-copy"><h2>Vinay Gupta</h2><p>Founder – VINAY AI STUDIO</p><p>Create Without Limits</p></div></div><div class="auth-wrap"><div class="card">
+<div id="authForms"><div class="auth-tabs"><button class="primary" id="loginTab" onclick="switchAuth('login')">Login</button><button class="secondary" id="registerTab" onclick="switchAuth('register')">Register</button></div>
+<div id="loginForm"><div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="Your email"></div><div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="Your password"></div><button class="primary" onclick="loginUser()">Login to Account</button></div>
+<div id="registerForm" style="display:none"><div class="field"><label>Your Name</label><input id="registerName" placeholder="Your name"></div><div class="field"><label>Email</label><input type="email" id="registerEmail" placeholder="Your email"></div><div class="field"><label>Password</label><input type="password" id="registerPassword" placeholder="Create password"></div><button class="primary" onclick="registerUser()">Create Account</button></div></div>
+<div class="status" id="authStatus"></div><div id="loggedInBox" style="display:none"><h3>Account Details</h3><p id="accountName"></p><p id="accountEmail"></p><button class="danger" onclick="logoutUser()">Logout</button></div>
+</div></div></section>
+<section class="page" id="about"><h1>About VINAY AI STUDIO</h1><p class="subtitle">A creative workspace built to make AI-powered content creation easier.</p>
+<div class="card founder-card"><img class="founder-photo" src="https://raw.githubusercontent.com/guptavinay923-lang/vinay-ai-studio/main/file_00000000508c8211a70c0f60d61746af.png" alt="Vinay Gupta - Founder" loading="lazy"><div class="founder-copy"><h2>Vinay Gupta</h2><p>Founder – VINAY AI STUDIO</p><p>Create Without Limits</p></div></div>
+<div class="card"><h2>Our Mission</h2><p>VINAY AI STUDIO is designed as a creative workspace for planning and managing video projects, voice-over ideas, thumbnails, Shorts and media. Our goal is to bring useful creative tools together in one simple place.</p><p>Thank you for being part of the journey.</p><a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener">▶ Visit our YouTube Channel</a></div>
 </section>
-
-<section class="page" id="thumbnail">
-<h1>Thumbnail Maker</h1><p class="subtitle">Prepare a thumbnail design project.</p>
-<div class="card">
-<div class="field"><label>Project Title</label><input id="thumbTitle" placeholder="Thumbnail title"></div>
-<div class="field"><label>Thumbnail Description</label><textarea id="thumbPrompt" placeholder="Describe the thumbnail you want..."></textarea></div>
-<button class="primary" onclick="generateProject('thumbnail')">Save Thumbnail Project</button><div class="status" id="thumbStatus"></div>
-</div>
-</section>
-
-<section class="page" id="editor">
-<h1>Video Editor</h1><p class="subtitle">Upload, preview, select, export and save your edited video.</p>
-<div class="card">
-<h3>1. Upload Video</h3>
-<div class="field"><label>Select video from your device</label><input type="file" id="editorVideoFile" accept="video/mp4,video/webm"></div>
-<video id="editorVideo" class="editor-video" controls playsinline style="display:none"></video>
-<div class="notice" id="editorInfo">Select an MP4 or WebM video. Exported videos can be saved to My Projects. Maximum upload size is 50 MB.</div>
-</div>
-<div class="card">
-<h3>2. Video Timeline</h3><p id="editorCurrentTime">Current position: 0.0 seconds</p>
-<input type="range" class="editor-range" id="editorTimeline" min="0" max="100" value="0" step="0.1">
-<div class="editor-actions"><button class="secondary" onclick="editorPlay()">▶ Play</button><button class="secondary" onclick="editorPause()">⏸ Pause</button><button class="secondary" onclick="editorGoStart()">↤ Start</button></div>
-</div>
-<div class="card">
-<h3>3. Trim Video</h3>
-<div class="editor-time">
-<div class="field"><label>Start Time (seconds)</label><input type="number" id="editorStart" min="0" value="0" step="0.1"><button class="secondary" style="margin-top:8px" onclick="editorSetStart()">Set Start Here</button></div>
-<div class="field"><label>End Time (seconds)</label><input type="number" id="editorEnd" min="0" value="0" step="0.1"><button class="secondary" style="margin-top:8px" onclick="editorSetEnd()">Set End Here</button></div>
-</div>
-<button class="primary" onclick="editorPreviewTrim()">Preview Selected Clip</button>
-<div class="notice">Choose the start and end points in seconds. Preview Trim plays only the selected section.</div>
-</div>
-<div class="card">
-<h3>4. Export Edited Video</h3>
-<button class="primary" id="editorExportBtn" onclick="editorExport()">Export Trimmed Video</button>
-<p id="editorStatus" class="status">Upload a video and choose a trim section before exporting.</p>
-<a id="editorDownload" class="editor-download" style="display:none" download="vinay-edited-video.webm">⬇ Download Edited Video</a>
-<div class="notice">Browser-based export uses WebM recording. Keep this page open while exporting.</div>
-</div>
-<div class="card">
-<h3>5. Save Video to My Projects</h3>
-<div class="field"><label>Project Title</label><input id="editedVideoTitle" value="My edited video" placeholder="Enter project title"></div>
-<button class="primary" id="saveEditedVideoBtn" onclick="saveEditedVideo()" disabled>Save Video to My Projects</button>
-<p id="saveEditedVideoStatus" class="status">First export your trimmed video. Then you can save it here.</p>
-<div class="notice">The exported WebM file will be uploaded to your private account. Server upload limit is 50 MB. Please login before saving.</div>
-</div>
-</section>
-
-<section class="page" id="chat">
-<h1>🤖 VINAY AI Assistant</h1>
-<p class="subtitle">आपका अपना AI सहायक — सवाल पूछें, कहानी लिखवाएँ और YouTube के लिए मदद लें।</p>
-<div class="card chat-card">
-<div class="chat-heading"><div><h2>VINAY AI CHAT</h2><small style="color:var(--muted)">Multilingual AI Assistant</small></div><button class="secondary" onclick="clearChat()">🗑 Clear Chat</button></div>
-<div class="chat-suggestions" style="padding:0 18px">
-<button class="secondary" onclick="useSuggestion('मेरे लिए एक नई हिंदी कहानी लिखो।')">कहानी लिखो</button>
-<button class="secondary" onclick="useSuggestion('मेरे YouTube वीडियो के लिए SEO title, description और tags बनाओ।')">YouTube SEO</button>
-<button class="secondary" onclick="useSuggestion('एक शानदार 3D animation video prompt लिखो।')">Video Prompt</button>
-</div>
-<div class="chat-messages" id="chatMessages" aria-live="polite">
-<div class="chat-message assistant">नमस्ते! मैं VINAY AI STUDIO Assistant हूँ। 😊
-
-आप मुझसे हिंदी या किसी दूसरी भाषा में सवाल पूछ सकते हैं। मैं कहानी, स्क्रिप्ट, वीडियो प्रॉम्प्ट और YouTube SEO में मदद कर सकता हूँ।
-
-शुरू करने के लिए अपना सवाल लिखें।</div>
-</div>
-<div class="chat-compose">
-<textarea id="chatInput" maxlength="10000" placeholder="यहाँ अपना सवाल लिखें..." onkeydown="handleChatKey(event)"></textarea>
-<div class="chat-compose-row"><span class="chat-hint">Enter = Send · Shift + Enter = New line</span><button class="primary" id="chatSendBtn" onclick="sendChatMessage()">➤ Send</button></div>
-<p id="chatStatus" class="status"></p>
-</div>
-</div>
-<div class="notice">AI Chat के लिए लॉगिन और सर्वर पर CHAT_AI_API_KEY सेट होना जरूरी है। Free model की उपलब्धता और दैनिक सीमा provider पर निर्भर करती है।</div>
-</section>
-
-<section class="page" id="projects">
-<h1>My Projects</h1><p class="subtitle">Your saved projects, image previews and video previews are listed here.</p>
-<div class="card"><div id="projectList"><p class="empty">Loading projects...</p></div><button class="secondary" onclick="loadProjects()">Refresh Projects</button></div>
-</section>
-
-<section class="page" id="account">
-<h1>My Account</h1><p class="subtitle">Login or create your VINAY AI STUDIO account.</p>
-<div class="auth-wrap"><div class="card">
-<div id="authForms">
-<div class="auth-tabs"><button class="primary" id="loginTab" onclick="switchAuth('login')">Login</button><button class="secondary" id="registerTab" onclick="switchAuth('register')">Register</button></div>
-<div id="loginForm">
-<div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="Your email"></div>
-<div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="Your password"></div>
-<button class="primary" onclick="loginUser()">Login to Account</button>
-</div>
-<div id="registerForm" style="display:none">
-<div class="field"><label>Your Name</label><input id="registerName" placeholder="Your name"></div>
-<div class="field"><label>Email</label><input type="email" id="registerEmail" placeholder="Your email"></div>
-<div class="field"><label>Password</label><input type="password" id="registerPassword" placeholder="Create password"></div>
-<button class="primary" onclick="registerUser()">Create Account</button>
-</div>
-</div>
-<div class="status" id="authStatus"></div>
-<div id="loggedInBox" style="display:none"><h3>Account Details</h3><p id="accountName"></p><p id="accountEmail"></p><button class="danger" onclick="logoutUser()">Logout</button></div>
-</div></div>
-</section>
-
-<section class="page" id="settings">
-<h1>Settings</h1><p class="subtitle">Account and application information.</p>
-<div class="card"><h3>VINAY AI STUDIO</h3><p>AI video creation workspace.</p><p>Backend: Connected API endpoint configured.</p><p>Database: MongoDB Atlas integration configured on the server.</p><a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener">Visit YouTube Channel</a></div>
-</section>
+<section class="page" id="settings"><h1>Settings</h1><p class="subtitle">Account and application information.</p><div class="card"><h3>VINAY AI STUDIO</h3><p>AI video creation workspace.</p><p>Backend: Connected API endpoint configured.</p><p>Database: MongoDB Atlas integration configured on the server.</p><a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener">Visit YouTube Channel</a></div></section>
 </div>
 <footer class="footer">VINAY AI STUDIO · Create Without Limits<br><br><a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener">YouTube Channel</a></footer>
-</main>
-</div>
-
+</main></div>
 <div class="image-modal" id="imageModal" onclick="closeImageModal()"><button class="danger" onclick="event.stopPropagation();closeImageModal()">Close ✕</button><img id="modalImage" alt="Project image preview" onclick="event.stopPropagation()"></div>
-<div class="video-modal" id="videoModal" onclick="closeVideoModal()"><button class="danger" onclick="event.stopPropagation();closeVideoModal()">Close ✕</button><video id="modalVideo" controls playsinline onclick="event.stopPropagation()"></video></div>
-<div class="edit-modal" id="editModal" onclick="handleEditModalBackdrop(event)">
-<div class="edit-box">
-<h2>✏️ Edit Project</h2><p class="subtitle">Change your project title and prompt.</p>
-<input type="hidden" id="editProjectId"><input type="hidden" id="editProjectMarkers">
-<div class="field"><label>Project Title</label><input id="editProjectTitle" maxlength="150" placeholder="Enter project title"></div>
-<div class="field"><label>Animation Prompt / Description</label><textarea id="editProjectPrompt" placeholder="Enter your animation prompt or project description"></textarea></div>
-<div class="edit-buttons"><button class="secondary" onclick="closeEditModal()">Cancel</button><button class="primary" id="updateProjectBtn" onclick="updateProject()">Update Project</button></div>
-<div class="edit-status" id="editProjectStatus"></div>
-</div>
-</div>
-
+<div class="media-modal" id="videoModal" onclick="closeVideoModal()"><button class="danger" onclick="event.stopPropagation();closeVideoModal()">Close ✕</button><video id="modalVideo" controls playsinline preload="metadata" onclick="event.stopPropagation()"></video></div>
+<div class="edit-modal" id="editModal" onclick="handleEditModalBackdrop(event)"><div class="edit-box">
+<h2>✏️ Edit Project</h2><p class="subtitle">Change your project title and prompt.</p><input type="hidden" id="editProjectId"><input type="hidden" id="editProjectMediaMarker">
+<div class="field"><label>Project Title</label><input id="editProjectTitle" maxlength="150" placeholder="Enter project title"></div><div class="field"><label>Animation Prompt / Description</label><textarea id="editProjectPrompt" placeholder="Enter your animation prompt or project description"></textarea></div>
+<div class="edit-buttons"><button class="secondary" onclick="closeEditModal()">Cancel</button><button class="primary" id="updateProjectBtn" onclick="updateProject()">Update Project</button></div><div class="edit-status" id="editProjectStatus"></div>
+</div></div>
 <script>
 const API_URL="https://vinay-ai-studio-api.onrender.com";
-let token=localStorage.getItem("vinay_ai_token")||"";
-let currentUser=null;
-let projectImageUrls=[],projectVideoUrls=[];
-let editorVideoUrl=null,editorExportUrl=null,editorExportBlob=null;
-let editorRecording=false,editorRecorder=null,editorStream=null,editorStopHandler=null;
-let chatHistory=[],chatRequestId=0;
-
-/* VOICE ENGINE */
-let aiStudioVoices=[];
-let voicePlaybackId=0;
-let voiceChunks=[];
-let voiceChunkIndex=0;
-let voiceIsPlaying=false;
-let voiceLoadTimer=null;
-
+let token=localStorage.getItem("vinay_ai_token")||"",currentUser=null;
+let projectMediaUrls=[];
 try{currentUser=JSON.parse(localStorage.getItem("vinay_ai_user")||"null")}catch(e){currentUser=null}
-
 function toggleMenu(){document.getElementById("sidebar").classList.toggle("open")}
-
 function showPage(page,button){
-document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-const selected=document.getElementById(page);if(!selected)return;
-selected.classList.add("active");
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const selected=document.getElementById(page);if(!selected)return;selected.classList.add("active");
 document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
-if(button&&button.classList.contains("nav-btn"))button.classList.add("active");
-else document.querySelectorAll(".nav-btn").forEach(b=>{if(b.getAttribute("onclick")&&b.getAttribute("onclick").includes("'"+page+"'"))b.classList.add("active")});
-document.getElementById("sidebar").classList.remove("open");
-if(page==="projects")loadProjects();
-if(page==="account")updateAccountUI();
-if(page==="chat"&&!token)setStatus("chatStatus","AI Assistant इस्तेमाल करने के लिए पहले Login करें।",true);
-if(page==="voice")loadAIVoices();
+if(button&&button.classList.contains("nav-btn"))button.classList.add("active");else document.querySelectorAll(".nav-btn").forEach(b=>{if(b.getAttribute("onclick")&&b.getAttribute("onclick").includes("'"+page+"'"))b.classList.add("active")});
+document.getElementById("sidebar").classList.remove("open");if(page==="projects")loadProjects();if(page==="account")updateAccountUI();
 }
-
-function setStatus(id,message,isError=false){
-const el=document.getElementById(id);if(!el)return;
-el.textContent=message;el.style.color=isError?"#ff8290":"#16c784";
-}
-
+function setStatus(id,message,isError=false){const el=document.getElementById(id);if(!el)return;el.textContent=message;el.style.color=isError?"#ff8290":"#16c784"}
 async function apiRequest(path,method="GET",data=null){
-const headers={"Content-Type":"application/json"};
-if(token)headers.Authorization="Bearer "+token;
-const options={method,headers};
-if(data)options.body=JSON.stringify(data);
-const response=await fetch(API_URL+path,options);
-const result=await response.json().catch(()=>({}));
-if(!response.ok)throw new Error(result.message||result.error||"Request failed");
-return result;
+const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;const options={method,headers};if(data)options.body=JSON.stringify(data);
+const response=await fetch(API_URL+path,options);const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.message||result.error||"Request failed");return result;
 }
-
-async function uploadFile(file,allowedTypes,label){
-if(!token)throw new Error("Please login first.");
-if(!file)throw new Error("Please select a file.");
-if(!allowedTypes.includes(file.type))throw new Error("Unsupported "+label+" file type.");
-if(file.size>50*1024*1024)throw new Error(label+" size must be 50 MB or less.");
+async function uploadMediaFile(file,kind){
+if(!token)throw new Error("Please login first.");if(!file)throw new Error("Please select a file.");
+if(file.size>50*1024*1024)throw new Error("File size must be 50 MB or less.");
+const allowed=kind==="image"?["image/jpeg","image/png","image/webp"]:["video/mp4","video/webm"];
+if(!allowed.includes(file.type))throw new Error(kind==="image"?"Only JPG, PNG and WEBP images are allowed.":"Please choose an MP4 or WebM video.");
 const formData=new FormData();formData.append("file",file);
 const response=await fetch(API_URL+"/api/upload",{method:"POST",headers:{Authorization:"Bearer "+token},body:formData});
-const result=await response.json().catch(()=>({}));
-if(!response.ok||!result.success||!result.file||!result.file.id)throw new Error(result.message||label+" upload failed.");
-return result.file;
+const result=await response.json().catch(()=>({}));if(!response.ok||!result.success||!result.file||!result.file.id)throw new Error(result.message||"File upload failed.");return result.file;
 }
-async function uploadImageFile(file){return uploadFile(file,["image/jpeg","image/png","image/webp"],"Image")}
-
-/* IMPROVED DEVICE VOICE SYSTEM */
-
-function getVoiceLanguage(){
-return document.getElementById("voiceLanguage").value.toLowerCase();
-}
-
-function getLanguageName(code){
-const names={
-"hi":"Hindi","en":"English","es":"Spanish","fr":"French",
-"ar":"Arabic","ja":"Japanese","de":"German","pt":"Portuguese","zh":"Chinese"
-};
-return names[code.split("-")[0]]||code;
-}
-
-function getVoiceId(voice){
-return voice.name+"|"+voice.lang+"|"+String(voice.voiceURI||"");
-}
-
-function getMatchingVoices(){
-const language=getVoiceLanguage();
-const languageCode=language.split("-")[0];
-return aiStudioVoices.filter(v=>
-String(v.lang||"").toLowerCase().replace("_","-").startsWith(languageCode+"-")||
-String(v.lang||"").toLowerCase()===languageCode
-);
-}
-
-function loadAIVoices(showMessage=false){
-if(!("speechSynthesis" in window)){
-setStatus("voiceStatus","यह ब्राउज़र Voice Playback सपोर्ट नहीं करता।",true);
-return;
-}
-
-const selector=document.getElementById("deviceVoice");
-const info=document.getElementById("voiceAvailability");
-if(!selector)return;
-
-const previous=selector.value;
-aiStudioVoices=window.speechSynthesis.getVoices()||[];
-
-selector.innerHTML="";
-if(!aiStudioVoices.length){
-selector.innerHTML='<option value="">कोई आवाज अभी उपलब्ध नहीं है</option>';
-info.textContent="फोन की आवाजें अभी लोड नहीं हुई हैं। Refresh Voices दबाएँ या फोन की Text-to-speech settings जाँचें।";
-if(showMessage)setStatus("voiceStatus","अभी कोई device voice उपलब्ध नहीं मिली।",true);
-return;
-}
-
-const matching=getMatchingVoices();
-const available=matching.length?matching:[];
-
-if(!available.length){
-selector.innerHTML='<option value="">इस भाषा की आवाज उपलब्ध नहीं</option>';
-info.textContent=getLanguageName(getVoiceLanguage())+" की कोई device voice नहीं मिली। फोन में इस भाषा का TTS voice install करें।";
-if(showMessage)setStatus("voiceStatus",getLanguageName(getVoiceLanguage())+" की आवाज फोन में उपलब्ध नहीं है। दूसरी भाषा की आवाज को इस भाषा के नाम से नहीं चलाया जाएगा।",true);
-return;
-}
-
-available.forEach((voice,index)=>{
-const option=document.createElement("option");
-option.value=getVoiceId(voice);
-const details=[];
-if(voice.default)details.push("Default");
-if(voice.localService)details.push("On device");
-option.textContent=voice.name+" ("+voice.lang+")"+(details.length?" · "+details.join(", "):"");
-selector.appendChild(option);
-});
-
-const previousVoice=available.find(v=>getVoiceId(v)===previous);
-if(previousVoice)selector.value=previous;
-else{
-const preferred=available.find(v=>v.default)||available[0];
-selector.value=getVoiceId(preferred);
-}
-
-info.textContent=available.length+" वास्तविक "+getLanguageName(getVoiceLanguage())+" device voice मिलीं। केवल इसी भाषा की आवाजें दिखाई जा रही हैं।";
-
-if(showMessage)setStatus("voiceStatus","आवाजों की सूची अपडेट हो गई। अब Test Selected Voice दबाकर आवाज सुनें।");
-}
-
-function getSelectedVoice(){
-const selected=document.getElementById("deviceVoice").value;
-return aiStudioVoices.find(v=>getVoiceId(v)===selected)||null;
-}
-
-function getVoiceSettings(){
-const style=document.getElementById("voiceStyle").value;
-let rate=Number(document.getElementById("voiceSpeed").value);
-let pitch=Number(document.getElementById("voicePitch").value);
-if(style==="narrator")rate=Math.min(rate,0.95);
-if(style==="character")rate=Math.min(1.15,rate*1.05);
-return{
-rate:Math.max(0.75,Math.min(1.35,rate)),
-pitch:Math.max(0.9,Math.min(1.1,pitch)),
-volume:Number(document.getElementById("voiceVolume").value)
-};
-}
-
-function splitVoiceText(text,maxLength=180){
-const sentences=String(text||"").match(/[^.!?।\n]+[.!?।]?|\n+/g)||[];
-const chunks=[];
-let current="";
-sentences.forEach(sentence=>{
-const part=sentence.trim();
-if(!part)return;
-if((current+" "+part).trim().length<=maxLength){
-current=(current+" "+part).trim();
-}else{
-if(current)chunks.push(current);
-if(part.length>maxLength){
-let remaining=part;
-while(remaining.length>maxLength){
-let cut=remaining.lastIndexOf(" ",maxLength);
-if(cut<50)cut=maxLength;
-chunks.push(remaining.slice(0,cut).trim());
-remaining=remaining.slice(cut).trim();
-}
-current=remaining;
-}else current=part;
-}
-});
-if(current)chunks.push(current);
-return chunks;
-}
-
-function stopAIVoice(silent=false){
-voicePlaybackId++;
-voiceChunks=[];
-voiceChunkIndex=0;
-voiceIsPlaying=false;
-if("speechSynthesis" in window)window.speechSynthesis.cancel();
-if(!silent)setStatus("voiceStatus","आवाज रोक दी गई है।");
-}
-
-function speakVoiceChunk(playbackId){
-if(playbackId!==voicePlaybackId)return;
-if(voiceChunkIndex>=voiceChunks.length){
-voiceIsPlaying=false;
-setStatus("voiceStatus","Voice Playback पूरा हुआ।");
-return;
-}
-
-const selectedVoice=getSelectedVoice();
-if(!selectedVoice){
-voiceIsPlaying=false;
-setStatus("voiceStatus","कृपया उपलब्ध भाषा की आवाज चुनें।",true);
-return;
-}
-
-const chunk=voiceChunks[voiceChunkIndex];
-const utterance=new SpeechSynthesisUtterance(chunk);
-utterance.voice=selectedVoice;
-utterance.lang=selectedVoice.lang;
-const settings=getVoiceSettings();
-utterance.rate=settings.rate;
-utterance.pitch=settings.pitch;
-utterance.volume=settings.volume;
-
-utterance.onstart=()=>{
-if(playbackId===voicePlaybackId){
-setStatus("voiceStatus","आवाज चल रही है... ("+(voiceChunkIndex+1)+"/"+voiceChunks.length+")");
-}
-};
-utterance.onend=()=>{
-if(playbackId!==voicePlaybackId)return;
-voiceChunkIndex++;
-if(voiceChunkIndex<voiceChunks.length){
-setTimeout(()=>speakVoiceChunk(playbackId),100);
-}else{
-voiceIsPlaying=false;
-setStatus("voiceStatus","Voice Playback पूरा हुआ।");
-}
-};
-utterance.onerror=(event)=>{
-if(playbackId!==voicePlaybackId)return;
-voiceIsPlaying=false;
-if(event.error==="canceled"||event.error==="interrupted")return;
-setStatus("voiceStatus","आवाज चलाने में समस्या आई: "+event.error+". दूसरी उपलब्ध voice चुनकर जाँचें।",true);
-};
-
-window.speechSynthesis.speak(utterance);
-}
-
-function playVoiceText(text){
-if(!("speechSynthesis" in window)){
-setStatus("voiceStatus","आपका ब्राउज़र Voice Playback सपोर्ट नहीं करता।",true);
-return;
-}
-if(!getSelectedVoice()){
-setStatus("voiceStatus","इस भाषा की कोई उपलब्ध device voice नहीं है।",true);
-return;
-}
-if(!text.trim()){
-setStatus("voiceStatus","पहले Voice Script लिखें।",true);
-return;
-}
-stopAIVoice(true);
-const playbackId=voicePlaybackId;
-voiceChunks=splitVoiceText(text);
-voiceChunkIndex=0;
-voiceIsPlaying=true;
-setStatus("voiceStatus","आवाज तैयार हो रही है...");
-speakVoiceChunk(playbackId);
-}
-
-function previewAIVoice(){
-const script=document.getElementById("voicePrompt").value.trim();
-playVoiceText(script);
-}
-
-function testSelectedVoice(){
-const voice=getSelectedVoice();
-if(!voice){
-setStatus("voiceStatus","पहले उपलब्ध आवाज चुनें।",true);
-return;
-}
-const language=getVoiceLanguage();
-let sample="नमस्ते! यह VINAY AI STUDIO में चुनी गई आवाज का परीक्षण है।";
-if(language.startsWith("en"))sample="Hello! This is a voice test from VINAY AI STUDIO.";
-if(language.startsWith("es"))sample="Hola. Esta es una prueba de voz.";
-if(language.startsWith("fr"))sample="Bonjour. Ceci est un test vocal.";
-if(language.startsWith("ar"))sample="مرحبا، هذا اختبار صوتي.";
-if(language.startsWith("ja"))sample="こんにちは。これは音声テストです。";
-if(language.startsWith("de"))sample="Hallo. Dies ist ein Sprachtest.";
-if(language.startsWith("pt"))sample="Olá. Este é um teste de voz.";
-if(language.startsWith("zh"))sample="你好，这是语音测试。";
-playVoiceText(sample);
-}
-
-document.getElementById("voiceLanguage").addEventListener("change",()=>{
-stopAIVoice(true);
-loadAIVoices(true);
-});
-
-document.getElementById("deviceVoice").addEventListener("change",()=>{
-stopAIVoice(true);
-const voice=getSelectedVoice();
-if(voice)setStatus("voiceStatus","चुनी गई आवाज: "+voice.name+" ("+voice.lang+"). Test Selected Voice दबाकर सुनें।");
-});
-
-document.getElementById("voiceStyle").addEventListener("change",()=>{
-if(voiceIsPlaying)stopAIVoice(true);
-setStatus("voiceStatus","Speaking Style बदल गया। यह गति और बोलने का अंदाज़ बदलता है, वास्तविक voice identity नहीं।");
-});
-
-document.getElementById("voicePrompt").addEventListener("input",e=>{
-document.getElementById("voiceCharCount").textContent=e.target.value.length;
-});
-
-document.getElementById("voiceSpeed").addEventListener("input",e=>{
-document.getElementById("speedValue").textContent=Number(e.target.value).toFixed(2).replace(/0+$/,"").replace(/\.$/,"");
-});
-document.getElementById("voicePitch").addEventListener("input",e=>{
-document.getElementById("pitchValue").textContent=Number(e.target.value).toFixed(2).replace(/0+$/,"").replace(/\.$/,"");
-});
-document.getElementById("voiceVolume").addEventListener("input",e=>{
-document.getElementById("volumeValue").textContent=Math.round(Number(e.target.value)*100)+"%";
-});
-
-if("speechSynthesis" in window){
-window.speechSynthesis.onvoiceschanged=()=>loadAIVoices();
-loadAIVoices();
-let attempts=0;
-voiceLoadTimer=setInterval(()=>{
-attempts++;
-loadAIVoices();
-if(aiStudioVoices.length||attempts>=12){
-clearInterval(voiceLoadTimer);
-voiceLoadTimer=null;
-}
-},1000);
-}
-
-/* ACCOUNT */
-
 async function registerUser(){
 const name=document.getElementById("registerName").value.trim(),email=document.getElementById("registerEmail").value.trim(),password=document.getElementById("registerPassword").value;
-if(!name||!email||!password){setStatus("authStatus","Please fill all fields.",true);return}
-if(password.length<8){setStatus("authStatus","Password must be at least 8 characters.",true);return}
-try{
-setStatus("authStatus","Creating your account...");
-const result=await apiRequest("/api/auth/register","POST",{name,email,password});
-if(result.token){saveLogin(result);setStatus("authStatus","Account created successfully!")}
-else{setStatus("authStatus",result.message||"Registration successful. Please login.");switchAuth("login")}
-}catch(error){setStatus("authStatus",error.message,true)}
+if(!name||!email||!password){setStatus("authStatus","Please fill all fields.",true);return}if(password.length<8){setStatus("authStatus","Password must be at least 8 characters.",true);return}
+try{setStatus("authStatus","Creating your account...");const result=await apiRequest("/api/auth/register","POST",{name,email,password});if(result.token){saveLogin(result);setStatus("authStatus","Account created successfully!")}else{setStatus("authStatus",result.message||"Registration successful. Please login.");switchAuth("login")}}catch(error){setStatus("authStatus",error.message,true)}
 }
 async function loginUser(){
-const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value;
-if(!email||!password){setStatus("authStatus","Enter email and password.",true);return}
-try{
-setStatus("authStatus","Logging in...");
-const result=await apiRequest("/api/auth/login","POST",{email,password});
-if(!result.token)throw new Error("Login response did not contain a token.");
-saveLogin(result);setStatus("authStatus","Login successful!");
-}catch(error){setStatus("authStatus",error.message,true)}
+const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value;if(!email||!password){setStatus("authStatus","Enter email and password.",true);return}
+try{setStatus("authStatus","Logging in...");const result=await apiRequest("/api/auth/login","POST",{email,password});if(!result.token)throw new Error("Login response did not contain a token.");saveLogin(result);setStatus("authStatus","Login successful!")}catch(error){setStatus("authStatus",error.message,true)}
 }
-function saveLogin(result){
-token=result.token;currentUser=result.user||result.data?.user||null;
-localStorage.setItem("vinay_ai_token",token);
-if(currentUser)localStorage.setItem("vinay_ai_user",JSON.stringify(currentUser));
-updateAccountUI();loadProjects();
-}
+function saveLogin(result){token=result.token;currentUser=result.user||result.data?.user||null;localStorage.setItem("vinay_ai_token",token);if(currentUser)localStorage.setItem("vinay_ai_user",JSON.stringify(currentUser));updateAccountUI();loadProjects()}
 function updateAccountUI(){
-const logged=!!(token&&currentUser);
-document.getElementById("authForms").style.display=logged?"none":"block";
-document.getElementById("loggedInBox").style.display=logged?"block":"none";
-if(logged){
-document.getElementById("accountName").textContent="Name: "+(currentUser.name||"User");
-document.getElementById("accountEmail").textContent="Email: "+(currentUser.email||"");
-document.getElementById("avatar").textContent=(currentUser.name||"V").charAt(0).toUpperCase();
-}else document.getElementById("avatar").textContent="V";
+const logged=!!(token&&currentUser);document.getElementById("authForms").style.display=logged?"none":"block";document.getElementById("loggedInBox").style.display=logged?"block":"none";
+if(logged){document.getElementById("accountName").textContent="Name: "+(currentUser.name||"User");document.getElementById("accountEmail").textContent="Email: "+(currentUser.email||"");document.getElementById("avatar").textContent=(currentUser.name||"V").charAt(0).toUpperCase()}else document.getElementById("avatar").textContent="V";
 }
-function switchAuth(type){
-const login=type==="login";
-document.getElementById("loginForm").style.display=login?"block":"none";
-document.getElementById("registerForm").style.display=login?"none":"block";
-document.getElementById("loginTab").className=login?"primary":"secondary";
-document.getElementById("registerTab").className=login?"secondary":"primary";
-setStatus("authStatus","");
-}
-function logoutUser(){
-token="";currentUser=null;chatHistory=[];chatRequestId++;
-localStorage.removeItem("vinay_ai_token");localStorage.removeItem("vinay_ai_user");
-clearProjectImageUrls();clearProjectVideoUrls();closeVideoModal();updateAccountUI();
-setStatus("authStatus","You have logged out.");
-document.getElementById("projectList").innerHTML='<p class="empty">Login to view your projects.</p>';
-document.getElementById("chatMessages").innerHTML='<div class="chat-message assistant">लॉगआउट हो गया है। AI Assistant इस्तेमाल करने के लिए दोबारा Login करें।</div>';
-document.getElementById("chatSendBtn").disabled=false;
-updateProjectCount(0);
-}
-
-/* PROJECT SAVE */
-
+function switchAuth(type){const login=type==="login";document.getElementById("loginForm").style.display=login?"block":"none";document.getElementById("registerForm").style.display=login?"none":"block";document.getElementById("loginTab").className=login?"primary":"secondary";document.getElementById("registerTab").className=login?"secondary":"primary";setStatus("authStatus","")}
+function clearProjectMediaUrls(){projectMediaUrls.forEach(url=>URL.revokeObjectURL(url));projectMediaUrls=[]}
+function logoutUser(){token="";currentUser=null;localStorage.removeItem("vinay_ai_token");localStorage.removeItem("vinay_ai_user");clearProjectMediaUrls();closeVideoModal();updateAccountUI();setStatus("authStatus","You have logged out.");document.getElementById("projectList").innerHTML='<p class="empty">Login to view your projects.</p>';updateProjectCount(0)}
 async function generateProject(type){
 if(!token){alert("Please login first to save your project.");showPage("account");return}
 let title="",prompt="",duration=15,statusId="";
-if(type==="text-to-video"){
-title=document.getElementById("videoTitle").value.trim();
-prompt=document.getElementById("videoPrompt").value.trim();
-duration=Number(document.getElementById("videoDuration").value);
-statusId="createStatus";
-}else if(type==="image-to-video"){
-title=document.getElementById("imageTitle").value.trim();
-prompt=document.getElementById("imagePrompt").value.trim();
-statusId="imageStatus";
-}else if(type==="ai-voice"){
-title=document.getElementById("voiceTitle").value.trim();
-prompt=document.getElementById("voicePrompt").value.trim();
-statusId="voiceStatus";
-}else if(type==="shorts"){
-title=document.getElementById("shortTitle").value.trim();
-prompt=document.getElementById("shortPrompt").value.trim();
-statusId="shortStatus";
-}else if(type==="thumbnail"){
-title=document.getElementById("thumbTitle").value.trim();
-prompt=document.getElementById("thumbPrompt").value.trim();
-statusId="thumbStatus";
-}
+if(type==="text-to-video"){title=document.getElementById("videoTitle").value.trim();prompt=document.getElementById("videoPrompt").value.trim();duration=Number(document.getElementById("videoDuration").value);statusId="createStatus"}
+else if(type==="image-to-video"){title=document.getElementById("imageTitle").value.trim();prompt=document.getElementById("imagePrompt").value.trim();statusId="imageStatus"}
+else if(type==="ai-voice"){title=document.getElementById("voiceTitle").value.trim();prompt=document.getElementById("voicePrompt").value.trim();statusId="voiceStatus"}
+else if(type==="shorts"){title=document.getElementById("shortTitle").value.trim();prompt=document.getElementById("shortPrompt").value.trim();statusId="shortStatus"}
+else if(type==="thumbnail"){title=document.getElementById("thumbTitle").value.trim();prompt=document.getElementById("thumbPrompt").value.trim();statusId="thumbStatus"}
 if(!title||!prompt){setStatus(statusId,"Please enter a title and description.",true);return}
-const saveButton=type==="image-to-video"?document.getElementById("imageSaveBtn"):null;
-if(saveButton)saveButton.disabled=true;
-try{
-if(type==="image-to-video"){
-const fileInput=document.getElementById("imageFile"),file=fileInput.files&&fileInput.files[0];
-if(!file)throw new Error("Please select an image before saving.");
-setStatus(statusId,"Uploading your image securely...");
-const uploadedFile=await uploadImageFile(file);
-prompt+="\n\n[VINAY_IMAGE_ID:"+uploadedFile.id+"]";
-setStatus(statusId,"Image uploaded. Saving project...");
+const saveButton=type==="image-to-video"?document.getElementById("imageSaveBtn"):null;if(saveButton)saveButton.disabled=true;
+try{if(type==="image-to-video"){const file=document.getElementById("imageFile").files?.[0];if(!file)throw new Error("Please select an image before saving.");setStatus(statusId,"Uploading your image securely...");const uploaded=await uploadMediaFile(file,"image");prompt+="\n\n[VINAY_IMAGE_ID:"+uploaded.id+"]";setStatus(statusId,"Image uploaded. Saving project...")}
+await apiRequest("/api/projects","POST",{title,type,prompt,duration});setStatus(statusId,type==="image-to-video"?"Image uploaded securely and project saved successfully!":"Project saved successfully!");
+if(type==="image-to-video"){document.getElementById("imageFile").value="";document.getElementById("imagePreview").style.display="none";document.getElementById("imagePreview").removeAttribute("src")}loadProjects();
+}catch(error){setStatus(statusId,error.message,true)}finally{if(saveButton)saveButton.disabled=false}
 }
-if(type==="ai-voice"){
-const voiceSettings={
-language:document.getElementById("voiceLanguage").value,
-style:document.getElementById("voiceStyle").value,
-deviceVoice:document.getElementById("deviceVoice").value,
-deviceVoiceName:(getSelectedVoice()||{}).name||"",
-deviceVoiceLang:(getSelectedVoice()||{}).lang||"",
-speed:Number(document.getElementById("voiceSpeed").value),
-pitch:Number(document.getElementById("voicePitch").value),
-volume:Number(document.getElementById("voiceVolume").value)
-};
-prompt+="\n\n[VINAY_VOICE_SETTINGS:"+encodeURIComponent(JSON.stringify(voiceSettings))+"]";
-}
-await apiRequest("/api/projects","POST",{title,type,prompt,duration});
-setStatus(statusId,"Project saved successfully!");
-if(type==="image-to-video"){
-document.getElementById("imageFile").value="";
-document.getElementById("imagePreview").style.display="none";
-document.getElementById("imagePreview").removeAttribute("src");
-}
-loadProjects();
-}catch(error){setStatus(statusId,error.message,true)}
-finally{if(saveButton)saveButton.disabled=false}
-}
-
-function getImageId(project){
-const match=String(project.prompt||"").match(/\[VINAY_IMAGE_ID:([a-f0-9]{24})\]/i);if(match)return match[1];
-const oldMatch=String(project.prompt||"").match(/Uploaded Image ID:\s*([a-f0-9]{24})/i);return oldMatch?oldMatch[1]:null;
-}
-function getVideoId(project){const match=String(project.prompt||"").match(/\[VINAY_VIDEO_ID:([a-f0-9]{24})\]/i);return match?match[1]:null}
-function clearProjectImageUrls(){projectImageUrls.forEach(url=>URL.revokeObjectURL(url));projectImageUrls=[]}
-function clearProjectVideoUrls(){projectVideoUrls.forEach(url=>URL.revokeObjectURL(url));projectVideoUrls=[]}
-async function fetchUploadedMedia(fileId){
+function getImageId(project){const p=String(project.prompt||"");const m=p.match(/\[VINAY_IMAGE_ID:([a-f0-9]{24})\]/i);if(m)return m[1];const old=p.match(/Uploaded Image ID:\s*([a-f0-9]{24})/i);return old?old[1]:null}
+function getVideoId(project){const p=String(project.prompt||"");const m=p.match(/\[VINAY_VIDEO_ID:([a-f0-9]{24})\]/i);return m?m[1]:null}
+async function fetchPrivateMedia(fileId,expected){
 const response=await fetch(API_URL+"/api/upload/"+encodeURIComponent(fileId),{headers:{Authorization:"Bearer "+token}});
-if(!response.ok)throw new Error("Preview unavailable. Please refresh and try again.");
-return response.blob();
+if(!response.ok)throw new Error("Preview unavailable. Please refresh and try again.");const blob=await response.blob();
+if(expected==="image"&&!blob.type.startsWith("image/"))throw new Error("Stored file is not an image.");
+if(expected==="video"&&!blob.type.startsWith("video/"))throw new Error("Stored file is not a video.");return blob;
 }
-async function loadProjectThumbnail(img,fileId){
-try{
-const blob=await fetchUploadedMedia(fileId);
-if(!blob.type.startsWith("image/"))throw new Error("Not an image.");
-const url=URL.createObjectURL(blob);projectImageUrls.push(url);img.src=url;img.style.display="block";return true;
-}catch(error){img.style.display="none";return false}
+async function loadProjectImage(img,fileId){
+try{const blob=await fetchPrivateMedia(fileId,"image");const url=URL.createObjectURL(blob);projectMediaUrls.push(url);img.src=url;img.style.display="block";img.dataset.ready="1"}
+catch(e){img.style.display="none";const ph=img.parentElement.querySelector(".project-placeholder");if(ph)ph.textContent="🖼️"}
 }
-async function playProjectVideo(fileId,button){
-if(!token){alert("Please login first.");return}
-button.disabled=true;const oldText=button.textContent;button.textContent="Loading...";
-try{
-const blob=await fetchUploadedMedia(fileId);
-if(!blob.type.startsWith("video/"))throw new Error("Uploaded file is not a video.");
-const url=URL.createObjectURL(blob);projectVideoUrls.push(url);openVideoModal(url);
-}catch(error){alert(error.message)}
-finally{button.disabled=false;button.textContent=oldText}
+async function previewProjectVideo(fileId,button){
+if(!token){alert("Please login first.");return}button.disabled=true;button.textContent="Loading...";
+try{const blob=await fetchPrivateMedia(fileId,"video");const url=URL.createObjectURL(blob);projectMediaUrls.push(url);openVideoModal(url)}
+catch(error){alert(error.message)}finally{button.disabled=false;button.textContent="▶ Play Preview"}
 }
 async function loadProjects(){
-const list=document.getElementById("projectList");
-if(!token){list.innerHTML='<p class="empty">Please login to view your projects.</p>';updateProjectCount(0);return}
-list.innerHTML='<p class="empty">Loading projects...</p>';clearProjectImageUrls();clearProjectVideoUrls();
-try{
-const result=await apiRequest("/api/projects"),projects=Array.isArray(result)?result:(result.projects||result.data||[]);
-updateProjectCount(projects.length);
-if(!projects.length){list.innerHTML='<p class="empty">No projects found. Create your first project!</p>';return}
-list.innerHTML="";
+const list=document.getElementById("projectList");if(!token){list.innerHTML='<p class="empty">Please login to view your projects.</p>';updateProjectCount(0);return}
+list.innerHTML='<p class="empty">Loading projects...</p>';clearProjectMediaUrls();
+try{const result=await apiRequest("/api/projects");const projects=Array.isArray(result)?result:(result.projects||result.data||[]);updateProjectCount(projects.length);
+if(!projects.length){list.innerHTML='<p class="empty">No projects found. Create your first project!</p>';return}list.innerHTML="";
 projects.forEach(project=>{
-const item=document.createElement("div");item.className="project";
-const details=document.createElement("div");details.className="project-info";
+const item=document.createElement("div");item.className="project";const details=document.createElement("div");details.className="project-info";
 const imageId=getImageId(project),videoId=getVideoId(project);
-if(imageId){
-const img=document.createElement("img");img.className="project-thumb";img.alt="Project image preview";img.title="Tap to view full image";img.style.display="none";img.onclick=()=>{if(img.src)openImageModal(img.src)};
-const placeholder=document.createElement("div");placeholder.className="project-placeholder";placeholder.textContent="⏳";
-details.appendChild(img);details.appendChild(placeholder);
-loadProjectThumbnail(img,imageId).then(loaded=>{placeholder.textContent="🖼️";if(loaded)placeholder.style.display="none"});
-}else{
-const placeholder=document.createElement("div");placeholder.className="project-placeholder";placeholder.textContent=videoId?"🎥":project.type==="text-to-video"?"🎬":"📁";details.appendChild(placeholder);
-}
-const textBox=document.createElement("div"),heading=document.createElement("strong"),small=document.createElement("small");
-heading.textContent=project.title||"Untitled Project";small.textContent=(project.type||"Project")+" · "+(project.status||"Saved");
-textBox.appendChild(heading);textBox.appendChild(document.createElement("br"));textBox.appendChild(small);details.appendChild(textBox);
-const actions=document.createElement("div");actions.className="project-actions";
-if(videoId){const play=document.createElement("button");play.className="secondary";play.textContent="▶ Preview";play.onclick=()=>playProjectVideo(videoId,play);actions.appendChild(play)}
-const edit=document.createElement("button");edit.className="edit-btn";edit.textContent="✏️ Edit";edit.onclick=()=>openEditModal(project);
-const remove=document.createElement("button");remove.className="danger";remove.textContent="Delete";remove.onclick=()=>deleteProject(project._id);
-actions.appendChild(edit);actions.appendChild(remove);item.appendChild(details);item.appendChild(actions);list.appendChild(item);
+if(imageId){const img=document.createElement("img");img.className="project-thumb";img.alt="Project image preview";img.title="Tap to view full image";img.style.display="none";img.onclick=()=>{if(img.src)openImageModal(img.src)};
+const ph=document.createElement("div");ph.className="project-placeholder";ph.textContent="⏳";details.append(img,ph);loadProjectImage(img,imageId).then(()=>{if(img.dataset.ready==="1")ph.style.display="none"});
+}else if(videoId){const ph=document.createElement("div");ph.className="project-placeholder";ph.textContent="🎞️";details.appendChild(ph);const play=document.createElement("button");play.className="secondary";play.textContent="▶ Play Preview";play.style.marginLeft="2px";play.onclick=()=>previewProjectVideo(videoId,play);details.appendChild(play)}
+else{const ph=document.createElement("div");ph.className="project-placeholder";ph.textContent=project.type==="text-to-video"?"🎬":"📁";details.appendChild(ph)}
+const textBox=document.createElement("div"),heading=document.createElement("strong"),small=document.createElement("small");heading.textContent=project.title||"Untitled Project";small.textContent=(project.type||"Project")+" · "+(project.status||"Saved");textBox.append(heading,document.createElement("br"),small);details.appendChild(textBox);
+const actions=document.createElement("div");actions.className="project-actions";const edit=document.createElement("button");edit.className="edit-btn";edit.textContent="✏️ Edit";edit.onclick=()=>openEditModal(project);
+const remove=document.createElement("button");remove.className="danger";remove.textContent="Delete";remove.onclick=()=>deleteProject(project._id);actions.append(edit,remove);item.append(details,actions);list.appendChild(item);
 });
-}catch(error){
-list.innerHTML="";const message=document.createElement("p");message.className="empty";message.textContent=error.message;list.appendChild(message);
+}catch(error){list.innerHTML="";const msg=document.createElement("p");msg.className="empty";msg.textContent=error.message;list.appendChild(msg)}
 }
+async function saveVideoProject(){
+if(!token){alert("Please login first to save your video.");showPage("account");return}
+const title=document.getElementById("savedVideoTitle").value.trim(),file=document.getElementById("saveVideoFile").files?.[0],button=document.getElementById("saveVideoBtn");
+if(!title){setStatus("saveVideoStatus","Please enter a project title.",true);return}if(!file){setStatus("saveVideoStatus","Please choose a video file.",true);return}
+if(file.size>50*1024*1024){setStatus("saveVideoStatus","Video size must be 50 MB or less.",true);return}
+button.disabled=true;
+try{setStatus("saveVideoStatus","Uploading video securely...");const uploaded=await uploadMediaFile(file,"video");setStatus("saveVideoStatus","Video uploaded. Saving project...");
+const prompt="Uploaded video file: "+(uploaded.name||file.name)+"\n\n[VINAY_VIDEO_ID:"+uploaded.id+"]";
+await apiRequest("/api/projects","POST",{title,type:"video-upload",prompt,duration:0});
+setStatus("saveVideoStatus","Video saved successfully! Open My Projects to play its preview.");document.getElementById("savedVideoTitle").value="";document.getElementById("saveVideoFile").value="";loadProjects();
+}catch(error){setStatus("saveVideoStatus",error.message,true)}finally{button.disabled=false}
 }
-
-/* EDIT PROJECT */
-
 function openEditModal(project){
 if(!project||!project._id){alert("Project information is missing.");return}
-document.getElementById("editProjectId").value=project._id;
-document.getElementById("editProjectTitle").value=project.title||"";
-let prompt=String(project.prompt||"");
-const markers=[];
-const markerRegex=/\[VINAY_(?:IMAGE|VIDEO)_ID:[a-f0-9]{24}\]/ig;
-let match;
-while((match=markerRegex.exec(prompt))!==null)markers.push(match[0]);
-const voiceMarkerRegex=/\[VINAY_VOICE_SETTINGS:[^\]]+\]/g;
-while((match=voiceMarkerRegex.exec(prompt))!==null)markers.push(match[0]);
-prompt=prompt.replace(markerRegex,"").replace(voiceMarkerRegex,"");
-prompt=prompt.replace(/\s*Uploaded Image ID:\s*[a-f0-9]{24}/ig,"");
-document.getElementById("editProjectMarkers").value=markers.join("\n");
-document.getElementById("editProjectPrompt").value=prompt.trim();
-document.getElementById("editProjectStatus").textContent="";
-document.getElementById("editProjectStatus").style.color="#16c784";
-document.getElementById("editModal").style.display="flex";
+document.getElementById("editProjectId").value=project._id;document.getElementById("editProjectTitle").value=project.title||"";
+let prompt=String(project.prompt||""),marker="";const imageMarker=prompt.match(/\[VINAY_IMAGE_ID:[a-f0-9]{24}\]/i),videoMarker=prompt.match(/\[VINAY_VIDEO_ID:[a-f0-9]{24}\]/i);
+if(imageMarker)marker=imageMarker[0];if(videoMarker)marker=videoMarker[0];
+prompt=prompt.replace(/\s*\[VINAY_IMAGE_ID:[a-f0-9]{24}\]/ig,"").replace(/\s*\[VINAY_VIDEO_ID:[a-f0-9]{24}\]/ig,"").replace(/\s*Uploaded Image ID:\s*[a-f0-9]{24}/ig,"");
+document.getElementById("editProjectMediaMarker").value=marker;document.getElementById("editProjectPrompt").value=prompt.trim();
+document.getElementById("editProjectStatus").textContent="";document.getElementById("editProjectStatus").style.color="#16c784";document.getElementById("editModal").style.display="flex";
 }
-function closeEditModal(){
-document.getElementById("editModal").style.display="none";
-document.getElementById("editProjectId").value="";
-document.getElementById("editProjectMarkers").value="";
-document.getElementById("editProjectStatus").textContent="";
-}
+function closeEditModal(){document.getElementById("editModal").style.display="none";document.getElementById("editProjectId").value="";document.getElementById("editProjectMediaMarker").value="";document.getElementById("editProjectStatus").textContent=""}
 function handleEditModalBackdrop(event){if(event.target.id==="editModal")closeEditModal()}
 async function updateProject(){
-const id=document.getElementById("editProjectId").value,title=document.getElementById("editProjectTitle").value.trim();
-let prompt=document.getElementById("editProjectPrompt").value.trim();
-const markers=document.getElementById("editProjectMarkers").value.trim(),button=document.getElementById("updateProjectBtn"),status=document.getElementById("editProjectStatus");
-if(!id){status.textContent="Project ID is missing.";status.style.color="#ff8290";return}
-if(!title){status.textContent="Please enter a project title.";status.style.color="#ff8290";return}
-if(!prompt){status.textContent="Please enter a project prompt or project description.";status.style.color="#ff8290";return}
-if(markers)prompt+="\n\n"+markers;
+const id=document.getElementById("editProjectId").value,title=document.getElementById("editProjectTitle").value.trim(),plainPrompt=document.getElementById("editProjectPrompt").value.trim(),marker=document.getElementById("editProjectMediaMarker").value,button=document.getElementById("updateProjectBtn"),status=document.getElementById("editProjectStatus");
+if(!id){status.textContent="Project ID is missing.";status.style.color="#ff8290";return}if(!title){status.textContent="Please enter a project title.";status.style.color="#ff8290";return}if(!plainPrompt){status.textContent="Please enter a project prompt or description.";status.style.color="#ff8290";return}
 button.disabled=true;status.textContent="Updating project...";status.style.color="#16c784";
-try{
-const result=await apiRequest("/api/projects/"+encodeURIComponent(id),"PUT",{title,prompt});
-status.textContent=result.message||"Project updated successfully!";status.style.color="#16c784";
-await loadProjects();setTimeout(()=>closeEditModal(),700);
-}catch(error){status.textContent=error.message||"Could not update project.";status.style.color="#ff8290"}
-finally{button.disabled=false}
+try{const prompt=marker?plainPrompt+"\n\n"+marker:plainPrompt;const result=await apiRequest("/api/projects/"+encodeURIComponent(id),"PUT",{title,prompt});status.textContent=result.message||"Project updated successfully!";status.style.color="#16c784";await loadProjects();setTimeout(closeEditModal,700)}
+catch(error){status.textContent=error.message||"Could not update project.";status.style.color="#ff8290"}finally{button.disabled=false}
 }
-async function deleteProject(id){
-if(!id||!confirm("Are you sure you want to delete this project?"))return;
-try{await apiRequest("/api/projects/"+encodeURIComponent(id),"DELETE");loadProjects()}
-catch(error){alert(error.message)}
-}
+async function deleteProject(id){if(!id||!confirm("Are you sure you want to delete this project?"))return;try{await apiRequest("/api/projects/"+encodeURIComponent(id),"DELETE");loadProjects()}catch(error){alert(error.message)}}
 function updateProjectCount(count){document.getElementById("projectCount").textContent=count}
-
 function previewImage(input){
-const preview=document.getElementById("imagePreview"),file=input.files&&input.files[0];
-if(!file){preview.style.display="none";preview.removeAttribute("src");return}
+const preview=document.getElementById("imagePreview"),file=input.files&&input.files[0];if(!file){preview.style.display="none";preview.removeAttribute("src");return}
 if(!["image/jpeg","image/png","image/webp"].includes(file.type)){alert("Please select a JPG, PNG or WEBP image.");input.value="";preview.style.display="none";return}
 if(file.size>50*1024*1024){alert("Image size must be 50 MB or less.");input.value="";preview.style.display="none";return}
-const reader=new FileReader();reader.onload=event=>{preview.src=event.target.result;preview.style.display="block"};reader.readAsDataURL(file);
+const reader=new FileReader();reader.onload=e=>{preview.src=e.target.result;preview.style.display="block"};reader.readAsDataURL(file)
 }
 function openImageModal(src){document.getElementById("modalImage").src=src;document.getElementById("imageModal").style.display="flex"}
 function closeImageModal(){document.getElementById("imageModal").style.display="none";document.getElementById("modalImage").removeAttribute("src")}
-function openVideoModal(src){const video=document.getElementById("modalVideo");video.src=src;document.getElementById("videoModal").style.display="flex";video.play().catch(()=>{})}
-function closeVideoModal(){const video=document.getElementById("modalVideo");video.pause();video.removeAttribute("src");video.load();document.getElementById("videoModal").style.display="none"}
-
+function openVideoModal(src){const modal=document.getElementById("videoModal"),video=document.getElementById("modalVideo");video.src=src;modal.style.display="flex";video.load();video.play().catch(()=>{})}
+function closeVideoModal(){const modal=document.getElementById("videoModal"),video=document.getElementById("modalVideo");video.pause();video.removeAttribute("src");video.load();modal.style.display="none"}
 /* VIDEO EDITOR */
-
+let editorVideoUrl=null,editorRecording=false,editorRecorder=null,editorStream=null,editorStopHandler=null;
 const editorVideo=document.getElementById("editorVideo"),editorTimeline=document.getElementById("editorTimeline");
 document.getElementById("editorVideoFile").addEventListener("change",function(event){
-const file=event.target.files&&event.target.files[0];if(!file)return;
-if(!["video/mp4","video/webm"].includes(file.type)){alert("Please select an MP4 or WebM video.");event.target.value="";return}
-if(file.size>50*1024*1024){alert("Video must be 50 MB or less.");event.target.value="";return}
-if(editorVideoUrl)URL.revokeObjectURL(editorVideoUrl);
-editorVideoUrl=URL.createObjectURL(file);editorVideo.src=editorVideoUrl;editorVideo.style.display="block";editorVideo.load();editorExportBlob=null;
-if(editorExportUrl){URL.revokeObjectURL(editorExportUrl);editorExportUrl=null}
-document.getElementById("editorDownload").style.display="none";document.getElementById("saveEditedVideoBtn").disabled=true;
-setStatus("saveEditedVideoStatus","Export your trimmed video before saving it.");document.getElementById("editorStatus").textContent="";document.getElementById("editorInfo").textContent="Loading video information...";
-editorVideo.onloadedmetadata=function(){
-const duration=editorVideo.duration;if(!Number.isFinite(duration)){document.getElementById("editorInfo").textContent="Could not read this video's duration.";return}
-document.getElementById("editorStart").value=0;document.getElementById("editorEnd").value=duration.toFixed(1);editorTimeline.max=duration;editorTimeline.value=0;
-document.getElementById("editorInfo").textContent="Video loaded. Duration: "+duration.toFixed(1)+" seconds. File size: "+(file.size/(1024*1024)).toFixed(2)+" MB.";
-};
+const file=event.target.files&&event.target.files[0];if(!file)return;if(!file.type.startsWith("video/")){alert("Please select a valid video file.");event.target.value="";return}
+if(editorVideoUrl)URL.revokeObjectURL(editorVideoUrl);editorVideoUrl=URL.createObjectURL(file);editorVideo.src=editorVideoUrl;editorVideo.style.display="block";editorVideo.load();document.getElementById("editorDownload").style.display="none";document.getElementById("editorStatus").textContent="";document.getElementById("editorInfo").textContent="Loading video information...";
+editorVideo.onloadedmetadata=function(){const duration=editorVideo.duration;if(!Number.isFinite(duration)){document.getElementById("editorInfo").textContent="Could not read this video's duration.";return}document.getElementById("editorStart").value=0;document.getElementById("editorEnd").value=duration.toFixed(1);editorTimeline.max=duration;editorTimeline.value=0;document.getElementById("editorInfo").textContent="Video loaded successfully. Duration: "+duration.toFixed(1)+" seconds. File size: "+(file.size/(1024*1024)).toFixed(2)+" MB."}
 });
-editorVideo.addEventListener("timeupdate",function(){
-if(!Number.isFinite(editorVideo.duration))return;
-editorTimeline.value=editorVideo.currentTime;
-document.getElementById("editorCurrentTime").textContent="Current position: "+editorVideo.currentTime.toFixed(1)+" / "+editorVideo.duration.toFixed(1)+" seconds";
-});
+editorVideo.addEventListener("timeupdate",function(){if(!Number.isFinite(editorVideo.duration))return;editorTimeline.value=editorVideo.currentTime;document.getElementById("editorCurrentTime").textContent="Current position: "+editorVideo.currentTime.toFixed(1)+" / "+editorVideo.duration.toFixed(1)+" seconds"});
 editorTimeline.addEventListener("input",function(){if(editorVideo.src&&Number.isFinite(editorVideo.duration))editorVideo.currentTime=Number(editorTimeline.value)});
 function editorPlay(){if(!editorVideo.src){alert("Please upload a video first.");return}editorVideo.play().catch(()=>{document.getElementById("editorStatus").textContent="Could not play this video in your browser."})}
 function editorPause(){editorVideo.pause()}
 function editorGoStart(){if(!editorVideo.src)return;editorVideo.pause();editorVideo.currentTime=0}
 function editorSetStart(){if(!editorVideo.src){alert("Please upload a video first.");return}document.getElementById("editorStart").value=editorVideo.currentTime.toFixed(1)}
 function editorSetEnd(){if(!editorVideo.src){alert("Please upload a video first.");return}document.getElementById("editorEnd").value=editorVideo.currentTime.toFixed(1)}
-function editorGetTrim(){
-if(!editorVideo.src||!Number.isFinite(editorVideo.duration))throw new Error("Please upload a video first.");
-const start=Number(document.getElementById("editorStart").value),end=Number(document.getElementById("editorEnd").value);
-if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>editorVideo.duration||end<=start)throw new Error("Please enter valid start and end times.");
-return{start,end};
-}
-function editorPreviewTrim(){
-try{
-const trim=editorGetTrim();editorVideo.pause();
-const startPlayback=function(){
-editorVideo.removeEventListener("seeked",startPlayback);
-editorVideo.ontimeupdate=function(){if(editorVideo.currentTime>=trim.end){editorVideo.pause();editorVideo.ontimeupdate=null}};
-editorVideo.play().catch(()=>{document.getElementById("editorStatus").textContent="Could not preview this clip."});
-};
-editorVideo.addEventListener("seeked",startPlayback,{once:true});editorVideo.currentTime=trim.start;
-}catch(error){alert(error.message)}
-}
+function editorGetTrim(){if(!editorVideo.src||!Number.isFinite(editorVideo.duration))throw new Error("Please upload a video first.");const start=Number(document.getElementById("editorStart").value),end=Number(document.getElementById("editorEnd").value);if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>editorVideo.duration||end<=start)throw new Error("Please enter valid start and end times.");return{start,end}}
+function editorPreviewTrim(){try{const trim=editorGetTrim();editorVideo.pause();const startPlayback=function(){editorVideo.removeEventListener("seeked",startPlayback);editorVideo.ontimeupdate=function(){if(editorVideo.currentTime>=trim.end){editorVideo.pause();editorVideo.ontimeupdate=null}};editorVideo.play().catch(()=>{document.getElementById("editorStatus").textContent="Could not preview this clip."})};editorVideo.addEventListener("seeked",startPlayback,{once:true});editorVideo.currentTime=trim.start}catch(error){alert(error.message)}}
 async function editorExport(){
-if(editorRecording)return;
-const status=document.getElementById("editorStatus"),button=document.getElementById("editorExportBtn"),download=document.getElementById("editorDownload");
-try{
-const trim=editorGetTrim();
-if(typeof editorVideo.captureStream!=="function")throw new Error("This browser does not support video capture. Try a supported browser.");
-if(typeof MediaRecorder==="undefined")throw new Error("Media recording is not supported by this browser.");
-const mimeType=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(type=>MediaRecorder.isTypeSupported(type));
-if(!mimeType)throw new Error("No supported WebM export format was found.");
-editorRecording=true;button.disabled=true;download.style.display="none";document.getElementById("saveEditedVideoBtn").disabled=true;editorExportBlob=null;status.textContent="Preparing video export... Keep this page open.";
-editorVideo.pause();
-await new Promise((resolve,reject)=>{
-if(Math.abs(editorVideo.currentTime-trim.start)<0.05){resolve();return}
-const timeout=setTimeout(()=>{editorVideo.removeEventListener("seeked",onSeeked);reject(new Error("Could not move to the selected start time."))},10000);
-function onSeeked(){clearTimeout(timeout);resolve()}
-editorVideo.addEventListener("seeked",onSeeked,{once:true});editorVideo.currentTime=trim.start;
-});
-editorStream=editorVideo.captureStream();if(!editorStream.getVideoTracks().length)throw new Error("Could not capture video stream.");
-const chunks=[];editorRecorder=new MediaRecorder(editorStream,{mimeType});
-const recordingFinished=new Promise((resolve,reject)=>{
-editorRecorder.ondataavailable=event=>{if(event.data&&event.data.size>0)chunks.push(event.data)};
-editorRecorder.onstop=resolve;editorRecorder.onerror=()=>reject(new Error("Video recording failed."));
-});
+if(editorRecording)return;const status=document.getElementById("editorStatus"),button=document.getElementById("editorExportBtn"),download=document.getElementById("editorDownload");
+try{const trim=editorGetTrim();if(typeof editorVideo.captureStream!=="function")throw new Error("This browser does not support video capture. Try a supported desktop browser.");if(typeof MediaRecorder==="undefined")throw new Error("Media recording is not supported by this browser.");
+const mimeType=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(type=>MediaRecorder.isTypeSupported(type));if(!mimeType)throw new Error("No supported WebM export format was found.");
+editorRecording=true;button.disabled=true;download.style.display="none";status.textContent="Preparing video export... Keep this page open.";editorVideo.pause();
+await new Promise((resolve,reject)=>{if(Math.abs(editorVideo.currentTime-trim.start)<0.05){resolve();return}const timeout=setTimeout(()=>{editorVideo.removeEventListener("seeked",onSeeked);reject(new Error("Could not move to the selected start time."))},10000);function onSeeked(){clearTimeout(timeout);resolve()}editorVideo.addEventListener("seeked",onSeeked,{once:true});editorVideo.currentTime=trim.start});
+editorStream=editorVideo.captureStream();if(!editorStream.getVideoTracks().length)throw new Error("Could not capture video stream.");const chunks=[];editorRecorder=new MediaRecorder(editorStream,{mimeType});
+const finished=new Promise((resolve,reject)=>{editorRecorder.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data)};editorRecorder.onstop=resolve;editorRecorder.onerror=()=>reject(new Error("Video recording failed."))});
 editorStopHandler=function(){if(editorVideo.currentTime>=trim.end&&editorRecorder&&editorRecorder.state==="recording"){editorVideo.pause();editorRecorder.stop()}};
-editorVideo.addEventListener("timeupdate",editorStopHandler);editorRecorder.start(250);
-try{await editorVideo.play()}catch(playError){if(editorRecorder.state==="recording")editorRecorder.stop();throw new Error("Video playback could not start for export.")}
-await recordingFinished;
-const blob=new Blob(chunks,{type:mimeType});if(!blob.size)throw new Error("Exported video is empty. Please try again.");
-editorExportBlob=blob;if(editorExportUrl)URL.revokeObjectURL(editorExportUrl);editorExportUrl=URL.createObjectURL(blob);
-download.href=editorExportUrl;download.style.display="inline-block";document.getElementById("saveEditedVideoBtn").disabled=false;
-status.textContent="Export finished. Size: "+(blob.size/(1024*1024)).toFixed(2)+" MB. You can download or save it to My Projects.";
-setStatus("saveEditedVideoStatus","Your exported video is ready to save.");
+editorVideo.addEventListener("timeupdate",editorStopHandler);editorRecorder.start(250);try{await editorVideo.play()}catch(e){if(editorRecorder.state==="recording")editorRecorder.stop();throw new Error("Video playback could not start for export.")}await finished;
+const blob=new Blob(chunks,{type:mimeType});if(!blob.size)throw new Error("Exported video is empty. Please try again.");const downloadUrl=URL.createObjectURL(blob);download.href=downloadUrl;download.style.display="inline-block";status.textContent="Export finished. Your trimmed WebM video is ready to download. To save it in My Projects, download it and select it in section 5.";
 }catch(error){status.textContent=error.message}
-finally{
-if(editorStopHandler){editorVideo.removeEventListener("timeupdate",editorStopHandler);editorStopHandler=null}
-if(editorStream){editorStream.getTracks().forEach(track=>track.stop());editorStream=null}
-editorRecording=false;editorRecorder=null;button.disabled=false;editorVideo.ontimeupdate=null;
+finally{if(editorStopHandler){editorVideo.removeEventListener("timeupdate",editorStopHandler);editorStopHandler=null}if(editorStream){editorStream.getTracks().forEach(track=>track.stop());editorStream=null}editorRecording=false;editorRecorder=null;button.disabled=false;editorVideo.ontimeupdate=null}
 }
-}
-async function saveEditedVideo(){
-if(!token){alert("Please login first.");showPage("account");return}
-if(!editorExportBlob){setStatus("saveEditedVideoStatus","Please export your video first.",true);return}
-if(editorExportBlob.size>50*1024*1024){setStatus("saveEditedVideoStatus","Exported video is larger than the server's 50 MB upload limit. Please export a shorter or smaller video.",true);return}
-const title=document.getElementById("editedVideoTitle").value.trim();
-if(!title){setStatus("saveEditedVideoStatus","Please enter a project title.",true);return}
-const button=document.getElementById("saveEditedVideoBtn");button.disabled=true;
-try{
-setStatus("saveEditedVideoStatus","Uploading your edited video securely...");
-const file=new File([editorExportBlob],"vinay-edited-video.webm",{type:"video/webm"}),uploaded=await uploadFile(file,["video/mp4","video/webm"],"Video");
-setStatus("saveEditedVideoStatus","Video uploaded. Saving project...");
-const duration=Math.max(1,Math.round(Number(document.getElementById("editorEnd").value)-Number(document.getElementById("editorStart").value)));
-const marker="[VINAY_VIDEO_ID:"+uploaded.id+"]";
-await apiRequest("/api/projects","POST",{title,type:"video-upload",prompt:"Edited video uploaded securely. "+marker,duration});
-setStatus("saveEditedVideoStatus","Your edited video has been saved to My Projects!");await loadProjects();
-}catch(error){setStatus("saveEditedVideoStatus",error.message,true)}
-finally{button.disabled=false}
-}
-
-/* AI ASSISTANT - SAFE MARKDOWN DISPLAY */
-
-function appendInlineMarkdown(parent,text){
-const pattern=/(\*\*[^*]+?\*\*|__[^_]+?__|\*[^*]+?\*|_[^_]+?_)/g;
-let lastIndex=0,match;
-while((match=pattern.exec(text))!==null){
-if(match.index>lastIndex)parent.appendChild(document.createTextNode(text.slice(lastIndex,match.index)));
-const token=match[0];let element,content;
-if(token.startsWith("**")||token.startsWith("__")){element=document.createElement("strong");content=token.slice(2,-2)}
-else{element=document.createElement("em");content=token.slice(1,-1)}
-element.textContent=content;parent.appendChild(element);lastIndex=pattern.lastIndex;
-}
-if(lastIndex<text.length)parent.appendChild(document.createTextNode(text.slice(lastIndex)));
-}
-function normalizeMarkdown(text){
-return String(text||"").replace(/\\([\\`*_{}\[\]()#+\-.!>])/g,"$1").replace(/\r\n/g,"\n").replace(/\r/g,"\n");
-}
-function renderSafeMarkdown(container,rawText){
-container.replaceChildren();
-const text=normalizeMarkdown(rawText),lines=text.split("\n");
-let paragraph=[],list=null;
-function flushParagraph(){
-if(!paragraph.length)return;
-const p=document.createElement("p");appendInlineMarkdown(p,paragraph.join(" "));
-container.appendChild(p);paragraph=[];
-}
-function closeList(){if(list){container.appendChild(list);list=null}}
-function addListItem(line){
-if(!list)list=document.createElement("ul");
-const li=document.createElement("li");appendInlineMarkdown(li,line);list.appendChild(li);
-}
-for(let i=0;i<lines.length;i++){
-const line=lines[i],trimmed=line.trim();
-if(!trimmed){flushParagraph();closeList();continue}
-if(/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)){flushParagraph();closeList();container.appendChild(document.createElement("hr"));continue}
-const heading=trimmed.match(/^(#{1,3})\s+(.+)$/);
-if(heading){flushParagraph();closeList();const h=document.createElement("h"+heading[1].length);appendInlineMarkdown(h,heading[2]);container.appendChild(h);continue}
-const quote=trimmed.match(/^>\s?(.*)$/);
-if(quote){flushParagraph();closeList();const block=document.createElement("blockquote");appendInlineMarkdown(block,quote[1]);container.appendChild(block);continue}
-const bullet=trimmed.match(/^[-*+]\s+(.+)$/);
-if(bullet){flushParagraph();addListItem(bullet[1]);continue}
-const numbered=trimmed.match(/^\d+[.)]\s+(.+)$/);
-if(numbered){
-flushParagraph();if(!list)list=document.createElement("ol");
-const li=document.createElement("li");appendInlineMarkdown(li,numbered[1]);list.appendChild(li);continue;
-}
-closeList();paragraph.push(trimmed);
-}
-flushParagraph();closeList();
-}
-function appendChatMessage(role,content){
-const box=document.getElementById("chatMessages"),message=document.createElement("div");
-message.className="chat-message "+role;
-if(role==="assistant")renderSafeMarkdown(message,content);
-else message.textContent=String(content||"");
-box.appendChild(message);box.scrollTop=box.scrollHeight;return message;
-}
-function useSuggestion(text){
-document.getElementById("chatInput").value=text;
-document.getElementById("chatInput").focus();
-}
-function handleChatKey(event){
-if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendChatMessage()}
-}
-function clearChat(){
-chatRequestId++;chatHistory=[];
-document.getElementById("chatMessages").replaceChildren();
-appendChatMessage("assistant","नमस्ते! मैं VINAY AI STUDIO Assistant हूँ। अपना सवाल पूछें।");
-document.getElementById("chatSendBtn").disabled=false;
-setStatus("chatStatus","नई बातचीत शुरू हो गई है।");
-}
-async function sendChatMessage(){
-const input=document.getElementById("chatInput"),button=document.getElementById("chatSendBtn");
-const message=input.value.trim();
-if(!message)return;
-if(!token){setStatus("chatStatus","पहले My Account में Login करें।",true);return}
-if(message.length>10000){setStatus("chatStatus","Message बहुत लंबा है।",true);return}
-if(button.disabled)return;
-const requestId=++chatRequestId,previousHistory=chatHistory.slice(-20);
-appendChatMessage("user",message);
-input.value="";button.disabled=true;setStatus("chatStatus","AI जवाब तैयार कर रहा है...");
-try{
-const result=await apiRequest("/api/chat","POST",{message,history:previousHistory});
-if(requestId!==chatRequestId)return;
-if(!result.success||typeof result.reply!=="string")throw new Error(result.message||"AI response नहीं मिला।");
-appendChatMessage("assistant",result.reply);
-chatHistory.push({role:"user",content:message},{role:"assistant",content:result.reply});
-chatHistory=chatHistory.slice(-20);
-setStatus("chatStatus","जवाब मिल गया।");
-}catch(error){
-if(requestId!==chatRequestId)return;
-appendChatMessage("system","जवाब नहीं मिल पाया: "+error.message);
-setStatus("chatStatus",error.message,true);
-}
-finally{if(requestId===chatRequestId){button.disabled=false;input.focus()}}
-}
-
-function restoreLogin(){
-try{currentUser=JSON.parse(localStorage.getItem("vinay_ai_user")||"null")}catch(e){currentUser=null}
-token=localStorage.getItem("vinay_ai_token")||"";
-updateAccountUI();if(token)loadProjects();
-}
-window.addEventListener("beforeunload",function(){
-stopAIVoice(true);
-clearProjectImageUrls();clearProjectVideoUrls();
-if(editorVideoUrl)URL.revokeObjectURL(editorVideoUrl);
-if(editorExportUrl)URL.revokeObjectURL(editorExportUrl);
-});
+function restoreLogin(){try{currentUser=JSON.parse(localStorage.getItem("vinay_ai_user")||"null")}catch(e){currentUser=null}token=localStorage.getItem("vinay_ai_token")||"";updateAccountUI();if(token)loadProjects()}
 restoreLogin();
 </script>
-
-<!-- VINAY AI STUDIO - WhatsApp Floating Button -->
-<style>
-#vinay-whatsapp-button{
-position:fixed;right:20px;bottom:20px;width:60px;height:60px;
-border-radius:50%;background:#25D366;color:#fff;display:flex;
-align-items:center;justify-content:center;z-index:999999;
-box-shadow:0 4px 14px #0008;text-decoration:none;transition:transform .2s;
-}
-#vinay-whatsapp-button:hover{transform:scale(1.08);background:#1ebe5d}
-#vinay-whatsapp-button svg{width:35px;height:35px;fill:currentColor}
-</style>
-<a id="vinay-whatsapp-button"
-href="https://wa.me/918626818797"
-target="_blank"
-rel="noopener noreferrer"
-aria-label="WhatsApp पर संपर्क करें"
-title="WhatsApp पर संपर्क करें">
-<svg viewBox="0 0 24 24" aria-hidden="true">
-<path d="M20.52 3.48A11.8 11.8 0 0 0 12.1 0C5.55 0 .22 5.33.22 11.88c0 2.09.55 4.13 1.6 5.93L.12 24l6.34-1.66a11.9 11.9 0 0 0 5.64 1.43h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.24-6.15-3.47-8.41ZM12.1 21.75a9.85 9.85 0 0 1-5.02-1.37l-.36-.21-3.76.99 1-3.66-.24-.38a9.83 9.83 0 1 1 8.38 4.63Zm5.4-7.37c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.47-2.4-1.49-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.17.3 2.1 3.21 5.08 4.5.71.31 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/>
-</svg>
-</a>
 </body>
 </html>
