@@ -69,13 +69,25 @@ Before every response:
 You are the official AI assistant of VINAY AI STUDIO.
 `;
 
-async function generateReply({ message, history = [] }) {
-  const apiKey = process.env.CHAT_AI_API_KEY;
+function extractReply(data) {
+  const content = data.choices?.[0]?.message?.content;
 
-  if (!apiKey) {
-    throw new Error("CHAT_AI_API_KEY is not configured.");
+  if (typeof content === "string") {
+    return content.trim();
   }
 
+  if (Array.isArray(content)) {
+    return content
+      .filter(part => part && typeof part.text === "string")
+      .map(part => part.text)
+      .join("\n")
+      .trim();
+  }
+
+  return "";
+}
+
+async function callAI(apiKey, messages, maxTokens = 4000) {
   const response = await fetch(
     "https://openrouter.ai/api/v1/chat/completions",
     {
@@ -87,13 +99,9 @@ async function generateReply({ message, history = [] }) {
       },
       body: JSON.stringify({
         model: "openrouter/free",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          ...history,
-          { role: "user", content: message }
-        ],
+        messages,
         temperature: 0.4,
-        max_tokens: 4000
+        max_tokens: maxTokens
       })
     }
   );
@@ -105,29 +113,88 @@ async function generateReply({ message, history = [] }) {
   }
 
   const data = await response.json();
-  const choice = data.choices?.[0];
-  const content = choice?.message?.content;
+  const reply = extractReply(data);
 
-  let reply = "";
-
-  if (typeof content === "string") {
-    reply = content;
-  } else if (Array.isArray(content)) {
-    reply = content
-      .filter(part => part && typeof part.text === "string")
-      .map(part => part.text)
-      .join("\n");
-  }
-
-  if (!reply.trim()) {
+  if (!reply) {
     throw new Error("AI returned an empty response.");
   }
 
-  if (choice?.finish_reason === "length") {
+  if (data.choices?.[0]?.finish_reason === "length") {
     console.warn("AI response reached the output token limit.");
   }
 
-  return reply.trim();
+  return reply;
+}
+
+async function generateReply({ message, history = [] }) {
+  const apiKey = process.env.CHAT_AI_API_KEY;
+
+  if (!apiKey) {
+    throw new Error("CHAT_AI_API_KEY is not configured.");
+  }
+
+  // पहला AI जवाब
+  const firstReply = await callAI(apiKey, [
+    { role: "system", content: SYSTEM_PROMPT },
+    ...history,
+    { role: "user", content: message }
+  ]);
+
+  // केवल कहानी वाले अनुरोधों की अतिरिक्त जाँच
+  const isStoryRequest =
+    /(कहानी|कथा|स्टोरी|story|kahani|katha|जलेबी वाला|गरीब किसान)/i.test(message);
+
+  if (!isStoryRequest) {
+    return firstReply;
+  }
+
+  // दूसरा AI: कहानी की भाषा और गुणवत्ता की जाँच
+  try {
+    const reviewPrompt = `
+तुम VINAY AI STUDIO के हिंदी कहानी संपादक हो।
+
+नीचे दी गई कहानी को ध्यान से जाँचो और सुधारो।
+
+जाँच के नियम:
+1. हर वाक्य शुद्ध, सरल और स्वाभाविक हिंदी में हो।
+2. कोई भी अर्थहीन, गलत या बेतुका वाक्य न रहे।
+3. कहानी की घटनाएँ तार्किक और आपस में जुड़ी हों।
+4. पात्रों के नाम, उम्र और व्यवहार एक जैसे रहें।
+5. संवाद स्वाभाविक और सही हों।
+6. कहानी का अंत पूरा और अर्थपूर्ण हो।
+7. मूल कहानी का विषय और उपयोगकर्ता की माँग न बदलो।
+8. उपयोगकर्ता ने जितनी पंक्तियाँ माँगी हैं, उतनी ही कहानी की पंक्तियाँ रखो।
+9. शीर्षक, Markdown और जरूरी Bold formatting सुरक्षित रखो।
+10. अपनी तरफ से कोई नई व्याख्या या टिप्पणी मत जोड़ो।
+
+सिर्फ सुधारी हुई पूरी कहानी लौटाओ।
+`;
+
+    const reviewedReply = await callAI(apiKey, [
+      {
+        role: "system",
+        content: reviewPrompt
+      },
+      {
+        role: "user",
+        content:
+          "उपयोगकर्ता की मूल माँग:\n" +
+          message +
+          "\n\nपहला कहानी उत्तर:\n" +
+          firstReply
+      }
+    ]);
+
+    return reviewedReply || firstReply;
+
+  } catch (reviewError) {
+    console.error(
+      "AI story review failed; using first reply:",
+      reviewError.message
+    );
+
+    return firstReply;
+  }
 }
 
 async function generateTitle({ message }) {
