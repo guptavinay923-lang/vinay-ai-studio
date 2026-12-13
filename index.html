@@ -309,5 +309,77 @@ finally{if(editorStopHandler){editorVideo.removeEventListener("timeupdate",edito
 function restoreLogin(){try{currentUser=JSON.parse(localStorage.getItem("vinay_ai_user")||"null")}catch(e){currentUser=null}token=localStorage.getItem("vinay_ai_token")||"";updateAccountUI();if(token)loadProjects()}
 restoreLogin();
 </script>
+  
+<!-- VINAY AI STUDIO - Floating Visitor Support Chat -->
+<style>
+#vinaySupportButton {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: 9998;
+  border: 0;
+  border-radius: 30px;
+  padding: 14px 19px;
+  color: white;
+  font-weight: bold;
+  background: linear-gradient(110deg,#8157ff,#287cff);
+  box-shadow: 0 5px 22px #0008;
+}
+#vinaySupportPanel {
+  display: none;
+  position: fixed;
+  right: 18px;
+  bottom: 82px;
+  width: min(380px,calc(100vw - 24px));
+  height: min(560px,calc(100vh - 115px));
+  z-index: 9999;
+  background: #111827;
+  border: 1px solid #514080;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 35px #000b;
+}
+#vinaySupportPanel iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #080b14;
+}
+@media(max-width:600px) {
+  #vinaySupportPanel {
+    right: 12px;
+    bottom: 78px;
+    width: calc(100vw - 24px);
+    height: min(620px,calc(100vh - 100px));
+  }
+}
+</style>
+
+<button id="vinaySupportButton"
+        type="button"
+        aria-expanded="false"
+        onclick="toggleVinaySupport()">
+  💬 Live Support
+</button>
+
+<div id="vinaySupportPanel">
+  <iframe
+    src="guest-chat.html"
+    title="VINAY AI STUDIO Visitor Support Chat"
+    loading="lazy">
+  </iframe>
+</div>
+
+<script>
+function toggleVinaySupport() {
+  const panel = document.getElementById("vinaySupportPanel");
+  const button = document.getElementById("vinaySupportButton");
+  const isOpen = panel.style.display === "block";
+
+  panel.style.display = isOpen ? "none" : "block";
+  button.setAttribute("aria-expanded", String(!isOpen));
+  button.textContent = isOpen ? "💬 Live Support" : "✖ Close Chat";
+}
+</script>
 </body>
 </html>
