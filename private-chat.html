@@ -229,7 +229,7 @@ async function loadHistory(){
   box.innerHTML="";
   (data.conversations||[]).forEach(chat=>{
    const row=document.createElement("div");
-   row.className="chat-item";
+   row.className="chat-item"+(chat._id===conversationId?" active":"");
    const title=document.createElement("div");
    title.className="chat-title";
    title.textContent=chat.title||"नई बातचीत";
