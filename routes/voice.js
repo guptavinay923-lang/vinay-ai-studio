@@ -1,45 +1,128 @@
+
 const express = require("express");
 const auth = require("../middleware/auth");
 
 const router = express.Router();
 
+const MAYA_URL = process.env.MAYA_TTS_URL;
+
+const ALLOWED_LANGUAGES = [
+  "as", "bn", "en", "gu", "hi",
+  "kn", "ml", "mr", "or", "pa", "ta", "te"
+];
+
+const ALLOWED_VOICES = [
+  "Ahana", "Vaidehi", "Malini", "Charvi",
+  "Jahnavi", "Anirban", "Nakul", "Vasant",
+  "Siddhant", "Satvik", "Abhay", "Nivedita",
+  "Ishwari", "Ritvik", "Vrinda", "Sreekar",
+  "Kayal", "Shaunak", "Akshat", "Tanushree"
+];
+
 router.post("/generate", auth, async (req, res) => {
   try {
     const {
       text,
-      language,
-      voice,
-      emotion,
-      speed
-    } = req.body;
+      language = "hi",
+      voice = "Ritvik"
+    } = req.body || {};
 
-    if (!text || !text.trim()) {
+    if (!text || typeof text !== "string" || !text.trim()) {
       return res.status(400).json({
         success: false,
-        message: "Text is required."
+        message: "Please enter text."
       });
     }
 
     if (text.length > 10000) {
       return res.status(400).json({
         success: false,
-        message: "Text is too long. Maximum 10000 characters."
+        message: "Maximum 10000 characters allowed."
       });
     }
 
-    return res.status(503).json({
-      success: false,
-      message: "Voice generation provider is not connected yet.",
-      requested: {
-        language: language || "auto",
-        voice: voice || "default",
-        emotion: emotion || "neutral",
-        speed: speed || 1
-      }
+    if (!ALLOWED_LANGUAGES.includes(language)) {
+      return res.status(400).json({
+        success: false,
+        message: "Unsupported language."
+      });
+    }
+
+    const selectedVoice = ALLOWED_VOICES.find(
+      item => item.toLowerCase() === String(voice).toLowerCase()
+    );
+
+    if (!selectedVoice) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid voice selected."
+      });
+    }
+
+    if (!MAYA_URL) {
+      return res.status(503).json({
+        success: false,
+        message: "Free Maya engine is not connected yet.",
+        nextStep: "Configure MAYA_TTS_URL when a free GPU engine is available."
+      });
+    }
+
+    const endpoint =
+      MAYA_URL.replace(/\/+$/, "") + "/v1/audio/speech";
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 120000);
+
+    let response;
+
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          input: text.trim(),
+          language,
+          voice: selectedVoice,
+          response_format: "wav",
+          normalize: true
+        }),
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    if (!response.ok) {
+      console.error("Maya provider error:", response.status);
+
+      return res.status(502).json({
+        success: false,
+        message: "Maya voice generation failed. Please try again."
+      });
+    }
+
+    const audio = Buffer.from(await response.arrayBuffer());
+
+    if (!audio.length) {
+      return res.status(502).json({
+        success: false,
+        message: "Maya returned empty audio."
+      });
+    }
+
+    res.set({
+      "Content-Type": "audio/wav",
+      "Content-Length": audio.length,
+      "Content-Disposition": 'attachment; filename="vinay-ai-voice.wav"',
+      "Cache-Control": "no-store"
     });
 
+    return res.status(200).send(audio);
+
   } catch (error) {
-    console.error("Voice generation error:", error);
+    console.error("Voice generation error:", error.message);
 
     return res.status(500).json({
       success: false,
