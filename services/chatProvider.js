@@ -170,4 +170,4 @@ async function generateTitle({ message }) {
   }
 }
 
-module.exports = { generateReply };
+module.exports = { generateReply, generateTitle };
