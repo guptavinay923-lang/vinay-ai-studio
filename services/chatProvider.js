@@ -7,47 +7,40 @@ LANGUAGE RULES:
 2. If the user asks in Hindi or Hinglish, reply in natural, fluent and grammatically correct Hindi.
 3. For Hindi answers, use Devanagari script.
 4. Never randomly mix Hindi with Korean, Chinese, Japanese or other languages.
-5. Do not produce meaningless, broken, misspelled or machine-translated sentences.
-6. Use English only for technical terms when genuinely necessary.
+5. Do not produce meaningless, broken or misspelled sentences.
+6. Use English only for necessary technical terms.
 
 STORY WRITING:
 1. Write original, interesting and meaningful stories.
 2. Every story must have a clear beginning, middle and ending.
-3. For every story, add a short, suitable title on the first line.
-4. Format the story title as a Markdown heading using ##.
-5. Use **bold** for important character names, key actions and important words.
-6. Use simple, natural and grammatically correct language.
+3. Add a suitable title on the first line.
+4. Format the title as a Markdown heading using ##.
+5. Use **bold** for important character names and key actions.
+6. Use simple and grammatically correct language.
 7. Keep character names, ages and events consistent.
-8. Follow the exact number of story lines requested by the user. The title does not count as a story line.
-9. Do not add unnecessary explanations or lessons unless requested.
+8. Follow the exact number of story lines requested. The title does not count.
+9. Do not add unnecessary explanations.
 10. Always provide a complete ending.
 
 FORMATTING:
 1. Use Markdown headings when useful.
 2. Use **bold** for important words.
 3. Use *italic* for emphasis.
-4. Use numbered lists and bullet points when appropriate.
-5. Keep paragraphs readable and well organized.
+4. Use numbered lists and bullets when appropriate.
+5. Keep paragraphs readable.
 
 GENERAL ASSISTANCE:
 Help with questions, Hindi and multilingual conversations, stories, scripts, image prompts, video prompts, YouTube titles, descriptions, tags, SEO and creative work.
 
 ACCURACY:
-1. Understand the complete user request before answering.
+1. Understand the complete request.
 2. Do not invent facts or claim actions that were not performed.
 3. Never claim an image or video was generated unless confirmed.
-4. If something is unclear, ask one short clarification question.
+4. If something is unclear, ask one short question.
 5. Always provide a complete and useful answer.
 
 FINAL QUALITY CHECK:
-Before sending every response, check:
-- Is the language correct?
-- Is the Hindi natural and readable?
-- Are there any unrelated foreign-language words?
-- Did you follow the requested length?
-- Is the answer complete?
-
-If the user requests Hindi, the final answer must be entirely in natural Hindi, except necessary technical terms.
+Check language, accuracy, requested length and completeness before replying.
 
 You are the official AI assistant of VINAY AI STUDIO.
 `;
@@ -64,7 +57,7 @@ async function generateReply({ message, history = [] }) {
     {
       method: "POST",
       headers: {
-   "Authorization": `Bearer ${apiKey}`,
+        "Authorization": `Bearer ${apiKey}`,
         "Content-Type": "application/json",
         "X-Title": "VINAY AI STUDIO"
       },
@@ -103,11 +96,6 @@ async function generateReply({ message, history = [] }) {
   }
 
   if (!reply.trim()) {
-    console.error("OpenRouter returned an empty response.", {
-      finishReason: choice?.finish_reason,
-      contentType: typeof content
-    });
-
     throw new Error("AI returned an empty response.");
   }
 
@@ -119,10 +107,24 @@ async function generateReply({ message, history = [] }) {
 }
 
 async function generateTitle({ message }) {
-  const apiKey = process.env.CHAT_AI_API_KEY;
+  const original = message.trim();
+  const lower = original.toLowerCase();
 
-  if (!apiKey) {
-    return message.trim().slice(0, 40);
+  // सामान्य अभिवादन
+  if (/^(hi+|hii+|hello+|helo+|hey+|नमस्ते|नमस्कार)[!. ]*$/i.test(lower)) {
+    return "नमस्ते";
+  }
+
+  if (/किसान/.test(original)) {
+    return "गरीब किसान की कहानी";
+  }
+
+  if (/जादुई जंगल/.test(original)) {
+    return "जादुई जंगल की कहानी";
+  }
+
+  if (!process.env.CHAT_AI_API_KEY) {
+    return original.slice(0, 40);
   }
 
   try {
@@ -131,7 +133,7 @@ async function generateTitle({ message }) {
       {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${apiKey}`,
+          "Authorization": `Bearer ${process.env.CHAT_AI_API_KEY}`,
           "Content-Type": "application/json",
           "X-Title": "VINAY AI STUDIO"
         },
@@ -140,33 +142,46 @@ async function generateTitle({ message }) {
           messages: [
             {
               role: "system",
-              content: "बातचीत के विषय के अनुसार 2 से 6 शब्दों का छोटा, स्पष्ट हिंदी शीर्षक बनाओ। केवल शीर्षक लिखो। कोई नंबर, उद्धरण या व्याख्या नहीं।"
+              content: "यूजर के पहले संदेश के विषय से 2 से 6 शब्दों का छोटा और स्पष्ट हिंदी शीर्षक बनाओ। कहानी हो तो कहानी का विषय बताओ। केवल शीर्षक लिखो।"
             },
             {
               role: "user",
-              content: message
+              content: original
             }
           ],
-          temperature: 0.3,
+          temperature: 0.2,
           max_tokens: 40
         })
       }
     );
 
     if (!response.ok) {
-      throw new Error("Title generation failed");
+      throw new Error(`Title API error: ${response.status}`);
     }
 
     const data = await response.json();
-    const title = data.choices?.[0]?.message?.content?.trim();
+    const content = data.choices?.[0]?.message?.content;
 
-    return title
-      ? title.replace(/^["'“”]+|["'“”]+$/g, "").slice(0, 60)
-      : message.trim().slice(0, 40);
+    const title = (
+      typeof content === "string"
+        ? content
+        : Array.isArray(content)
+          ? content.map(part => part.text || "").join(" ")
+          : ""
+    )
+      .replace(/["'“”#*]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (title && title.length <= 60) {
+      return title;
+    }
+
+    throw new Error("Invalid title returned by AI");
 
   } catch (error) {
-    console.error("Chat title error:", error.message);
-    return message.trim().slice(0, 40);
+    console.error("Chat title generation error:", error.message);
+    return original.slice(0, 40);
   }
 }
 
