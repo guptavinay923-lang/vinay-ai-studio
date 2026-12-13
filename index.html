@@ -164,6 +164,237 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 </section>
 
+  <section class="page" id="voice">
+    
+<section class="page" id="voice">
+  <h1>AI Voice Studio</h1>
+  <p class="subtitle">Create and preview voiceovers for free.</p>
+
+  <div class="card">
+    <div class="field">
+      <label>Project Title</label>
+      <input id="voiceTitle" placeholder="Voice project title">
+    </div>
+
+    <div class="field">
+      <label>Voice Script</label>
+      <textarea id="voicePrompt" rows="6"
+        placeholder="अपनी कहानी या डायलॉग यहाँ लिखें..."></textarea>
+    </div>
+
+    <div class="two">
+      <div class="field">
+        <label>Language</label>
+        <select id="voiceLanguage">
+          <option value="hi-IN">Hindi</option>
+          <option value="en-IN">English India</option>
+          <option value="en-US">English US</option>
+          <option value="es-ES">Spanish</option>
+          <option value="fr-FR">French</option>
+          <option value="ar-SA">Arabic</option>
+          <option value="ja-JP">Japanese</option>
+          <option value="de-DE">German</option>
+          <option value="pt-BR">Portuguese</option>
+          <option value="zh-CN">Chinese</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Voice Style</label>
+        <select id="voiceStyle">
+          <option value="Narrator">Narrator</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Child">Child</option>
+          <option value="Character Voice">Character Voice</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Available Device Voices</label>
+      <select id="deviceVoice">
+        <option value="">Loading voices...</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Speaking Speed: <span id="speedValue">1</span></label>
+      <input type="range" id="voiceSpeed"
+        min="0.5" max="2" step="0.1" value="1">
+    </div>
+
+    <div class="field">
+      <label>Pitch: <span id="pitchValue">1</span></label>
+      <input type="range" id="voicePitch"
+        min="0.5" max="2" step="0.1" value="1">
+    </div>
+
+    <div class="field">
+      <label>Volume: <span id="volumeValue">100%</span></label>
+      <input type="range" id="voiceVolume"
+        min="0" max="1" step="0.1" value="1">
+    </div>
+
+    <div class="two">
+      <button class="primary" type="button"
+        onclick="previewAIVoice()">▶ Play Voice</button>
+
+      <button class="primary" type="button"
+        onclick="stopAIVoice()">■ Stop Voice</button>
+    </div>
+
+    <br>
+
+    <button class="primary" type="button"
+      onclick="generateProject('ai-voice')">
+      Save Voice Project
+    </button>
+
+    <div class="status" id="voiceStatus"></div>
+
+    <p class="notice">
+      Free device-based voice preview. Voice availability and
+      quality depend on your browser and installed languages.
+    </p>
+  </div>
+</section>
+
+    <section class="page" id="voice">
+      
+let aiStudioVoices = [];
+
+function loadAIVoices() {
+  if (!("speechSynthesis" in window)) {
+    document.getElementById("voiceStatus").textContent =
+      "Your browser does not support voice playback.";
+    return;
+  }
+
+  aiStudioVoices = speechSynthesis.getVoices();
+
+  const selector = document.getElementById("deviceVoice");
+  if (!selector) return;
+
+  const language =
+    document.getElementById("voiceLanguage").value;
+
+  const matching = aiStudioVoices.filter(voice =>
+    voice.lang.toLowerCase().startsWith(
+      language.split("-")[0].toLowerCase()
+    )
+  );
+
+  selector.innerHTML = "";
+
+  const available = matching.length ? matching : aiStudioVoices;
+
+  available.forEach(voice => {
+    const option = document.createElement("option");
+    option.value = voice.name;
+    option.textContent = voice.name + " (" + voice.lang + ")";
+    selector.appendChild(option);
+  });
+
+  if (!available.length) {
+    selector.innerHTML =
+      '<option value="">No device voices available</option>';
+  }
+}
+
+function previewAIVoice() {
+  const script =
+    document.getElementById("voicePrompt").value.trim();
+
+  if (!script) {
+    document.getElementById("voiceStatus").textContent =
+      "Please enter your voice script first.";
+    return;
+  }
+
+  if (!("speechSynthesis" in window)) {
+    document.getElementById("voiceStatus").textContent =
+      "Voice playback is not supported.";
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(script);
+
+  const language =
+    document.getElementById("voiceLanguage").value;
+
+  utterance.lang = language;
+
+  const selectedName =
+    document.getElementById("deviceVoice").value;
+
+  const selectedVoice = aiStudioVoices.find(
+    voice => voice.name === selectedName
+  );
+
+  if (selectedVoice) {
+    utterance.voice = selectedVoice;
+  }
+
+  utterance.rate =
+    Number(document.getElementById("voiceSpeed").value);
+
+  utterance.pitch =
+    Number(document.getElementById("voicePitch").value);
+
+  utterance.volume =
+    Number(document.getElementById("voiceVolume").value);
+
+  utterance.onstart = () => {
+    document.getElementById("voiceStatus").textContent =
+      "Playing voice...";
+  };
+
+  utterance.onend = () => {
+    document.getElementById("voiceStatus").textContent =
+      "Voice playback completed.";
+  };
+
+  utterance.onerror = () => {
+    document.getElementById("voiceStatus").textContent =
+      "Voice playback failed. Try another voice.";
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+function stopAIVoice() {
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    document.getElementById("voiceStatus").textContent =
+      "Voice stopped.";
+  }
+}
+
+document.getElementById("voiceSpeed").addEventListener("input", e => {
+  document.getElementById("speedValue").textContent = e.target.value;
+});
+
+document.getElementById("voicePitch").addEventListener("input", e => {
+  document.getElementById("pitchValue").textContent = e.target.value;
+});
+
+document.getElementById("voiceVolume").addEventListener("input", e => {
+  document.getElementById("volumeValue").textContent =
+    Math.round(Number(e.target.value) * 100) + "%";
+});
+
+document.getElementById("voiceLanguage").addEventListener("change", () => {
+  loadAIVoices();
+});
+
+if ("speechSynthesis" in window) {
+  loadAIVoices();
+  speechSynthesis.onvoiceschanged = loadAIVoices;
+}
+
 <section class="page" id="image">
 <h1>Image to Video</h1><p class="subtitle">Choose an image and prepare your video project.</p>
 <div class="card">
