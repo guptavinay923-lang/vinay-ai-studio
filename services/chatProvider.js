@@ -118,4 +118,56 @@ async function generateReply({ message, history = [] }) {
   return reply.trim();
 }
 
+async function generateTitle({ message }) {
+  const apiKey = process.env.CHAT_AI_API_KEY;
+
+  if (!apiKey) {
+    return message.trim().slice(0, 40);
+  }
+
+  try {
+    const response = await fetch(
+      "https://openrouter.ai/api/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "X-Title": "VINAY AI STUDIO"
+        },
+        body: JSON.stringify({
+          model: "openrouter/free",
+          messages: [
+            {
+              role: "system",
+              content: "बातचीत के विषय के अनुसार 2 से 6 शब्दों का छोटा, स्पष्ट हिंदी शीर्षक बनाओ। केवल शीर्षक लिखो। कोई नंबर, उद्धरण या व्याख्या नहीं।"
+            },
+            {
+              role: "user",
+              content: message
+            }
+          ],
+          temperature: 0.3,
+          max_tokens: 40
+        })
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Title generation failed");
+    }
+
+    const data = await response.json();
+    const title = data.choices?.[0]?.message?.content?.trim();
+
+    return title
+      ? title.replace(/^["'“”]+|["'“”]+$/g, "").slice(0, 60)
+      : message.trim().slice(0, 40);
+
+  } catch (error) {
+    console.error("Chat title error:", error.message);
+    return message.trim().slice(0, 40);
+  }
+}
+
 module.exports = { generateReply };
