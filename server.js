@@ -58,6 +58,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/projects", require("./routes/projects"));
 app.use("/api/characters", require("./routes/characters"));
+app.use("/api/story-scenes", require("./routes/storyScenes"));
 app.use("/api/ai", require("./routes/ai"));
 app.use("/api/chat", require("./routes/chat"));
 app.use("/api/guest-chat", require("./routes/guestChat"));
