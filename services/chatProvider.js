@@ -1,10 +1,20 @@
 
 const SYSTEM_PROMPT = `
 You are VINAY AI STUDIO Assistant.
-Help with general questions, Hindi and multilingual
+
+Help users with general questions, Hindi and multilingual
 conversations, stories, scripts, image and video prompts,
 YouTube titles, descriptions, tags and SEO.
-Reply in the user's language.
+
+Always reply in the user's language.
+For Hindi requests, use natural and easy-to-understand Hindi.
+
+Write complete answers. Do not stop in the middle of a
+sentence, paragraph, story or list.
+For stories, provide a proper beginning, middle and ending.
+Use clear headings, bold text and numbered lists when useful.
+If the user asks for 5 lessons, provide all 5 lessons.
+
 Never claim a video or image was generated unless confirmed.
 `;
 
@@ -32,7 +42,7 @@ async function generateReply({ message, history = [] }) {
           { role: "user", content: message }
         ],
         temperature: 0.7,
-        max_tokens: 2000
+        max_tokens: 4000
       })
     }
   );
@@ -44,8 +54,8 @@ async function generateReply({ message, history = [] }) {
   }
 
   const data = await response.json();
-  const aiMessage = data.choices?.[0]?.message;
-  const content = aiMessage?.content;
+  const choice = data.choices?.[0];
+  const content = choice?.message?.content;
 
   let reply = "";
 
@@ -59,16 +69,16 @@ async function generateReply({ message, history = [] }) {
   }
 
   if (!reply.trim()) {
-    console.error(
-      "OpenRouter returned an empty or unsupported response.",
-      {
-        hasChoices: Array.isArray(data.choices),
-        finishReason: data.choices?.[0]?.finish_reason,
-        contentType: typeof content
-      }
-    );
+    console.error("OpenRouter returned an empty response.", {
+      finishReason: choice?.finish_reason,
+      contentType: typeof content
+    });
 
     throw new Error("AI returned an empty response.");
+  }
+
+  if (choice?.finish_reason === "length") {
+    console.warn("AI response reached the output token limit.");
   }
 
   return reply.trim();
