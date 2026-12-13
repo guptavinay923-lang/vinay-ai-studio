@@ -109,5 +109,6 @@ router.post("/generate", async (req, res) => {
       message: "Scenes Error: " + String(error.message || "Unknown error").slice(0, 500)
     });
   }
+});
 
 module.exports = router;
