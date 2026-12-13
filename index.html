@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -83,9 +84,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .chat-message.system{align-self:center;color:#ffb7bd;font-size:13px;background:#351c29;white-space:pre-wrap}
 .chat-message.assistant p{margin:5px 0 12px;color:inherit}
 .chat-message.assistant h1,.chat-message.assistant h2,.chat-message.assistant h3{color:#c8baff;margin:14px 0 8px;line-height:1.4}
-.chat-message.assistant h1{font-size:20px}
-.chat-message.assistant h2{font-size:18px}
-.chat-message.assistant h3{font-size:16px}
+.chat-message.assistant h1{font-size:20px}.chat-message.assistant h2{font-size:18px}.chat-message.assistant h3{font-size:16px}
 .chat-message.assistant ul,.chat-message.assistant ol{padding-left:23px;margin:7px 0 13px}
 .chat-message.assistant li{margin:5px 0}
 .chat-message.assistant blockquote{margin:10px 0;padding:8px 12px;border-left:3px solid var(--purple);background:#111c30;border-radius:4px;color:#cbd5e5}
@@ -97,6 +96,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .chat-hint{font-size:12px;color:var(--muted)}
 .chat-suggestions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .chat-suggestions button{font-size:12px}
+.voice-tools{display:flex;gap:10px;flex-wrap:wrap}
+.voice-tools button{flex:1;min-width:135px}
+.voice-meta{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
+.voice-choice{background:#0c1422;border:1px solid var(--border);border-radius:10px;padding:12px;margin:10px 0}
+.voice-status-box{padding:12px;border:1px solid var(--border);border-radius:9px;background:#0c1422;margin-top:12px;line-height:1.5}
 @media(max-width:900px){.sidebar{transform:translateX(-100%);transition:.25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-btn{display:block}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.content{padding:18px}.topbar{padding:0 14px}.grid,.two,.editor-time{grid-template-columns:1fr}h1{font-size:23px}.youtube{font-size:12px}.project{align-items:flex-start;flex-wrap:wrap}.project-thumb,.project-placeholder{width:70px;height:60px}.project-actions{width:100%;justify-content:flex-end}.edit-box{padding:17px}.chat-messages{height:55vh;min-height:300px}.chat-message{max-width:95%}}
 </style>
@@ -121,14 +125,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="nav-label">COMMUNITY</div>
 <a class="nav-btn" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener">▶ YouTube Channel</a>
 </aside>
-
 <main class="main">
 <header class="topbar">
 <div class="top-left"><button class="menu-btn" onclick="toggleMenu()">☰</button><strong>VINAY AI STUDIO</strong></div>
 <div class="top-actions"><a class="youtube" href="https://www.youtube.com/@VinayAnimationStudio" target="_blank" rel="noopener">▶ YouTube</a><div class="avatar" id="avatar">V</div></div>
 </header>
-
 <div class="content">
+
 <section class="page active" id="home">
 <h1>Welcome to VINAY AI STUDIO</h1><p class="subtitle">Your creative AI video production workspace.</p>
 <div class="grid">
@@ -163,25 +166,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 </section>
 
+<!-- IMPROVED AI VOICE STUDIO -->
 <section class="page" id="voice">
 <h1>AI Voice Studio</h1>
-<p class="subtitle">Create and preview voiceovers for free.</p>
+<p class="subtitle">अपनी स्क्रिप्ट को फोन में उपलब्ध वास्तविक आवाजों से सुनें।</p>
 <div class="card">
-<div class="field">
-<label>Project Title</label>
-<input id="voiceTitle" placeholder="Voice project title">
-</div>
-<div class="field">
-<label>Voice Script</label>
-<textarea id="voicePrompt" rows="6" placeholder="अपनी कहानी या डायलॉग यहाँ लिखें..."></textarea>
-</div>
+<div class="field"><label>Project Title</label><input id="voiceTitle" maxlength="150" placeholder="Voice project title"></div>
+<div class="field"><label>Voice Script</label><textarea id="voicePrompt" rows="7" maxlength="12000" placeholder="अपनी कहानी या डायलॉग यहाँ लिखें..."></textarea><div class="voice-meta"><span id="voiceCharCount">0</span> / 12000 characters</div></div>
 <div class="two">
-<div class="field">
-<label>Language</label>
+<div class="field"><label>Language</label>
 <select id="voiceLanguage">
-<option value="hi-IN">Hindi</option>
-<option value="en-IN">English India</option>
-<option value="en-US">English US</option>
+<option value="hi-IN">Hindi (भारत)</option>
+<option value="en-IN">English (India)</option>
+<option value="en-US">English (US)</option>
 <option value="es-ES">Spanish</option>
 <option value="fr-FR">French</option>
 <option value="ar-SA">Arabic</option>
@@ -189,45 +186,47 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <option value="de-DE">German</option>
 <option value="pt-BR">Portuguese</option>
 <option value="zh-CN">Chinese</option>
-</select>
-</div>
-<div class="field">
-<label>Voice Style</label>
+</select></div>
+<div class="field"><label>Speaking Style</label>
 <select id="voiceStyle">
-<option value="Narrator">Narrator</option>
-<option value="Male">Male</option>
-<option value="Female">Female</option>
-<option value="Child">Child</option>
-<option value="Character Voice">Character Voice</option>
+<option value="standard">Standard</option>
+<option value="narrator">Story Narrator</option>
+<option value="character">Character Dialogue</option>
 </select>
+<div class="voice-meta">यह बोलने की गति और अंदाज़ बदलता है, आवाज का लिंग नहीं।</div>
 </div>
 </div>
 <div class="field">
 <label>Available Device Voices</label>
-<select id="deviceVoice">
-<option value="">Loading voices...</option>
-</select>
+<select id="deviceVoice"><option value="">आवाजें लोड हो रही हैं...</option></select>
+<div class="voice-meta" id="voiceAvailability">फोन की उपलब्ध आवाजें खोजी जा रही हैं।</div>
+</div>
+<div class="voice-tools">
+<button class="secondary" type="button" id="refreshVoicesBtn" onclick="loadAIVoices(true)">↻ Refresh Voices</button>
+<button class="secondary" type="button" id="testVoiceBtn" onclick="testSelectedVoice()">🔊 Test Selected Voice</button>
 </div>
 <div class="field">
-<label>Speaking Speed: <span id="speedValue">1</span></label>
-<input type="range" id="voiceSpeed" min="0.5" max="2" step="0.1" value="1">
+<label>Speaking Speed: <span id="speedValue">1.0</span></label>
+<input type="range" id="voiceSpeed" min="0.75" max="1.35" step="0.05" value="1">
+<div class="voice-meta">सामान्य गति के आसपास रखें ताकि शब्द साफ सुनाई दें।</div>
 </div>
 <div class="field">
-<label>Pitch: <span id="pitchValue">1</span></label>
-<input type="range" id="voicePitch" min="0.5" max="2" step="0.1" value="1">
+<label>Pitch: <span id="pitchValue">1.0</span></label>
+<input type="range" id="voicePitch" min="0.9" max="1.1" step="0.05" value="1">
+<div class="voice-meta">Pitch में बहुत बदलाव करने से आवाज अस्वाभाविक हो सकती है।</div>
 </div>
 <div class="field">
 <label>Volume: <span id="volumeValue">100%</span></label>
-<input type="range" id="voiceVolume" min="0" max="1" step="0.1" value="1">
+<input type="range" id="voiceVolume" min="0" max="1" step="0.05" value="1">
 </div>
-<div class="two">
-<button class="primary" type="button" onclick="previewAIVoice()">▶ Play Voice</button>
-<button class="primary" type="button" onclick="stopAIVoice()">■ Stop Voice</button>
+<div class="voice-tools">
+<button class="primary" type="button" onclick="previewAIVoice()">▶ Play Script</button>
+<button class="secondary" type="button" onclick="stopAIVoice()">■ Stop Voice</button>
 </div>
+<div class="voice-status-box" id="voiceStatus" aria-live="polite">पहले भाषा और उपलब्ध आवाज चुनें। फिर Test Selected Voice दबाकर आवाज जाँचें।</div>
 <br>
-<button class="primary" type="button" onclick="generateProject('ai-voice')">Save Voice Project</button>
-<div class="status" id="voiceStatus"></div>
-<p class="notice">Free device-based voice preview. Voice availability and quality depend on your browser and installed languages. This browser feature does not directly export MP3 or WAV files.</p>
+<button class="primary" type="button" onclick="generateProject('ai-voice')">💾 Save Voice Project</button>
+<p class="notice">यह ₹0 फोन-आधारित Voice Preview है। आवाजों की गुणवत्ता और Male/Female विकल्प आपके फोन तथा ब्राउज़र में उपलब्ध वास्तविक आवाजों पर निर्भर हैं। यह सिस्टम सीधे MP3/WAV फाइल नहीं बनाता।</p>
 </div>
 </section>
 
@@ -270,12 +269,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="notice" id="editorInfo">Select an MP4 or WebM video. Exported videos can be saved to My Projects. Maximum upload size is 50 MB.</div>
 </div>
 <div class="card">
-<h3>2. Video Timeline</h3>
-<p id="editorCurrentTime">Current position: 0.0 seconds</p>
+<h3>2. Video Timeline</h3><p id="editorCurrentTime">Current position: 0.0 seconds</p>
 <input type="range" class="editor-range" id="editorTimeline" min="0" max="100" value="0" step="0.1">
-<div class="editor-actions">
-<button class="secondary" onclick="editorPlay()">▶ Play</button><button class="secondary" onclick="editorPause()">⏸ Pause</button><button class="secondary" onclick="editorGoStart()">↤ Start</button>
-</div>
+<div class="editor-actions"><button class="secondary" onclick="editorPlay()">▶ Play</button><button class="secondary" onclick="editorPause()">⏸ Pause</button><button class="secondary" onclick="editorGoStart()">↤ Start</button></div>
 </div>
 <div class="card">
 <h3>3. Trim Video</h3>
@@ -306,10 +302,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <h1>🤖 VINAY AI Assistant</h1>
 <p class="subtitle">आपका अपना AI सहायक — सवाल पूछें, कहानी लिखवाएँ और YouTube के लिए मदद लें।</p>
 <div class="card chat-card">
-<div class="chat-heading">
-<div><h2>VINAY AI CHAT</h2><small style="color:var(--muted)">Multilingual AI Assistant</small></div>
-<button class="secondary" onclick="clearChat()">🗑 Clear Chat</button>
-</div>
+<div class="chat-heading"><div><h2>VINAY AI CHAT</h2><small style="color:var(--muted)">Multilingual AI Assistant</small></div><button class="secondary" onclick="clearChat()">🗑 Clear Chat</button></div>
 <div class="chat-suggestions" style="padding:0 18px">
 <button class="secondary" onclick="useSuggestion('मेरे लिए एक नई हिंदी कहानी लिखो।')">कहानी लिखो</button>
 <button class="secondary" onclick="useSuggestion('मेरे YouTube वीडियो के लिए SEO title, description और tags बनाओ।')">YouTube SEO</button>
@@ -324,10 +317,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 <div class="chat-compose">
 <textarea id="chatInput" maxlength="10000" placeholder="यहाँ अपना सवाल लिखें..." onkeydown="handleChatKey(event)"></textarea>
-<div class="chat-compose-row">
-<span class="chat-hint">Enter = Send · Shift + Enter = New line</span>
-<button class="primary" id="chatSendBtn" onclick="sendChatMessage()">➤ Send</button>
-</div>
+<div class="chat-compose-row"><span class="chat-hint">Enter = Send · Shift + Enter = New line</span><button class="primary" id="chatSendBtn" onclick="sendChatMessage()">➤ Send</button></div>
 <p id="chatStatus" class="status"></p>
 </div>
 </div>
@@ -382,6 +372,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="edit-status" id="editProjectStatus"></div>
 </div>
 </div>
+
 <script>
 const API_URL="https://vinay-ai-studio-api.onrender.com";
 let token=localStorage.getItem("vinay_ai_token")||"";
@@ -389,13 +380,20 @@ let currentUser=null;
 let projectImageUrls=[],projectVideoUrls=[];
 let editorVideoUrl=null,editorExportUrl=null,editorExportBlob=null;
 let editorRecording=false,editorRecorder=null,editorStream=null,editorStopHandler=null;
-let chatHistory=[];
-let chatRequestId=0;
+let chatHistory=[],chatRequestId=0;
+
+/* VOICE ENGINE */
 let aiStudioVoices=[];
+let voicePlaybackId=0;
+let voiceChunks=[];
+let voiceChunkIndex=0;
+let voiceIsPlaying=false;
+let voiceLoadTimer=null;
 
 try{currentUser=JSON.parse(localStorage.getItem("vinay_ai_user")||"null")}catch(e){currentUser=null}
 
 function toggleMenu(){document.getElementById("sidebar").classList.toggle("open")}
+
 function showPage(page,button){
 document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
 const selected=document.getElementById(page);if(!selected)return;
@@ -409,10 +407,12 @@ if(page==="account")updateAccountUI();
 if(page==="chat"&&!token)setStatus("chatStatus","AI Assistant इस्तेमाल करने के लिए पहले Login करें।",true);
 if(page==="voice")loadAIVoices();
 }
+
 function setStatus(id,message,isError=false){
 const el=document.getElementById(id);if(!el)return;
 el.textContent=message;el.style.color=isError?"#ff8290":"#16c784";
 }
+
 async function apiRequest(path,method="GET",data=null){
 const headers={"Content-Type":"application/json"};
 if(token)headers.Authorization="Bearer "+token;
@@ -423,6 +423,7 @@ const result=await response.json().catch(()=>({}));
 if(!response.ok)throw new Error(result.message||result.error||"Request failed");
 return result;
 }
+
 async function uploadFile(file,allowedTypes,label){
 if(!token)throw new Error("Please login first.");
 if(!file)throw new Error("Please select a file.");
@@ -436,93 +437,277 @@ return result.file;
 }
 async function uploadImageFile(file){return uploadFile(file,["image/jpeg","image/png","image/webp"],"Image")}
 
-/* FREE DEVICE AI VOICE */
+/* IMPROVED DEVICE VOICE SYSTEM */
 
-function loadAIVoices(){
+function getVoiceLanguage(){
+return document.getElementById("voiceLanguage").value.toLowerCase();
+}
+
+function getLanguageName(code){
+const names={
+"hi":"Hindi","en":"English","es":"Spanish","fr":"French",
+"ar":"Arabic","ja":"Japanese","de":"German","pt":"Portuguese","zh":"Chinese"
+};
+return names[code.split("-")[0]]||code;
+}
+
+function getVoiceId(voice){
+return voice.name+"|"+voice.lang+"|"+String(voice.voiceURI||"");
+}
+
+function getMatchingVoices(){
+const language=getVoiceLanguage();
+const languageCode=language.split("-")[0];
+return aiStudioVoices.filter(v=>
+String(v.lang||"").toLowerCase().replace("_","-").startsWith(languageCode+"-")||
+String(v.lang||"").toLowerCase()===languageCode
+);
+}
+
+function loadAIVoices(showMessage=false){
+if(!("speechSynthesis" in window)){
+setStatus("voiceStatus","यह ब्राउज़र Voice Playback सपोर्ट नहीं करता।",true);
+return;
+}
+
+const selector=document.getElementById("deviceVoice");
+const info=document.getElementById("voiceAvailability");
+if(!selector)return;
+
+const previous=selector.value;
+aiStudioVoices=window.speechSynthesis.getVoices()||[];
+
+selector.innerHTML="";
+if(!aiStudioVoices.length){
+selector.innerHTML='<option value="">कोई आवाज अभी उपलब्ध नहीं है</option>';
+info.textContent="फोन की आवाजें अभी लोड नहीं हुई हैं। Refresh Voices दबाएँ या फोन की Text-to-speech settings जाँचें।";
+if(showMessage)setStatus("voiceStatus","अभी कोई device voice उपलब्ध नहीं मिली।",true);
+return;
+}
+
+const matching=getMatchingVoices();
+const available=matching.length?matching:[];
+
+if(!available.length){
+selector.innerHTML='<option value="">इस भाषा की आवाज उपलब्ध नहीं</option>';
+info.textContent=getLanguageName(getVoiceLanguage())+" की कोई device voice नहीं मिली। फोन में इस भाषा का TTS voice install करें।";
+if(showMessage)setStatus("voiceStatus",getLanguageName(getVoiceLanguage())+" की आवाज फोन में उपलब्ध नहीं है। दूसरी भाषा की आवाज को इस भाषा के नाम से नहीं चलाया जाएगा।",true);
+return;
+}
+
+available.forEach((voice,index)=>{
+const option=document.createElement("option");
+option.value=getVoiceId(voice);
+const details=[];
+if(voice.default)details.push("Default");
+if(voice.localService)details.push("On device");
+option.textContent=voice.name+" ("+voice.lang+")"+(details.length?" · "+details.join(", "):"");
+selector.appendChild(option);
+});
+
+const previousVoice=available.find(v=>getVoiceId(v)===previous);
+if(previousVoice)selector.value=previous;
+else{
+const preferred=available.find(v=>v.default)||available[0];
+selector.value=getVoiceId(preferred);
+}
+
+info.textContent=available.length+" वास्तविक "+getLanguageName(getVoiceLanguage())+" device voice मिलीं। केवल इसी भाषा की आवाजें दिखाई जा रही हैं।";
+
+if(showMessage)setStatus("voiceStatus","आवाजों की सूची अपडेट हो गई। अब Test Selected Voice दबाकर आवाज सुनें।");
+}
+
+function getSelectedVoice(){
+const selected=document.getElementById("deviceVoice").value;
+return aiStudioVoices.find(v=>getVoiceId(v)===selected)||null;
+}
+
+function getVoiceSettings(){
+const style=document.getElementById("voiceStyle").value;
+let rate=Number(document.getElementById("voiceSpeed").value);
+let pitch=Number(document.getElementById("voicePitch").value);
+if(style==="narrator")rate=Math.min(rate,0.95);
+if(style==="character")rate=Math.min(1.15,rate*1.05);
+return{
+rate:Math.max(0.75,Math.min(1.35,rate)),
+pitch:Math.max(0.9,Math.min(1.1,pitch)),
+volume:Number(document.getElementById("voiceVolume").value)
+};
+}
+
+function splitVoiceText(text,maxLength=180){
+const sentences=String(text||"").match(/[^.!?।\n]+[.!?।]?|\n+/g)||[];
+const chunks=[];
+let current="";
+sentences.forEach(sentence=>{
+const part=sentence.trim();
+if(!part)return;
+if((current+" "+part).trim().length<=maxLength){
+current=(current+" "+part).trim();
+}else{
+if(current)chunks.push(current);
+if(part.length>maxLength){
+let remaining=part;
+while(remaining.length>maxLength){
+let cut=remaining.lastIndexOf(" ",maxLength);
+if(cut<50)cut=maxLength;
+chunks.push(remaining.slice(0,cut).trim());
+remaining=remaining.slice(cut).trim();
+}
+current=remaining;
+}else current=part;
+}
+});
+if(current)chunks.push(current);
+return chunks;
+}
+
+function stopAIVoice(silent=false){
+voicePlaybackId++;
+voiceChunks=[];
+voiceChunkIndex=0;
+voiceIsPlaying=false;
+if("speechSynthesis" in window)window.speechSynthesis.cancel();
+if(!silent)setStatus("voiceStatus","आवाज रोक दी गई है।");
+}
+
+function speakVoiceChunk(playbackId){
+if(playbackId!==voicePlaybackId)return;
+if(voiceChunkIndex>=voiceChunks.length){
+voiceIsPlaying=false;
+setStatus("voiceStatus","Voice Playback पूरा हुआ।");
+return;
+}
+
+const selectedVoice=getSelectedVoice();
+if(!selectedVoice){
+voiceIsPlaying=false;
+setStatus("voiceStatus","कृपया उपलब्ध भाषा की आवाज चुनें।",true);
+return;
+}
+
+const chunk=voiceChunks[voiceChunkIndex];
+const utterance=new SpeechSynthesisUtterance(chunk);
+utterance.voice=selectedVoice;
+utterance.lang=selectedVoice.lang;
+const settings=getVoiceSettings();
+utterance.rate=settings.rate;
+utterance.pitch=settings.pitch;
+utterance.volume=settings.volume;
+
+utterance.onstart=()=>{
+if(playbackId===voicePlaybackId){
+setStatus("voiceStatus","आवाज चल रही है... ("+(voiceChunkIndex+1)+"/"+voiceChunks.length+")");
+}
+};
+utterance.onend=()=>{
+if(playbackId!==voicePlaybackId)return;
+voiceChunkIndex++;
+if(voiceChunkIndex<voiceChunks.length){
+setTimeout(()=>speakVoiceChunk(playbackId),100);
+}else{
+voiceIsPlaying=false;
+setStatus("voiceStatus","Voice Playback पूरा हुआ।");
+}
+};
+utterance.onerror=(event)=>{
+if(playbackId!==voicePlaybackId)return;
+voiceIsPlaying=false;
+if(event.error==="canceled"||event.error==="interrupted")return;
+setStatus("voiceStatus","आवाज चलाने में समस्या आई: "+event.error+". दूसरी उपलब्ध voice चुनकर जाँचें।",true);
+};
+
+window.speechSynthesis.speak(utterance);
+}
+
+function playVoiceText(text){
 if(!("speechSynthesis" in window)){
 setStatus("voiceStatus","आपका ब्राउज़र Voice Playback सपोर्ट नहीं करता।",true);
 return;
 }
-aiStudioVoices=window.speechSynthesis.getVoices();
-const selector=document.getElementById("deviceVoice");
-if(!selector)return;
-
-const language=document.getElementById("voiceLanguage").value.toLowerCase();
-const matching=aiStudioVoices.filter(v=>v.lang.toLowerCase().startsWith(language.split("-")[0]));
-const available=matching.length?matching:aiStudioVoices;
-const previous=selector.value;
-
-selector.innerHTML="";
-if(!available.length){
-selector.innerHTML='<option value="">No device voices available</option>';
-setStatus("voiceStatus","इस समय कोई device voice उपलब्ध नहीं है। फोन की Text-to-Speech settings जाँचें।",true);
+if(!getSelectedVoice()){
+setStatus("voiceStatus","इस भाषा की कोई उपलब्ध device voice नहीं है।",true);
 return;
 }
-
-available.forEach(voice=>{
-const option=document.createElement("option");
-option.value=voice.name;
-option.textContent=voice.name+" ("+voice.lang+")";
-selector.appendChild(option);
-});
-
-if(available.some(v=>v.name===previous))selector.value=previous;
-else{
-const preferred=available.find(v=>v.lang.toLowerCase()===language);
-if(preferred)selector.value=preferred.name;
+if(!text.trim()){
+setStatus("voiceStatus","पहले Voice Script लिखें।",true);
+return;
 }
+stopAIVoice(true);
+const playbackId=voicePlaybackId;
+voiceChunks=splitVoiceText(text);
+voiceChunkIndex=0;
+voiceIsPlaying=true;
+setStatus("voiceStatus","आवाज तैयार हो रही है...");
+speakVoiceChunk(playbackId);
 }
 
 function previewAIVoice(){
 const script=document.getElementById("voicePrompt").value.trim();
-if(!script){setStatus("voiceStatus","पहले Voice Script लिखें।",true);return}
-if(!("speechSynthesis" in window)){setStatus("voiceStatus","Voice Playback समर्थित नहीं है।",true);return}
-
-const synthesis=window.speechSynthesis;
-synthesis.cancel();
-
-const utterance=new SpeechSynthesisUtterance(script);
-const language=document.getElementById("voiceLanguage").value;
-utterance.lang=language;
-
-const selectedName=document.getElementById("deviceVoice").value;
-const selectedVoice=aiStudioVoices.find(v=>v.name===selectedName);
-if(selectedVoice)utterance.voice=selectedVoice;
-
-utterance.rate=Number(document.getElementById("voiceSpeed").value);
-utterance.pitch=Number(document.getElementById("voicePitch").value);
-utterance.volume=Number(document.getElementById("voiceVolume").value);
-
-utterance.onstart=()=>setStatus("voiceStatus","आवाज़ चल रही है...");
-utterance.onend=()=>setStatus("voiceStatus","Voice Playback पूरा हुआ।");
-utterance.onerror=event=>{
-if(event.error!=="canceled")setStatus("voiceStatus","Voice Playback नहीं हो पाया। दूसरी device voice चुनकर देखें।",true);
-};
-
-synthesis.speak(utterance);
+playVoiceText(script);
 }
 
-function stopAIVoice(){
-if("speechSynthesis" in window){
-window.speechSynthesis.cancel();
-setStatus("voiceStatus","Voice रोक दी गई है।");
+function testSelectedVoice(){
+const voice=getSelectedVoice();
+if(!voice){
+setStatus("voiceStatus","पहले उपलब्ध आवाज चुनें।",true);
+return;
 }
+const language=getVoiceLanguage();
+let sample="नमस्ते! यह VINAY AI STUDIO में चुनी गई आवाज का परीक्षण है।";
+if(language.startsWith("en"))sample="Hello! This is a voice test from VINAY AI STUDIO.";
+if(language.startsWith("es"))sample="Hola. Esta es una prueba de voz.";
+if(language.startsWith("fr"))sample="Bonjour. Ceci est un test vocal.";
+if(language.startsWith("ar"))sample="مرحبا، هذا اختبار صوتي.";
+if(language.startsWith("ja"))sample="こんにちは。これは音声テストです。";
+if(language.startsWith("de"))sample="Hallo. Dies ist ein Sprachtest.";
+if(language.startsWith("pt"))sample="Olá. Este é um teste de voz.";
+if(language.startsWith("zh"))sample="你好，这是语音测试。";
+playVoiceText(sample);
 }
+
+document.getElementById("voiceLanguage").addEventListener("change",()=>{
+stopAIVoice(true);
+loadAIVoices(true);
+});
+
+document.getElementById("deviceVoice").addEventListener("change",()=>{
+stopAIVoice(true);
+const voice=getSelectedVoice();
+if(voice)setStatus("voiceStatus","चुनी गई आवाज: "+voice.name+" ("+voice.lang+"). Test Selected Voice दबाकर सुनें।");
+});
+
+document.getElementById("voiceStyle").addEventListener("change",()=>{
+if(voiceIsPlaying)stopAIVoice(true);
+setStatus("voiceStatus","Speaking Style बदल गया। यह गति और बोलने का अंदाज़ बदलता है, वास्तविक voice identity नहीं।");
+});
+
+document.getElementById("voicePrompt").addEventListener("input",e=>{
+document.getElementById("voiceCharCount").textContent=e.target.value.length;
+});
 
 document.getElementById("voiceSpeed").addEventListener("input",e=>{
-document.getElementById("speedValue").textContent=e.target.value;
+document.getElementById("speedValue").textContent=Number(e.target.value).toFixed(2).replace(/0+$/,"").replace(/\.$/,"");
 });
 document.getElementById("voicePitch").addEventListener("input",e=>{
-document.getElementById("pitchValue").textContent=e.target.value;
+document.getElementById("pitchValue").textContent=Number(e.target.value).toFixed(2).replace(/0+$/,"").replace(/\.$/,"");
 });
 document.getElementById("voiceVolume").addEventListener("input",e=>{
 document.getElementById("volumeValue").textContent=Math.round(Number(e.target.value)*100)+"%";
 });
-document.getElementById("voiceLanguage").addEventListener("change",loadAIVoices);
 
 if("speechSynthesis" in window){
+window.speechSynthesis.onvoiceschanged=()=>loadAIVoices();
 loadAIVoices();
-window.speechSynthesis.onvoiceschanged=loadAIVoices;
+let attempts=0;
+voiceLoadTimer=setInterval(()=>{
+attempts++;
+loadAIVoices();
+if(aiStudioVoices.length||attempts>=12){
+clearInterval(voiceLoadTimer);
+voiceLoadTimer=null;
+}
+},1000);
 }
 
 /* ACCOUNT */
@@ -531,14 +716,19 @@ async function registerUser(){
 const name=document.getElementById("registerName").value.trim(),email=document.getElementById("registerEmail").value.trim(),password=document.getElementById("registerPassword").value;
 if(!name||!email||!password){setStatus("authStatus","Please fill all fields.",true);return}
 if(password.length<8){setStatus("authStatus","Password must be at least 8 characters.",true);return}
-try{setStatus("authStatus","Creating your account...");const result=await apiRequest("/api/auth/register","POST",{name,email,password});
-if(result.token){saveLogin(result);setStatus("authStatus","Account created successfully!")}else{setStatus("authStatus",result.message||"Registration successful. Please login.");switchAuth("login")}
+try{
+setStatus("authStatus","Creating your account...");
+const result=await apiRequest("/api/auth/register","POST",{name,email,password});
+if(result.token){saveLogin(result);setStatus("authStatus","Account created successfully!")}
+else{setStatus("authStatus",result.message||"Registration successful. Please login.");switchAuth("login")}
 }catch(error){setStatus("authStatus",error.message,true)}
 }
 async function loginUser(){
 const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPassword").value;
 if(!email||!password){setStatus("authStatus","Enter email and password.",true);return}
-try{setStatus("authStatus","Logging in...");const result=await apiRequest("/api/auth/login","POST",{email,password});
+try{
+setStatus("authStatus","Logging in...");
+const result=await apiRequest("/api/auth/login","POST",{email,password});
 if(!result.token)throw new Error("Login response did not contain a token.");
 saveLogin(result);setStatus("authStatus","Login successful!");
 }catch(error){setStatus("authStatus",error.message,true)}
@@ -553,8 +743,11 @@ function updateAccountUI(){
 const logged=!!(token&&currentUser);
 document.getElementById("authForms").style.display=logged?"none":"block";
 document.getElementById("loggedInBox").style.display=logged?"block":"none";
-if(logged){document.getElementById("accountName").textContent="Name: "+(currentUser.name||"User");document.getElementById("accountEmail").textContent="Email: "+(currentUser.email||"");document.getElementById("avatar").textContent=(currentUser.name||"V").charAt(0).toUpperCase()}
-else document.getElementById("avatar").textContent="V";
+if(logged){
+document.getElementById("accountName").textContent="Name: "+(currentUser.name||"User");
+document.getElementById("accountEmail").textContent="Email: "+(currentUser.email||"");
+document.getElementById("avatar").textContent=(currentUser.name||"V").charAt(0).toUpperCase();
+}else document.getElementById("avatar").textContent="V";
 }
 function switchAuth(type){
 const login=type==="login";
@@ -602,12 +795,9 @@ title=document.getElementById("thumbTitle").value.trim();
 prompt=document.getElementById("thumbPrompt").value.trim();
 statusId="thumbStatus";
 }
-
 if(!title||!prompt){setStatus(statusId,"Please enter a title and description.",true);return}
-
 const saveButton=type==="image-to-video"?document.getElementById("imageSaveBtn"):null;
 if(saveButton)saveButton.disabled=true;
-
 try{
 if(type==="image-to-video"){
 const fileInput=document.getElementById("imageFile"),file=fileInput.files&&fileInput.files[0];
@@ -617,22 +807,21 @@ const uploadedFile=await uploadImageFile(file);
 prompt+="\n\n[VINAY_IMAGE_ID:"+uploadedFile.id+"]";
 setStatus(statusId,"Image uploaded. Saving project...");
 }
-
 if(type==="ai-voice"){
 const voiceSettings={
 language:document.getElementById("voiceLanguage").value,
 style:document.getElementById("voiceStyle").value,
 deviceVoice:document.getElementById("deviceVoice").value,
+deviceVoiceName:(getSelectedVoice()||{}).name||"",
+deviceVoiceLang:(getSelectedVoice()||{}).lang||"",
 speed:Number(document.getElementById("voiceSpeed").value),
 pitch:Number(document.getElementById("voicePitch").value),
 volume:Number(document.getElementById("voiceVolume").value)
 };
 prompt+="\n\n[VINAY_VOICE_SETTINGS:"+encodeURIComponent(JSON.stringify(voiceSettings))+"]";
 }
-
 await apiRequest("/api/projects","POST",{title,type,prompt,duration});
 setStatus(statusId,"Project saved successfully!");
-
 if(type==="image-to-video"){
 document.getElementById("imageFile").value="";
 document.getElementById("imagePreview").style.display="none";
@@ -659,15 +848,17 @@ async function loadProjectThumbnail(img,fileId){
 try{
 const blob=await fetchUploadedMedia(fileId);
 if(!blob.type.startsWith("image/"))throw new Error("Not an image.");
-const url=URL.createObjectURL(blob);projectImageUrls.push(url);img.src=url;img.style.display="block";
-return true;
+const url=URL.createObjectURL(blob);projectImageUrls.push(url);img.src=url;img.style.display="block";return true;
 }catch(error){img.style.display="none";return false}
 }
 async function playProjectVideo(fileId,button){
 if(!token){alert("Please login first.");return}
 button.disabled=true;const oldText=button.textContent;button.textContent="Loading...";
-try{const blob=await fetchUploadedMedia(fileId);if(!blob.type.startsWith("video/"))throw new Error("Uploaded file is not a video.");const url=URL.createObjectURL(blob);projectVideoUrls.push(url);openVideoModal(url)}
-catch(error){alert(error.message)}
+try{
+const blob=await fetchUploadedMedia(fileId);
+if(!blob.type.startsWith("video/"))throw new Error("Uploaded file is not a video.");
+const url=URL.createObjectURL(blob);projectVideoUrls.push(url);openVideoModal(url);
+}catch(error){alert(error.message)}
 finally{button.disabled=false;button.textContent=oldText}
 }
 async function loadProjects(){
@@ -689,7 +880,7 @@ const placeholder=document.createElement("div");placeholder.className="project-p
 details.appendChild(img);details.appendChild(placeholder);
 loadProjectThumbnail(img,imageId).then(loaded=>{placeholder.textContent="🖼️";if(loaded)placeholder.style.display="none"});
 }else{
-const placeholder=document.createElement("div");placeholder.className="project-placeholder";placeholder.textContent=videoId?"🎥":project.type==="text-to-video"?"🎬":"📁";details.appendChild(placeholder)
+const placeholder=document.createElement("div");placeholder.className="project-placeholder";placeholder.textContent=videoId?"🎥":project.type==="text-to-video"?"🎬":"📁";details.appendChild(placeholder);
 }
 const textBox=document.createElement("div"),heading=document.createElement("strong"),small=document.createElement("small");
 heading.textContent=project.title||"Untitled Project";small.textContent=(project.type||"Project")+" · "+(project.status||"Saved");
@@ -700,7 +891,9 @@ const edit=document.createElement("button");edit.className="edit-btn";edit.textC
 const remove=document.createElement("button");remove.className="danger";remove.textContent="Delete";remove.onclick=()=>deleteProject(project._id);
 actions.appendChild(edit);actions.appendChild(remove);item.appendChild(details);item.appendChild(actions);list.appendChild(item);
 });
-}catch(error){list.innerHTML="";const message=document.createElement("p");message.className="empty";message.textContent=error.message;list.appendChild(message)}
+}catch(error){
+list.innerHTML="";const message=document.createElement("p");message.className="empty";message.textContent=error.message;list.appendChild(message);
+}
 }
 
 /* EDIT PROJECT */
@@ -737,18 +930,23 @@ let prompt=document.getElementById("editProjectPrompt").value.trim();
 const markers=document.getElementById("editProjectMarkers").value.trim(),button=document.getElementById("updateProjectBtn"),status=document.getElementById("editProjectStatus");
 if(!id){status.textContent="Project ID is missing.";status.style.color="#ff8290";return}
 if(!title){status.textContent="Please enter a project title.";status.style.color="#ff8290";return}
-if(!prompt){status.textContent="Please enter a project prompt or description.";status.style.color="#ff8290";return}
+if(!prompt){status.textContent="Please enter a project prompt or project description.";status.style.color="#ff8290";return}
 if(markers)prompt+="\n\n"+markers;
 button.disabled=true;status.textContent="Updating project...";status.style.color="#16c784";
-try{const result=await apiRequest("/api/projects/"+encodeURIComponent(id),"PUT",{title,prompt});status.textContent=result.message||"Project updated successfully!";status.style.color="#16c784";await loadProjects();setTimeout(()=>closeEditModal(),700)}
-catch(error){status.textContent=error.message||"Could not update project.";status.style.color="#ff8290"}
+try{
+const result=await apiRequest("/api/projects/"+encodeURIComponent(id),"PUT",{title,prompt});
+status.textContent=result.message||"Project updated successfully!";status.style.color="#16c784";
+await loadProjects();setTimeout(()=>closeEditModal(),700);
+}catch(error){status.textContent=error.message||"Could not update project.";status.style.color="#ff8290"}
 finally{button.disabled=false}
 }
 async function deleteProject(id){
 if(!id||!confirm("Are you sure you want to delete this project?"))return;
-try{await apiRequest("/api/projects/"+encodeURIComponent(id),"DELETE");loadProjects()}catch(error){alert(error.message)}
+try{await apiRequest("/api/projects/"+encodeURIComponent(id),"DELETE");loadProjects()}
+catch(error){alert(error.message)}
 }
 function updateProjectCount(count){document.getElementById("projectCount").textContent=count}
+
 function previewImage(input){
 const preview=document.getElementById("imagePreview"),file=input.files&&input.files[0];
 if(!file){preview.style.display="none";preview.removeAttribute("src");return}
@@ -797,8 +995,13 @@ if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>editorVideo.dura
 return{start,end};
 }
 function editorPreviewTrim(){
-try{const trim=editorGetTrim();editorVideo.pause();
-const startPlayback=function(){editorVideo.removeEventListener("seeked",startPlayback);editorVideo.ontimeupdate=function(){if(editorVideo.currentTime>=trim.end){editorVideo.pause();editorVideo.ontimeupdate=null}};editorVideo.play().catch(()=>{document.getElementById("editorStatus").textContent="Could not preview this clip."})};
+try{
+const trim=editorGetTrim();editorVideo.pause();
+const startPlayback=function(){
+editorVideo.removeEventListener("seeked",startPlayback);
+editorVideo.ontimeupdate=function(){if(editorVideo.currentTime>=trim.end){editorVideo.pause();editorVideo.ontimeupdate=null}};
+editorVideo.play().catch(()=>{document.getElementById("editorStatus").textContent="Could not preview this clip."});
+};
 editorVideo.addEventListener("seeked",startPlayback,{once:true});editorVideo.currentTime=trim.start;
 }catch(error){alert(error.message)}
 }
@@ -903,8 +1106,7 @@ const bullet=trimmed.match(/^[-*+]\s+(.+)$/);
 if(bullet){flushParagraph();addListItem(bullet[1]);continue}
 const numbered=trimmed.match(/^\d+[.)]\s+(.+)$/);
 if(numbered){
-flushParagraph();
-if(!list)list=document.createElement("ol");
+flushParagraph();if(!list)list=document.createElement("ol");
 const li=document.createElement("li");appendInlineMarkdown(li,numbered[1]);list.appendChild(li);continue;
 }
 closeList();paragraph.push(trimmed);
@@ -964,6 +1166,7 @@ token=localStorage.getItem("vinay_ai_token")||"";
 updateAccountUI();if(token)loadProjects();
 }
 window.addEventListener("beforeunload",function(){
+stopAIVoice(true);
 clearProjectImageUrls();clearProjectVideoUrls();
 if(editorVideoUrl)URL.revokeObjectURL(editorVideoUrl);
 if(editorExportUrl)URL.revokeObjectURL(editorExportUrl);
@@ -982,7 +1185,6 @@ box-shadow:0 4px 14px #0008;text-decoration:none;transition:transform .2s;
 #vinay-whatsapp-button:hover{transform:scale(1.08);background:#1ebe5d}
 #vinay-whatsapp-button svg{width:35px;height:35px;fill:currentColor}
 </style>
-
 <a id="vinay-whatsapp-button"
 href="https://wa.me/918626818797"
 target="_blank"
@@ -993,6 +1195,5 @@ title="WhatsApp पर संपर्क करें">
 <path d="M20.52 3.48A11.8 11.8 0 0 0 12.1 0C5.55 0 .22 5.33.22 11.88c0 2.09.55 4.13 1.6 5.93L.12 24l6.34-1.66a11.9 11.9 0 0 0 5.64 1.43h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.24-6.15-3.47-8.41ZM12.1 21.75a9.85 9.85 0 0 1-5.02-1.37l-.36-.21-3.76.99 1-3.66-.24-.38a9.83 9.83 0 1 1 8.38 4.63Zm5.4-7.37c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.47-2.4-1.49-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.17.3 2.1 3.21 5.08 4.5.71.31 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/>
 </svg>
 </a>
-
 </body>
 </html>
