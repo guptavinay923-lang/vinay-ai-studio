@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character Memory - VINAY AI STUDIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1120;color:#eef2ff;font-family:Arial,sans-serif;padding:18px}
+.container{max-width:950px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:23px;margin:0}
+p{color:#aab7d0}
+.card{background:#152238;border:1px solid #30415e;border-radius:13px;padding:18px;margin-bottom:18px}
+h2{font-size:18px;margin-top:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;color:#c5d0e5;margin-bottom:6px}
+input,textarea{width:100%;padding:12px;border:1px solid #40516d;border-radius:8px;background:#0e192c;color:white;font:14px Arial}
+textarea{min-height:75px;resize:vertical}
+.field{margin-bottom:12px}
+button{border:0;border-radius:8px;padding:11px 15px;background:#7657e8;color:white;cursor:pointer;font-size:14px}
+.secondary{background:#30415e}
+.danger{background:#8b3546}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.character{background:#1b2b45;padding:14px;border-radius:10px;margin:10px 0}
+.character h3{margin:0 0 7px}
+.small{font-size:12px;color:#aab7d0}
+#status{padding:10px 0;color:#c5b8ff}
+.hidden{display:none}
+@media(max-width:600px){body{padding:12px}.grid{grid-template-columns:1fr}h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <div>
+  <h1>🎭 Character Memory</h1>
+  <p>अपने कहानी के Characters को हमेशा एक जैसा रखें।</p>
+ </div>
+ <button class="secondary" onclick="location.href='index.html'">← Dashboard</button>
+</header>
+
+<div class="card">
+<h2 id="formTitle">＋ नया Character बनाएँ</h2>
+<form id="characterForm">
+ <div class="grid">
+  <div class="field">
+   <label>Character का नाम *</label>
+   <input id="name" maxlength="80" required placeholder="जैसे मोहन">
+  </div>
+  <div class="field">
+   <label>उम्र</label>
+   <input id="age" maxlength="40" placeholder="जैसे 12 साल">
+  </div>
+  <div class="field">
+   <label>कहानी में भूमिका</label>
+   <input id="role" maxlength="300" placeholder="जैसे गरीब जलेबी वाला">
+  </div>
+  <div class="field">
+   <label>चेहरे का विवरण</label>
+   <textarea id="face" placeholder="चेहरे का आकार, रंग और पहचान"></textarea>
+  </div>
+  <div class="field">
+   <label>बालों का विवरण</label>
+   <textarea id="hair" placeholder="बालों का रंग और स्टाइल"></textarea>
+  </div>
+  <div class="field">
+   <label>आँखों का विवरण</label>
+   <textarea id="eyes" placeholder="आँखों का रंग और आकार"></textarea>
+  </div>
+  <div class="field">
+   <label>शरीर और कद</label>
+   <textarea id="body" placeholder="शरीर की बनावट और कद"></textarea>
+  </div>
+  <div class="field">
+   <label>अन्य पहचान</label>
+   <textarea id="other" placeholder="कोई खास पहचान"></textarea>
+  </div>
+  <div class="field">
+   <label>कपड़े और रंग</label>
+   <textarea id="clothing" placeholder="जैसे नीली कमीज और भूरे पैंट"></textarea>
+  </div>
+  <div class="field">
+   <label>आवाज़ का विवरण</label>
+   <textarea id="voice" placeholder="जैसे शांत और मीठी हिंदी आवाज़"></textarea>
+  </div>
+ </div>
+ <div class="field">
+  <label>Animation Style</label>
+  <input id="animationStyle" maxlength="300" placeholder="जैसे 3D cartoon या 2D animation">
+ </div>
+ <div class="actions">
+  <button type="submit" id="saveBtn">💾 Character सेव करें</button>
+  <button type="button" class="secondary hidden" id="cancelBtn" onclick="resetForm()">Cancel</button>
+ </div>
+</form>
+<div id="status"></div>
+</div>
+
+<div class="card">
+<h2>📁 आपके Characters</h2>
+<div id="characters"><p>Characters लोड हो रहे हैं...</p></div>
+</div>
+</div>
+
+<script>
+const API="https://vinay-ai-studio-api.onrender.com";
+const token=localStorage.getItem("vinay_ai_token")||"";
+let editingId=null;
+
+if(!token){
+ alert("कृपया पहले Owner Account से Login करें।");
+ location.href="index.html";
+}
+
+async function request(path,method="GET",data=null){
+ const options={
+  method,
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+token
+  }
+ };
+ if(data)options.body=JSON.stringify(data);
+ const response=await fetch(API+path,options);
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.message||"Request failed");
+ return result;
+}
+
+function value(id){
+ return document.getElementById(id).value.trim();
+}
+
+function setStatus(message){
+ document.getElementById("status").textContent=message;
+}
+
+function getFormData(){
+ return {
+  name:value("name"),
+  age:value("age"),
+  role:value("role"),
+  appearance:{
+   face:value("face"),
+   hair:value("hair"),
+   eyes:value("eyes"),
+   body:value("body"),
+   other:value("other")
+  },
+  clothing:value("clothing"),
+  voice:value("voice"),
+  animationStyle:value("animationStyle")
+ };
+}
+
+async function loadCharacters(){
+ const box=document.getElementById("characters");
+ try{
+  const data=await request("/api/characters");
+  box.innerHTML="";
+  const list=data.characters||[];
+  if(!list.length){
+   box.innerHTML="<p>अभी कोई Character सेव नहीं है।</p>";
+   return;
+  }
+  list.forEach(c=>{
+   const item=document.createElement("div");
+   item.className="character";
+
+   const title=document.createElement("h3");
+   title.textContent="🎭 "+c.name;
+
+   const info=document.createElement("p");
+   info.className="small";
+   info.textContent=[c.age,c.role].filter(Boolean).join(" • ")||"कोई अतिरिक्त जानकारी नहीं";
+
+   const actions=document.createElement("div");
+   actions.className="actions";
+
+   const edit=document.createElement("button");
+   edit.textContent="✏️ Edit";
+   edit.onclick=()=>editCharacter(c);
+
+   const prompt=document.createElement("button");
+   prompt.className="secondary";
+   prompt.textContent="📋 Prompt कॉपी";
+   prompt.onclick=()=>copyPrompt(c._id);
+
+   const del=document.createElement("button");
+   del.className="danger";
+   del.textContent="🗑️ Delete";
+   del.onclick=()=>deleteCharacter(c._id);
+
+   actions.append(edit,prompt,del);
+   item.append(title,info,actions);
+   box.appendChild(item);
+  });
+ }catch(error){
+  box.textContent=error.message;
+ }
+}
+
+function editCharacter(c){
+ editingId=c._id;
+ const a=c.appearance||{};
+ const values={
+  name:c.name,age:c.age,role:c.role,
+  face:a.face,hair:a.hair,eyes:a.eyes,
+  body:a.body,other:a.other,
+  clothing:c.clothing,voice:c.voice,
+  animationStyle:c.animationStyle
+ };
+ Object.keys(values).forEach(id=>{
+  document.getElementById(id).value=values[id]||"";
+ });
+ document.getElementById("formTitle").textContent="✏️ Character Edit करें";
+ document.getElementById("saveBtn").textContent="अपडेट करें";
+ document.getElementById("cancelBtn").classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetForm(){
+ editingId=null;
+ document.getElementById("characterForm").reset();
+ document.getElementById("formTitle").textContent="＋ नया Character बनाएँ";
+ document.getElementById("saveBtn").textContent="💾 Character सेव करें";
+ document.getElementById("cancelBtn").classList.add("hidden");
+ setStatus("");
+}
+
+document.getElementById("characterForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=document.getElementById("saveBtn");
+ btn.disabled=true;
+ setStatus("सेव हो रहा है...");
+ try{
+  const path="/api/characters"+(editingId?"/"+editingId:"");
+  const result=await request(path,editingId?"PUT":"POST",getFormData());
+  setStatus(editingId?"Character अपडेट हो गया।":"Character सेव हो गया।");
+  resetForm();
+  await loadCharacters();
+ }catch(error){
+  setStatus(error.message);
+ }finally{
+  btn.disabled=false;
+ }
+});
+
+async function deleteCharacter(id){
+ if(!confirm("क्या आप यह Character हटाना चाहते हैं?"))return;
+ try{
+  await request("/api/characters/"+id,"DELETE");
+  setStatus("Character हटा दिया गया।");
+  if(editingId===id)resetForm();
+  await loadCharacters();
+ }catch(error){setStatus(error.message)}
+}
+
+async function copyPrompt(id){
+ try{
+  const data=await request("/api/characters/"+id);
+  await navigator.clipboard.writeText(data.consistencyPrompt);
+  setStatus("Consistency Prompt कॉपी हो गया।");
+ }catch(error){setStatus("Prompt कॉपी नहीं हुआ: "+error.message)}
+}
+
+loadCharacters();
+</script>
+</body>
+</html>
