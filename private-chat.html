@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private AI Chat - VINAY AI STUDIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1120;color:#eef2ff;font-family:Arial,sans-serif}
+.app{display:flex;height:100dvh}
+.sidebar{width:280px;background:#111b2e;border-right:1px solid #26344d;padding:18px;display:flex;flex-direction:column}
+.logo{font-size:21px;font-weight:bold;margin-bottom:22px}
+.logo span{color:#9b87ff}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px;background:#7657e8;color:white;font-size:14px}
+.new{width:100%;margin-bottom:18px}
+.history{overflow:auto;flex:1}
+.chat-item{padding:11px;margin:5px 0;border-radius:8px;background:#1a2740;display:flex;gap:8px;align-items:center}
+.chat-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;font-size:13px}
+.delete{background:#422532;padding:7px 9px}
+.back{background:#26344d;margin-top:12px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{padding:17px 20px;border-bottom:1px solid #26344d;font-weight:bold}
+.messages{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:15px}
+.message{max-width:850px;width:fit-content;padding:13px 16px;border-radius:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#493a91;align-self:flex-end}
+.assistant{background:#17263e;align-self:flex-start}
+.welcome{margin:auto;text-align:center;color:#aab7d0;line-height:1.8}
+.composer{padding:15px;border-top:1px solid #26344d;display:flex;gap:10px}
+textarea{flex:1;resize:none;min-height:48px;max-height:130px;padding:13px;border:1px solid #34445f;border-radius:10px;background:#111b2e;color:white;font:15px Arial}
+.status{padding:0 16px 10px;color:#aab7d0;font-size:12px}
+@media(max-width:650px){
+.sidebar{width:115px;padding:10px}
+.logo{font-size:14px;line-height:1.5}
+.chat-item{padding:8px}
+.chat-title{font-size:11px}
+.delete{padding:6px}
+.messages{padding:13px}
+.composer{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<div class="logo">VINAY <span>AI STUDIO</span></div>
+<button class="new" onclick="newChat()">＋ नई चैट</button>
+<div class="history" id="history"></div>
+<button class="back" onclick="location.href='/'">← Dashboard</button>
+</aside>
+<main class="main">
+<header>🤖 Private AI Assistant</header>
+<div class="messages" id="messages">
+<div class="welcome" id="welcome">
+<h2>नमस्ते! 👋</h2>
+यह आपकी निजी AI बातचीत है।<br>
+आपकी चैट सेव रहेगी और Visitor Support Chat से अलग होगी।
+</div>
+</div>
+<div class="status" id="status">AI Assistant तैयार है।</div>
+<div class="composer">
+<textarea id="message" placeholder="अपना सवाल लिखें..." rows="2"></textarea>
+<button id="send" onclick="sendMessage()">भेजें ➤</button>
+</div>
+</main>
+</div>
+<script>
+const API="https://vinay-ai-studio-api.onrender.com";
+const token=localStorage.getItem("vinay_ai_token")||"";
+let conversationId=null;
+let busy=false;
+
+if(!token){
+ alert("कृपया पहले अपने Owner Account से Login करें।");
+ location.href="/";
+}
+
+async function request(path,method="GET",data=null){
+ const options={
+  method,
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+token
+  }
+ };
+ if(data)options.body=JSON.stringify(data);
+ const response=await fetch(API+path,options);
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.message||"Request failed");
+ return result;
+}
+
+function status(text){document.getElementById("status").textContent=text}
+
+function addMessage(role,content){
+ const welcome=document.getElementById("welcome");
+ if(welcome)welcome.remove();
+ const item=document.createElement("div");
+ item.className="message "+(role==="user"?"user":"assistant");
+ item.textContent=content;
+ document.getElementById("messages").appendChild(item);
+ document.getElementById("messages").scrollTop=
+ document.getElementById("messages").scrollHeight;
+}
+
+function clearMessages(){
+ document.getElementById("messages").innerHTML="";
+}
+
+function showWelcome(){
+ clearMessages();
+ const div=document.createElement("div");
+ div.className="welcome";
+ div.id="welcome";
+ div.innerHTML="<h2>नमस्ते! 👋</h2>यह आपकी निजी AI बातचीत है।<br>अपना सवाल लिखकर शुरू करें।";
+ document.getElementById("messages").appendChild(div);
+}
+
+function newChat(){
+ conversationId=null;
+ showWelcome();
+ document.querySelectorAll(".chat-item").forEach(x=>x.style.outline="none");
+ status("नई बातचीत शुरू करें।");
+ document.getElementById("message").focus();
+}
+
+async function loadHistory(){
+ try{
+  const data=await request("/api/chat/history");
+  const box=document.getElementById("history");
+  box.innerHTML="";
+  (data.conversations||[]).forEach(chat=>{
+   const row=document.createElement("div");
+   row.className="chat-item";
+   const title=document.createElement("div");
+   title.className="chat-title";
+   title.textContent=chat.title||"नई बातचीत";
+   title.onclick=()=>openChat(chat._id);
+   const del=document.createElement("button");
+   del.className="delete";
+   del.textContent="×";
+   del.title="बातचीत हटाएँ";
+   del.onclick=()=>deleteChat(chat._id);
+   row.append(title,del);
+   box.appendChild(row);
+  });
+ }catch(error){
+  status(error.message);
+ }
+}
+
+async function openChat(id){
+ try{
+  const data=await request("/api/chat/history/"+id);
+  conversationId=id;
+  clearMessages();
+  (data.conversation.messages||[]).forEach(m=>addMessage(m.role,m.content));
+  status("पुरानी बातचीत खुल गई।");
+ }catch(error){status(error.message)}
+}
+
+async function deleteChat(id){
+ if(!confirm("क्या आप यह बातचीत हटाना चाहते हैं?"))return;
+ try{
+  await request("/api/chat/history/"+id,"DELETE");
+  if(conversationId===id)newChat();
+  await loadHistory();
+  status("बातचीत हटा दी गई।");
+ }catch(error){status(error.message)}
+}
+
+async function sendMessage(){
+ if(busy)return;
+ const input=document.getElementById("message");
+ const message=input.value.trim();
+ if(!message)return;
+ if(message.length>10000){status("संदेश 10,000 अक्षरों से छोटा रखें।");return}
+
+ busy=true;
+ document.getElementById("send").disabled=true;
+ input.value="";
+ addMessage("user",message);
+ status("AI जवाब तैयार कर रहा है...");
+
+ try{
+  const data=await request("/api/chat","POST",{
+   message,
+   ...(conversationId?{conversationId}:{})
+  });
+  conversationId=data.conversationId;
+  addMessage("assistant",data.reply);
+  status("बातचीत सेव हो गई।");
+  await loadHistory();
+ }catch(error){
+  addMessage("assistant","माफ़ कीजिए, जवाब नहीं मिल पाया। "+error.message);
+  status("कृपया दोबारा कोशिश करें।");
+ }finally{
+  busy=false;
+  document.getElementById("send").disabled=false;
+  input.focus();
+ }
+}
+
+document.getElementById("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
+});
+
+loadHistory();
+</script>
+</body>
+</html>
