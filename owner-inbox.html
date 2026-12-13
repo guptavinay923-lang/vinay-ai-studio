@@ -22,47 +22,73 @@ button:disabled{opacity:.5}
 .visitor{color:#8ab4ff;font-weight:bold}
 .msg{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 .reply{background:#102d29;border-left:3px solid #31bd91;padding:10px;margin-top:12px;border-radius:6px;white-space:pre-wrap}
-textarea{width:100%;min-height:75px;background:#0b1020;color:white;border:1px solid #394866;border-radius:8px;padding:10px;margin-top:12px;resize:vertical}
+textarea{width:100%;min-height:90px;background:#0b1020;color:white;border:1px solid #394866;border-radius:8px;padding:10px;margin-top:12px;resize:vertical;font-size:15px}
 .actions{display:flex;justify-content:flex-end;margin-top:8px}
 .empty{text-align:center;padding:35px;color:#aab6d3}
 .error{color:#ff9292}
 </style>
 </head>
 <body>
+
 <header>
-  <h2>💬 VINAY AI STUDIO</h2>
-  <small>Private Visitor Support • Owner Inbox</small>
+<h2>💬 VINAY AI STUDIO</h2>
+<small>Private Visitor Support • Owner Inbox</small>
 </header>
 
 <main>
-  <div class="top">
-    <div>
-      <h3>Visitor Messages</h3>
-      <small>यह Inbox केवल Owner के लिए है।</small>
-    </div>
-    <div class="count">Unread: <strong id="unread">0</strong></div>
-  </div>
+<div class="top">
+<div>
+<h3>Visitor Messages</h3>
+<small>यह Inbox केवल Owner के लिए है।</small>
+</div>
+<div class="count">Unread: <strong id="unread">0</strong></div>
+</div>
 
-  <div style="margin-top:15px">
-    <button onclick="loadMessages()">↻ Refresh Inbox</button>
-    <button onclick="logout()" style="background:#743b49">Logout</button>
-  </div>
+<div style="margin-top:15px">
+<button id="refreshButton" type="button">↻ Refresh Inbox</button>
+<button id="logoutButton" type="button" style="background:#743b49">Logout</button>
+</div>
 
-  <div id="status">Inbox लोड हो रहा है...</div>
-  <section id="messages"></section>
+<div id="status">Inbox लोड हो रहा है...</div>
+<section id="messages"></section>
 </main>
 
 <script>
 const API = "https://vinay-ai-studio-api.onrender.com/api/guest-chat";
 const token = localStorage.getItem("vinay_ai_token");
+const DRAFT_KEY = "vinay_owner_inbox_drafts";
 
 const statusBox = document.getElementById("status");
 const messagesBox = document.getElementById("messages");
 const unreadBox = document.getElementById("unread");
+const refreshButton = document.getElementById("refreshButton");
+
+let loading = false;
+
+function getDrafts(){
+  try{
+    return JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}");
+  }catch(e){
+    return {};
+  }
+}
+
+function saveDraft(id,value){
+  const drafts = getDrafts();
+  drafts[id] = value;
+  localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts));
+}
+
+function deleteDraft(id){
+  const drafts = getDrafts();
+  delete drafts[id];
+  localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts));
+}
 
 function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
   })[char]);
 }
 
@@ -71,8 +97,8 @@ function dateText(value){
   return isNaN(date) ? "" : date.toLocaleString("hi-IN");
 }
 
-async function api(path, options={}){
-  const response = await fetch(API + path, {
+async function api(path,options={}){
+  const response = await fetch(API + path,{
     ...options,
     headers:{
       "Content-Type":"application/json",
@@ -82,23 +108,30 @@ async function api(path, options={}){
   });
 
   const data = await response.json().catch(()=>({}));
+
   if(!response.ok){
     throw new Error(data.message || "API request failed ("+response.status+")");
   }
+
   return data;
 }
 
 async function loadMessages(){
+  if(loading) return;
+
   if(!token){
-    statusBox.innerHTML = '<span class="error">Login Token नहीं मिला। पहले Owner Account से Login करें।</span>';
+    statusBox.innerHTML =
+      '<span class="error">Login Token नहीं मिला। पहले Owner Account से Login करें।</span>';
     messagesBox.innerHTML = "";
     return;
   }
 
+  loading = true;
+  refreshButton.disabled = true;
   statusBox.textContent = "Messages लोड हो रहे हैं...";
 
   try{
-    const [result, unread] = await Promise.all([
+    const [result,unread] = await Promise.all([
       api("/owner/messages"),
       api("/owner/unread-count")
     ]);
@@ -106,13 +139,17 @@ async function loadMessages(){
     unreadBox.textContent = unread.count ?? 0;
 
     const messages = result.messages || [];
+    const drafts = getDrafts();
+
     messagesBox.innerHTML = "";
 
     if(!messages.length){
-      messagesBox.innerHTML = '<div class="empty">अभी कोई Visitor Message नहीं आया है।</div>';
+      messagesBox.innerHTML =
+        '<div class="empty">अभी कोई Visitor Message नहीं आया है।</div>';
     }
 
     messages.forEach(item=>{
+      const id = String(item._id);
       const card = document.createElement("article");
       card.className = "message";
 
@@ -122,32 +159,54 @@ async function loadMessages(){
           · ${escapeHTML(dateText(item.createdAt))}
           · ${escapeHTML(item.status || "unread")}
         </div>
+
         <div class="msg">${escapeHTML(item.message)}</div>
-        ${item.ownerReply ? `<div class="reply"><b>आपका जवाब:</b><br>${escapeHTML(item.ownerReply)}</div>` : ""}
-        ${!item.ownerReply ? `
-          <textarea maxlength="3000" placeholder="Visitor को अपना जवाब लिखें..." id="reply-${escapeHTML(item._id)}"></textarea>
-          <div class="actions">
-            <button data-reply-id="${escapeHTML(item._id)}">जवाब भेजें</button>
-          </div>
-        ` : ""}
+
+        ${item.ownerReply
+          ? `<div class="reply"><b>आपका जवाब:</b><br>${escapeHTML(item.ownerReply)}</div>`
+          : `
+            <textarea
+              maxlength="3000"
+              placeholder="Visitor को अपना जवाब लिखें..."
+              data-draft-id="${escapeHTML(id)}"
+            >${escapeHTML(drafts[id] || "")}</textarea>
+            <div class="actions">
+              <button type="button" data-reply-id="${escapeHTML(id)}">जवाब भेजें</button>
+            </div>
+          `
+        }
       `;
 
       messagesBox.appendChild(card);
     });
 
     statusBox.textContent = "Inbox अपडेट हुआ: " + dateText(new Date());
+
   }catch(error){
-    statusBox.innerHTML = '<span class="error">Inbox Error: '+escapeHTML(error.message)+'</span>';
+    statusBox.innerHTML =
+      '<span class="error">Inbox Error: '+escapeHTML(error.message)+'</span>';
+  }finally{
+    loading = false;
+    refreshButton.disabled = false;
   }
 }
 
-messagesBox.addEventListener("click", async event=>{
+// लिखे हुए जवाब को तुरंत सुरक्षित रखें
+messagesBox.addEventListener("input",event=>{
+  const field = event.target.closest("textarea[data-draft-id]");
+  if(!field) return;
+
+  saveDraft(field.dataset.draftId,field.value);
+});
+
+// जवाब भेजने का बटन
+messagesBox.addEventListener("click",async event=>{
   const button = event.target.closest("button[data-reply-id]");
   if(!button) return;
 
   const id = button.dataset.replyId;
-  const field = document.getElementById("reply-" + id);
-  const reply = field?.value.trim();
+  const field = button.parentElement.parentElement.querySelector("textarea");
+  const reply = field ? field.value.trim() : "";
 
   if(!reply){
     alert("कृपया जवाब लिखें।");
@@ -160,24 +219,30 @@ messagesBox.addEventListener("click", async event=>{
   try{
     await api("/owner/messages/"+encodeURIComponent(id)+"/reply",{
       method:"PATCH",
-      body:JSON.stringify({reply})
+      body:JSON.stringify({reply:reply})
     });
+
+    deleteDraft(id);
+    statusBox.textContent = "आपका जवाब सफलतापूर्वक भेज दिया गया।";
     await loadMessages();
+
   }catch(error){
-    alert("जवाब नहीं भेजा गया: " + error.message);
+    alert("जवाब नहीं भेजा गया: "+error.message);
     button.disabled = false;
     button.textContent = "जवाब भेजें";
   }
 });
 
-function logout(){
+refreshButton.addEventListener("click",loadMessages);
+
+document.getElementById("logoutButton").addEventListener("click",()=>{
   if(confirm("क्या आप Inbox से बाहर जाना चाहते हैं?")){
     location.href = "index.html";
   }
-}
+});
 
+// केवल शुरुआत में Inbox लोड होगा। Auto Refresh बंद है।
 loadMessages();
-setInterval(loadMessages, 15000);
 </script>
 </body>
 </html>
