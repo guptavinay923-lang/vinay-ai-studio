@@ -25,6 +25,7 @@ button:disabled{opacity:.5}
 </style>
 </head>
 <body>
+
 <header>
 <h2>💬 VINAY AI STUDIO</h2>
 <p>Private Visitor Support Chat</p>
@@ -35,7 +36,8 @@ button:disabled{opacity:.5}
 <div id="messages" aria-live="polite"></div>
 
 <form id="chatForm">
-<input id="messageInput" maxlength="3000" placeholder="अपना संदेश लिखें..." autocomplete="off" required>
+<input id="messageInput" maxlength="3000"
+placeholder="अपना संदेश लिखें..." autocomplete="off" required>
 <button id="sendButton" type="submit" disabled>Send</button>
 </form>
 </main>
@@ -56,11 +58,7 @@ function createVisitorId(){
 function createVisitorToken(){
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
-
-  return Array.from(
-    bytes,
-    b => b.toString(16).padStart(2,"0")
-  ).join("");
+  return Array.from(bytes,b => b.toString(16).padStart(2,"0")).join("");
 }
 
 let visitorId = localStorage.getItem("vinay_guest_visitor_id");
@@ -68,12 +66,12 @@ let visitorToken = localStorage.getItem("vinay_guest_visitor_token");
 
 if(!visitorId){
   visitorId = createVisitorId();
-  localStorage.setItem("vinay_guest_visitor_id", visitorId);
+  localStorage.setItem("vinay_guest_visitor_id",visitorId);
 }
 
 if(!visitorToken){
   visitorToken = createVisitorToken();
-  localStorage.setItem("vinay_guest_visitor_token", visitorToken);
+  localStorage.setItem("vinay_guest_visitor_token",visitorToken);
 }
 
 let sessionReady = false;
@@ -84,11 +82,9 @@ async function registerSession(){
   try{
     statusBox.textContent = "Securing your private chat...";
 
-    const response = await fetch(API + "/session", {
+    const response = await fetch(API + "/session",{
       method:"POST",
-      headers:{
-        "Content-Type":"application/json"
-      },
+      headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
         visitorId:visitorId,
         token:visitorToken
@@ -98,15 +94,7 @@ async function registerSession(){
     const result = await response.json();
 
     if(!response.ok || !result.success){
-      if(response.status === 403 || response.status === 409){
-        throw new Error(
-          "यह पुराना Chat Session सत्यापित नहीं हो सका। कृपया वेबसाइट Owner से सहायता लें।"
-        );
-      }
-
-      throw new Error(
-        result.message || "Chat session could not be created."
-      );
+      throw new Error(result.message || "Chat session failed.");
     }
 
     sessionReady = true;
@@ -118,12 +106,11 @@ async function registerSession(){
   }catch(error){
     sessionFailed = true;
     sendButton.disabled = true;
-    statusBox.textContent = error.message ||
-      "Private Chat अभी उपलब्ध नहीं है।";
+    statusBox.textContent = error.message || "Chat अभी उपलब्ध नहीं है।";
   }
 }
 
-function addMessage(text, type, date){
+function addMessage(text,type,date){
   const bubble = document.createElement("div");
   bubble.className = "msg " + type;
 
@@ -147,26 +134,17 @@ async function loadMessages(){
       API + "/conversation/" + encodeURIComponent(visitorId),
       {
         method:"GET",
-        headers:{
-          "X-Visitor-Token":visitorToken
-        }
+        headers:{"X-Visitor-Token":visitorToken}
       }
     );
 
-    if(response.status === 401 || response.status === 403){
-      sessionFailed = true;
-      sessionReady = false;
-      sendButton.disabled = true;
-      throw new Error("Private Chat Session सत्यापित नहीं हुआ।");
-    }
-
     if(!response.ok){
-      throw new Error("Chat unavailable");
+      throw new Error("Chat messages load नहीं हुए।");
     }
 
     const result = await response.json();
 
-    if(!result.success) throw new Error("Unable to load chat");
+    if(!result.success) throw new Error("Unable to load chat.");
 
     const signature = JSON.stringify(result.messages);
 
@@ -182,15 +160,11 @@ async function loadMessages(){
         messagesBox.appendChild(welcome);
       }
 
-      result.messages.forEach(item => {
-        addMessage(item.message, "visitor", item.createdAt);
+      result.messages.forEach(item=>{
+        addMessage(item.message,"visitor",item.createdAt);
 
         if(item.ownerReply){
-          addMessage(
-            "Owner: " + item.ownerReply,
-            "owner",
-            item.updatedAt
-          );
+          addMessage("Owner: " + item.ownerReply,"owner",item.updatedAt);
         }
       });
 
@@ -201,12 +175,11 @@ async function loadMessages(){
       "Connected • आपके संदेश यहाँ दिखाई देंगे";
 
   }catch(error){
-    statusBox.textContent = error.message ||
-      "Chat अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद प्रयास करें।";
+    statusBox.textContent = error.message;
   }
 }
 
-form.addEventListener("submit", async function(event){
+form.addEventListener("submit",async function(event){
   event.preventDefault();
 
   if(!sessionReady || sessionFailed) return;
@@ -215,15 +188,18 @@ form.addEventListener("submit", async function(event){
   if(!message) return;
 
   sendButton.disabled = true;
+  sendButton.textContent = "Sending...";
+  statusBox.textContent = "आपका संदेश भेजा जा रहा है...";
 
   try{
-    const response = await fetch(API + "/message", {
+    const response = await fetch(API + "/message",{
       method:"POST",
       headers:{
         "Content-Type":"application/json",
         "X-Visitor-Token":visitorToken
       },
       body:JSON.stringify({
+        visitorId:visitorId,
         visitorName:"Website Visitor",
         message:message
       })
@@ -232,19 +208,21 @@ form.addEventListener("submit", async function(event){
     const result = await response.json();
 
     if(!response.ok || !result.success){
-      throw new Error(
-        result.message || "Message could not be sent"
-      );
+      throw new Error(result.message || "Message could not be sent.");
     }
 
     input.value = "";
+    lastRendered = "";
     await loadMessages();
+
+    statusBox.textContent = "Message sent successfully!";
 
   }catch(error){
     statusBox.textContent =
-      error.message || "संदेश नहीं भेजा जा सका।";
+      "Error: " + (error.message || "संदेश नहीं भेजा जा सका।");
 
   }finally{
+    sendButton.textContent = "Send";
     sendButton.disabled = !sessionReady || sessionFailed;
     input.focus();
   }
