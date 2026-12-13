@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story to Scenes - VINAY AI STUDIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:15px;background:#080b14;color:#f4f7ff;font-family:Arial,sans-serif}
+.container{max-width:950px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:23px;margin:0}
+p{color:#aab7d0;line-height:1.6}
+.card{background:#111827;border:1px solid #263247;border-radius:13px;padding:17px;margin-bottom:17px}
+label{display:block;margin:14px 0 7px;color:#cbd5e5;font-size:14px}
+textarea,select{width:100%;padding:12px;border:1px solid #35445e;border-radius:9px;background:#0a1220;color:white;font:15px Arial}
+textarea{min-height:180px;resize:vertical}
+button{border:0;border-radius:8px;padding:11px 15px;background:#8157ff;color:white;cursor:pointer;font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#263247}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.character{padding:10px;background:#0a1220;border:1px solid #263247;border-radius:9px;margin:8px 0}
+.character label{display:flex;align-items:center;gap:10px;margin:0}
+.character input{width:auto}
+.scene{background:#152238;border:1px solid #35445e;border-radius:12px;padding:16px;margin:14px 0}
+.scene h3{margin:0 0 8px;color:#c6b8ff}
+.scene h4{margin:15px 0 5px;color:#9db8ff;font-size:14px}
+.scene p{white-space:pre-wrap;margin:5px 0;color:#e0e7f5;font-size:14px}
+.prompt{background:#0a1220;padding:11px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;color:#dbe5ff;font-size:13px}
+.small{font-size:12px;color:#9aa8bd}
+#status{margin:12px 0;color:#c6b8ff;white-space:pre-wrap}
+.hidden{display:none}
+@media(max-width:600px){body{padding:11px}h1{font-size:19px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <div>
+  <h1>🎬 Story to Scenes</h1>
+  <p>अपनी कहानी को AI की मदद से अलग-अलग scenes में बदलें।</p>
+ </div>
+ <button class="secondary" onclick="location.href='index.html'">← Dashboard</button>
+</header>
+
+<div class="card">
+ <h2>📝 अपनी कहानी लिखें</h2>
+ <label for="story">पूरी कहानी *</label>
+ <textarea id="story" maxlength="12000" placeholder="यहाँ अपनी पूरी हिंदी कहानी लिखें..."></textarea>
+
+ <label for="sceneCount">कितने Scenes चाहिए?</label>
+ <select id="sceneCount">
+  <option value="3">3 Scenes</option>
+  <option value="5" selected>5 Scenes</option>
+  <option value="8">8 Scenes</option>
+  <option value="10">10 Scenes</option>
+  <option value="15">15 Scenes</option>
+  <option value="20">20 Scenes</option>
+  <option value="30">30 Scenes</option>
+ </select>
+</div>
+
+<div class="card">
+ <h2>🎭 Character Memory चुनें</h2>
+ <p class="small">जिन Characters को कहानी में लगातार एक जैसा रखना है, उन्हें चुनें।</p>
+ <div id="characters">Characters लोड हो रहे हैं...</div>
+</div>
+
+<div class="card">
+ <button id="generateBtn" onclick="generateScenes()">✨ कहानी से Scenes बनाएँ</button>
+ <div id="status"></div>
+ <p class="small">यह टूल scene descriptions, Hindi voiceover और image/video prompts बनाएगा। यह अपने आप वीडियो या तस्वीरें render नहीं करता।</p>
+</div>
+
+<div id="results" class="hidden">
+ <div class="card">
+  <h2>📽️ आपके Story Scenes</h2>
+  <div class="actions">
+   <button class="secondary" onclick="copyAll()">📋 सभी Scenes कॉपी करें</button>
+  </div>
+  <div id="sceneList"></div>
+ </div>
+</div>
+</div>
+
+<script>
+const API="https://vinay-ai-studio-api.onrender.com";
+const token=localStorage.getItem("vinay_ai_token")||"";
+let generatedScenes=[];
+
+if(!token){
+ alert("कृपया Owner Account से Login करें।");
+ location.href="index.html";
+}
+
+async function request(path,method="GET",data=null){
+ const options={
+  method,
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+token
+  }
+ };
+ if(data)options.body=JSON.stringify(data);
+ const response=await fetch(API+path,options);
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.message||"Request failed");
+ return result;
+}
+
+function status(message){
+ document.getElementById("status").textContent=message;
+}
+
+async function loadCharacters(){
+ const box=document.getElementById("characters");
+ try{
+  const data=await request("/api/characters");
+  const list=data.characters||[];
+  box.innerHTML="";
+  if(!list.length){
+   box.textContent="अभी कोई Character सेव नहीं है। आप बिना Character चुने भी Scenes बना सकते हैं।";
+   return;
+  }
+  list.forEach(c=>{
+   const item=document.createElement("div");
+   item.className="character";
+   const label=document.createElement("label");
+   const checkbox=document.createElement("input");
+   checkbox.type="checkbox";
+   checkbox.value=c._id;
+   checkbox.className="character-check";
+   const name=document.createElement("span");
+   name.textContent=c.name+" — "+(c.role||c.age||"Character");
+   label.append(checkbox,name);
+   item.append(label);
+   box.append(item);
+  });
+ }catch(error){
+  box.textContent="Characters लोड नहीं हुए: "+error.message;
+ }
+}
+
+function addText(parent,heading,value){
+ const h=document.createElement("h4");
+ h.textContent=heading;
+ const p=document.createElement("p");
+ p.textContent=value||"उपलब्ध नहीं";
+ parent.append(h,p);
+}
+
+function addPrompt(parent,heading,value){
+ const h=document.createElement("h4");
+ h.textContent=heading;
+ const content=document.createElement("div");
+ content.className="prompt";
+ content.textContent=value||"उपलब्ध नहीं";
+ const button=document.createElement("button");
+ button.className="secondary";
+ button.textContent="📋 कॉपी करें";
+ button.style.marginTop="8px";
+ button.onclick=()=>copyText(value||"");
+ parent.append(h,content,button);
+}
+
+function renderScenes(scenes){
+ const list=document.getElementById("sceneList");
+ list.innerHTML="";
+ scenes.forEach((scene,index)=>{
+  const card=document.createElement("div");
+  card.className="scene";
+  const title=document.createElement("h3");
+  title.textContent="Scene "+(scene.sceneNumber||index+1)+": "+(scene.title||"Untitled");
+  card.append(title);
+  const duration=document.createElement("p");
+  duration.className="small";
+  duration.textContent="Duration: "+(scene.duration||"निर्धारित नहीं");
+  card.append(duration);
+  addText(card,"🎥 Visual Description",scene.visualDescription);
+  addText(card,"🎙️ Hindi Voiceover",scene.voiceover);
+  addText(card,"💬 Dialogue",scene.dialogue);
+  addPrompt(card,"🖼️ Image Prompt",scene.imagePrompt);
+  addPrompt(card,"🎬 Video Prompt",scene.videoPrompt);
+  addText(card,"🎭 Character Consistency",scene.characterConsistency);
+  list.append(card);
+ });
+ document.getElementById("results").classList.remove("hidden");
+}
+
+async function generateScenes(){
+ const story=document.getElementById("story").value.trim();
+ const sceneCount=Number(document.getElementById("sceneCount").value);
+ const button=document.getElementById("generateBtn");
+ if(!story){
+  status("पहले अपनी कहानी लिखें।");
+  return;
+ }
+ const characterIds=[...document.querySelectorAll(".character-check:checked")].map(x=>x.value);
+ button.disabled=true;
+ status("AI आपकी कहानी को Scenes में बदल रहा है। कृपया इंतज़ार करें...");
+ document.getElementById("results").classList.add("hidden");
+ try{
+  const result=await request("/api/story-scenes/generate","POST",{
+   story,sceneCount,characterIds
+  });
+  if(!Array.isArray(result.scenes)||!result.scenes.length){
+   throw new Error("AI से Scenes प्राप्त नहीं हुए। कृपया दोबारा प्रयास करें।");
+  }
+  generatedScenes=result.scenes;
+  renderScenes(generatedScenes);
+  status("✅ "+generatedScenes.length+" Scenes तैयार हो गए!");
+ }catch(error){
+  status("समस्या: "+error.message);
+ }finally{
+  button.disabled=false;
+ }
+}
+
+async function copyText(text){
+ if(!text)return;
+ try{
+  await navigator.clipboard.writeText(text);
+  status("कॉपी हो गया!");
+ }catch(error){
+  status("कॉपी नहीं हुआ। कृपया टेक्स्ट को मैन्युअली कॉपी करें।");
+ }
+}
+
+function copyAll(){
+ const output=generatedScenes.map((s,i)=>[
+  "Scene "+(s.sceneNumber||i+1)+": "+(s.title||""),
+  "Duration: "+(s.duration||""),
+  "Visual Description: "+(s.visualDescription||""),
+  "Hindi Voiceover: "+(s.voiceover||""),
+  "Dialogue: "+(s.dialogue||""),
+  "Image Prompt: "+(s.imagePrompt||""),
+  "Video Prompt: "+(s.videoPrompt||""),
+  "Character Consistency: "+(s.characterConsistency||"")
+ ].join("\n")).join("\n\n--------------------\n\n");
+ copyText(output);
+}
+
+loadCharacters();
+</script>
+</body>
+</html>
