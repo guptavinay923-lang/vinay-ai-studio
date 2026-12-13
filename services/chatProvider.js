@@ -62,7 +62,7 @@ async function generateReply({ message, history = [] }) {
     {
       method: "POST",
       headers: {
-        "Authorization": \`Bearer \${apiKey}\`,
+   "Authorization": `Bearer ${apiKey}`,
         "Content-Type": "application/json",
         "X-Title": "VINAY AI STUDIO"
       },
