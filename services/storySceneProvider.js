@@ -80,7 +80,7 @@ JSON के बाहर कोई अतिरिक्त टेक्स्�
     {
       method: "POST",
       headers: {
-        "Authorization": \`Bearer \${apiKey}\`,
+        "Authorization": `Bearer ${apiKey}`,
         "Content-Type": "application/json",
         "X-Title": "VINAY AI STUDIO"
       },
