@@ -214,7 +214,7 @@ function showWelcome(){
  document.getElementById("messages").appendChild(div);
 }
 
-function newChat(){
+async function newChat(){
  conversationId=null;
  showWelcome();
  document.querySelectorAll(".chat-item").forEach(x=>x.style.outline="none");
