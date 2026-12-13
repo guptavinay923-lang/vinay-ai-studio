@@ -99,7 +99,9 @@ router.post("/", async (req, res) => {
     } else {
       conversation = await ChatConversation.create({
         user: req.user.id,
-        title: message.trim().slice(0, 60),
+        title: await chatProvider.generateTitle({
+  message: message.trim()
+}),
         messages: []
       });
     }
