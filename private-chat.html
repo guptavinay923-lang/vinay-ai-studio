@@ -253,7 +253,7 @@ async function openChat(id){
   conversationId=id;
   clearMessages();
   (data.conversation.messages||[]).forEach(m=>addMessage(m.role,m.content));
-  status("पुरानी बातचीत खुल गई।");
+  await loadHistory();
  }catch(error){status(error.message)}
 }
 
