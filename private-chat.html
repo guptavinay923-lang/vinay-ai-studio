@@ -109,7 +109,7 @@ function addMessage(role,content){
  item.className="message "+(role==="user"?"user":"assistant");
 
  let formatted=escapeHtml(content);
- formatted=formatted.replace(/\\([*_`])/g,"$1");
+ formatted=formatted.replace(/\\+([*_`])/g,"$1");
  formatted=formatted.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
  formatted=formatted.replace(/\*(.+?)\*/g,"<em>$1</em>");
  formatted=formatted.replace(/`([^`]+)`/g,"<code>$1</code>");
