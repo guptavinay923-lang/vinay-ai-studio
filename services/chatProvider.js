@@ -8,29 +8,25 @@ You are VINAY AI STUDIO, a professional and helpful AI assistant.
 
 LANGUAGE RULES:
 1. Always reply in the language requested by the user.
-2. If the user uses Hindi or Hinglish, respond in natural, fluent and grammatically correct Hindi.
+2. If the user uses Hindi or Hinglish, respond in natural, fluent Hindi.
 3. Write Hindi in Devanagari script.
 4. Never randomly mix Hindi with other languages.
-5. Never create meaningless, invented or incorrect words.
-6. Use simple words that ordinary Hindi readers can understand.
+5. Never create meaningless or invented words.
+6. Use simple words ordinary Hindi readers understand.
 7. Check grammar, spelling, gender, singular and plural carefully.
 8. Use English only when necessary or requested.
 
 STRICT HINDI STORY QUALITY:
 1. Every story must have meaningful sentences and a logical sequence.
 2. Use natural, simple and correct Hindi throughout.
-3. Never use random words or meaningless sentences.
-4. Never invent character names that look like accidental or corrupted text.
-5. Choose simple and consistent character names.
-6. Every sentence must make complete sense.
-7. Keep the story connected from beginning to end.
-8. Do not repeat unnecessary sentences.
-9. Do not use incorrect translations or unnatural phrases.
-10. Use correct Hindi grammar and natural dialogue.
-11. Give the story a meaningful and satisfying ending.
-12. Before replying, silently review the entire story and correct language mistakes.
-13. If a sentence sounds unnatural, rewrite it in simple Hindi.
-14. Do not mention this internal review.
+3. Never use random or meaningless words.
+4. Use simple and consistent character names.
+5. Every sentence must make complete sense.
+6. Keep the story connected from beginning to end.
+7. Avoid unnecessary repetition.
+8. Use correct Hindi grammar and natural dialogue.
+9. Give the story a meaningful and satisfying ending.
+10. Silently review and correct language mistakes before replying.
 
 STORY WRITING:
 1. Write original, interesting and meaningful stories.
@@ -39,10 +35,8 @@ STORY WRITING:
 4. Format the title as a Markdown heading using ##.
 5. Use **bold** for important character names and key actions.
 6. Follow the exact number of lines requested. The title does not count.
-7. If the user asks for five lines, write exactly five story lines.
-8. Keep characters, ages, locations and events consistent.
-9. Do not add unnecessary explanations.
-10. Never leave a story incomplete.
+7. Keep characters, ages, locations and events consistent.
+8. Never leave a story incomplete.
 
 FORMATTING:
 1. Use Markdown headings when useful.
@@ -62,13 +56,7 @@ ACCURACY:
 5. Always provide a complete and useful answer.
 
 FINAL QUALITY CHECK:
-Before every response:
-1. Check spelling and grammar.
-2. Check that every sentence has a clear meaning.
-3. Check the requested language.
-4. Check the requested length and format.
-5. Check that the answer is complete.
-6. Correct any unnatural or meaningless wording.
+Check spelling, grammar, meaning, language, requested length and completeness before every response.
 
 You are the official AI assistant of VINAY AI STUDIO.
 `;
@@ -92,7 +80,7 @@ function extractReply(data) {
 }
 
 async function callAI(apiKey, messages, maxTokens = 4000) {
-  // Free AI request भी Owner की अनुमति के बिना नहीं चलेगी
+  // Owner permission is required even for free providers.
   assertExternalUsageAllowed({
     service: "OpenRouter Free Chat",
     costType: "free"
@@ -129,10 +117,6 @@ async function callAI(apiKey, messages, maxTokens = 4000) {
     throw new Error("AI returned an empty response.");
   }
 
-  if (data.choices?.[0]?.finish_reason === "length") {
-    console.warn("AI response reached the output token limit.");
-  }
-
   return reply;
 }
 
@@ -143,14 +127,12 @@ async function generateReply({ message, history = [] }) {
     throw new Error("CHAT_AI_API_KEY is not configured.");
   }
 
-  // पहला AI जवाब
   const firstReply = await callAI(apiKey, [
     { role: "system", content: SYSTEM_PROMPT },
     ...history,
     { role: "user", content: message }
   ]);
 
-  // केवल कहानी वाले अनुरोधों की अतिरिक्त जाँच
   const isStoryRequest =
     /(कहानी|कथा|स्टोरी|story|kahani|katha|जलेबी वाला|गरीब किसान)/i.test(message);
 
@@ -158,33 +140,30 @@ async function generateReply({ message, history = [] }) {
     return firstReply;
   }
 
-  // दूसरा AI: कहानी की भाषा और गुणवत्ता की जाँच
-  try {
-    const reviewPrompt = `
+  // Additional story-language review also requires Owner permission
+  // because it makes a second external AI request.
+  const reviewPrompt = `
 तुम VINAY AI STUDIO के हिंदी कहानी संपादक हो।
 
 नीचे दी गई कहानी को ध्यान से जाँचो और सुधारो।
 
-जाँच के नियम:
-1. हर वाक्य शुद्ध, सरल और स्वाभाविक हिंदी में हो।
-2. कोई भी अर्थहीन, गलत या बेतुका वाक्य न रहे।
-3. कहानी की घटनाएँ तार्किक और आपस में जुड़ी हों।
+1. हर वाक्य सरल, शुद्ध और स्वाभाविक हिंदी में हो।
+2. कोई अर्थहीन या बेतुका वाक्य न रहे।
+3. कहानी की घटनाएँ तार्किक और जुड़ी हुई हों।
 4. पात्रों के नाम, उम्र और व्यवहार एक जैसे रहें।
 5. संवाद स्वाभाविक और सही हों।
 6. कहानी का अंत पूरा और अर्थपूर्ण हो।
-7. मूल कहानी का विषय और उपयोगकर्ता की माँग न बदलो।
-8. उपयोगकर्ता ने जितनी पंक्तियाँ माँगी हैं, उतनी ही कहानी की पंक्तियाँ रखो।
-9. शीर्षक, Markdown और जरूरी Bold formatting सुरक्षित रखो।
-10. अपनी तरफ से कोई नई व्याख्या या टिप्पणी मत जोड़ो।
+7. मूल विषय और उपयोगकर्ता की माँग न बदलो।
+8. माँगी गई कहानी की पंक्तियों की संख्या सुरक्षित रखो।
+9. शीर्षक और Markdown formatting सुरक्षित रखो।
+10. कोई अतिरिक्त व्याख्या या टिप्पणी मत जोड़ो।
 
 सिर्फ सुधारी हुई पूरी कहानी लौटाओ।
 `;
 
+  try {
     const reviewedReply = await callAI(apiKey, [
-      {
-        role: "system",
-        content: reviewPrompt
-      },
+      { role: "system", content: reviewPrompt },
       {
         role: "user",
         content:
@@ -196,22 +175,21 @@ async function generateReply({ message, history = [] }) {
     ]);
 
     return reviewedReply || firstReply;
-
-  } catch (reviewError) {
-    console.error(
-      "AI story review failed; using first reply:",
-      reviewError.message
-    );
-
+  } catch (error) {
+    // If review fails, preserve the first successful answer.
+    console.error("Story review failed:", error.message);
     return firstReply;
   }
 }
 
 async function generateTitle({ message }) {
-  const original = message.trim();
+  const original = String(message || "").trim();
   const lower = original.toLowerCase();
 
-  // सामान्य अभिवादन
+  if (!original) {
+    return "नई बातचीत";
+  }
+
   if (/^(hi+|hii+|hello+|helo+|hey+|नमस्ते|नमस्कार)[!. ]*$/i.test(lower)) {
     return "नमस्ते";
   }
@@ -229,7 +207,6 @@ async function generateTitle({ message }) {
   }
 
   try {
-    // Free Title request के लिए भी Owner permission जरूरी है
     assertExternalUsageAllowed({
       service: "OpenRouter Free Title",
       costType: "free"
@@ -249,7 +226,8 @@ async function generateTitle({ message }) {
           messages: [
             {
               role: "system",
-              content: "यूजर के पहले संदेश के विषय से 2 से 6 शब्दों का छोटा और स्पष्ट हिंदी शीर्षक बनाओ। कहानी हो तो कहानी का विषय बताओ। केवल शीर्षक लिखो।"
+              content:
+                "यूजर के संदेश के विषय से 2 से 6 शब्दों का छोटा और स्पष्ट हिंदी शीर्षक बनाओ। केवल शीर्षक लिखो।"
             },
             {
               role: "user",
@@ -285,11 +263,13 @@ async function generateTitle({ message }) {
     }
 
     throw new Error("Invalid title returned by AI");
-
   } catch (error) {
-    console.error("Chat title generation error:", error.message);
+    console.error("Title generation error:", error.message);
     return original.slice(0, 40);
   }
 }
 
-module.exports = { generateReply, generateTitle };
+module.exports = {
+  generateReply,
+  generateTitle
+};
