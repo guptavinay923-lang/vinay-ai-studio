@@ -118,9 +118,10 @@ router.post("/register", registerLimiter, async (req, res) => {
   }
 });
 
+
 // Only the designated owner can log in.
-try
-  router.post("/login", loginLimiter, async (req, res) => { {
+router.post("/login", loginLimiter, async (req, res) => {
+  try {
     const ownerEmail = getOwnerEmail();
 
     if (!ownerEmail) {
@@ -162,7 +163,6 @@ try
       });
     }
 
-    // Promote the matching owner account if it was created earlier.
     if (user.role !== "admin") {
       user.role = "admin";
       await user.save();
@@ -190,5 +190,3 @@ try
     });
   }
 });
-
-module.exports = router;
