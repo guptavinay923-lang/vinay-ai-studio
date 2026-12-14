@@ -46,6 +46,7 @@ function createToken(user) {
       id: user._id.toString(),
       email: user.email,
       role: user.role
+      tokenVersion: user.tokenVersion || 0
     },
     process.env.JWT_SECRET,
     { expiresIn: "7d" }
