@@ -363,11 +363,20 @@ if ((user.resetPasswordAttempts || 0) >= 5) {
     );
 
     if (!valid) {
-      return res.status(400).json({
-        success: false,
-        message: "Incorrect reset code."
-      });
-    }
+  user.resetPasswordAttempts = (user.resetPasswordAttempts || 0) + 1;
+
+  if (user.resetPasswordAttempts >= 5) {
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+  }
+
+  await user.save();
+
+  return res.status(400).json({
+    success: false,
+    message: "Incorrect reset code."
+  });
+}
 
     user.password = newPassword;
     user.resetPasswordToken = undefined;
