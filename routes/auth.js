@@ -6,6 +6,8 @@ const nodemailer = require("nodemailer");
 const User = require("../models/User");
 const rateLimit = require("../middleware/rateLimit");
 
+const router = express.Router();
+
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   maxRequests: 5
@@ -25,8 +27,6 @@ const resetLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   maxRequests: 5
 });
-
-const router = express.Router();
 
 function getOwnerEmail() {
   return (process.env.OWNER_EMAIL || "").trim().toLowerCase();
@@ -66,12 +66,18 @@ function createMailer() {
   });
 }
 
-
- // User registration - requires owner approval
+// REGISTER: New users require owner approval
 router.post("/register", registerLimiter, async (req, res) => {
   try {
     const ownerEmail = getOwnerEmail();
     const { name, email, password } = req.body;
+
+    if (!ownerEmail) {
+      return res.status(503).json({
+        success: false,
+        message: "Owner account is not configured."
+      });
+    }
 
     if (
       typeof name !== "string" ||
@@ -89,17 +95,10 @@ router.post("/register", registerLimiter, async (req, res) => {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    if (!ownerEmail) {
-      return res.status(503).json({
-        success: false,
-        message: "Owner account is not configured."
-      });
-    }
-
     if (normalizedEmail === ownerEmail) {
       return res.status(403).json({
         success: false,
-        message: "Owner account is already reserved."
+        message: "Owner account is reserved."
       });
     }
 
@@ -133,9 +132,8 @@ router.post("/register", registerLimiter, async (req, res) => {
       success: true,
       message: "Registration successful. Please wait for Owner approval."
     });
-
   } catch (error) {
-    console.error("User registration error:", error.message);
+    console.error("Registration error:", error.message);
     return res.status(500).json({
       success: false,
       message: "Registration failed."
@@ -143,88 +141,11 @@ router.post("/register", registerLimiter, async (req, res) => {
   }
 });
 
-  try {
-    const ownerEmail = getOwnerEmail();
-
-    if (!ownerEmail) {
-      return res.status(503).json({
-        success: false,
-        message: "Owner account is not configured."
-      });
-    }
-
-    const { name, email, password } = req.body;
-
-    if (
-      typeof name !== "string" ||
-      typeof email !== "string" ||
-      typeof password !== "string" ||
-      !name.trim() ||
-      !email.trim() ||
-      !password
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Name, email and password are required."
-      });
-    }
-
-    if (email.trim().toLowerCase() !== ownerEmail) {
-      return res.status(403).json({
-        success: false,
-        message: "Registration is restricted to the owner."
-      });
-    }
-
-    if (password.length < 8) {
-      return res.status(400).json({
-        success: false,
-        message: "Password must be at least 8 characters."
-      });
-    }
-
-    const existingUser = await User.findOne({ email: ownerEmail });
-
-    if (existingUser) {
-      return res.status(409).json({
-        success: false,
-        message: "Owner account already exists. Please log in."
-      });
-    }
-
-    const user = await User.create({
-      name: name.trim(),
-      email: ownerEmail,
-      password,
-      role: "admin"
-    });
-
-    const token = createToken(user);
-
-    return res.status(201).json({
-      success: true,
-      message: "Owner registration successful.",
-      token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: "admin"
-      }
-    });
-  } catch (error) {
-    console.error("Owner registration error:", error.message);
-    return res.status(500).json({
-      success: false,
-      message: "Registration failed."
-    });
-  }
-});
-
-// Owner-only login
+// LOGIN: Owner or approved normal user
 router.post("/login", loginLimiter, async (req, res) => {
   try {
     const ownerEmail = getOwnerEmail();
+    const { email, password } = req.body;
 
     if (!ownerEmail) {
       return res.status(503).json({
@@ -232,8 +153,6 @@ router.post("/login", loginLimiter, async (req, res) => {
         message: "Owner account is not configured."
       });
     }
-
-    const { email, password } = req.body;
 
     if (
       typeof email !== "string" ||
@@ -247,14 +166,11 @@ router.post("/login", loginLimiter, async (req, res) => {
       });
     }
 
-    if (email.trim().toLowerCase() !== ownerEmail) {
-      return res.status(403).json({
-        success: false,
-        message: "Access is restricted to the owner."
-      });
-    }
+    const normalizedEmail = email.trim().toLowerCase();
 
-    const user = await User.findOne({ email: ownerEmail });
+    const user = await User.findOne({
+      email: normalizedEmail
+    });
 
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({
@@ -263,26 +179,47 @@ router.post("/login", loginLimiter, async (req, res) => {
       });
     }
 
-    if (user.role !== "admin") {
-      user.role = "admin";
-      await user.save();
+    const isOwner = normalizedEmail === ownerEmail;
+
+    if (isOwner) {
+      if (user.role !== "admin") {
+        user.role = "admin";
+        await user.save();
+      }
+    } else {
+      if (user.role !== "user") {
+        return res.status(403).json({
+          success: false,
+          message: "Admin access is not permitted."
+        });
+      }
+
+      if (user.accountStatus !== "approved") {
+        return res.status(403).json({
+          success: false,
+          message:
+            user.accountStatus === "rejected"
+              ? "Your account request was rejected."
+              : "Your account is waiting for Owner approval."
+        });
+      }
     }
 
     const token = createToken(user);
 
     return res.json({
       success: true,
-      message: "Owner login successful.",
+      message: isOwner ? "Owner login successful." : "Login successful.",
       token,
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
-        role: "admin"
+        role: user.role
       }
     });
   } catch (error) {
-    console.error("Owner login error:", error.message);
+    console.error("Login error:", error.message);
     return res.status(500).json({
       success: false,
       message: "Login failed."
@@ -290,7 +227,7 @@ router.post("/login", loginLimiter, async (req, res) => {
   }
 });
 
-// Send password reset OTP to the owner's email
+// FORGOT PASSWORD: Send OTP to owner email
 router.post("/forgot-password", forgotLimiter, async (req, res) => {
   let user;
 
@@ -317,7 +254,9 @@ router.post("/forgot-password", forgotLimiter, async (req, res) => {
     }
 
     const otp = crypto.randomInt(100000, 1000000).toString();
-    const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
+    const otpHash = crypto.createHash("sha256")
+      .update(otp)
+      .digest("hex");
 
     user.resetPasswordToken = otpHash;
     user.resetPasswordExpires = new Date(Date.now() + 10 * 60 * 1000);
@@ -354,7 +293,7 @@ router.post("/forgot-password", forgotLimiter, async (req, res) => {
   }
 });
 
-// Verify OTP and set a new password
+// RESET PASSWORD: Verify OTP
 router.post("/reset-password", resetLimiter, async (req, res) => {
   try {
     const ownerEmail = getOwnerEmail();
@@ -389,8 +328,7 @@ router.post("/reset-password", resetLimiter, async (req, res) => {
       });
     }
 
-    const submittedHash = crypto
-      .createHash("sha256")
+    const submittedHash = crypto.createHash("sha256")
       .update(otp)
       .digest("hex");
 
