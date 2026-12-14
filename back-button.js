@@ -1,3 +1,4 @@
+
 (function () {
   "use strict";
 
@@ -10,8 +11,6 @@
     button.textContent = "← Back";
 
     Object.assign(button.style, {
-      position: "static",
-      flex: "0 0 auto",
       display: "inline-flex",
       alignItems: "center",
       justifyContent: "center",
@@ -25,32 +24,30 @@
       fontWeight: "600",
       cursor: "pointer",
       lineHeight: "1.2",
-      margin: "0"
+      marginRight: "10px",
+      flexShrink: "0"
     });
 
     button.onclick = function () {
-      const dashboard = new URL("./index.html", location.href).href;
-      let internal = false;
+      const activePage = document.querySelector(".page.active");
+      const currentPage = activePage ? activePage.id : "dashboard";
 
-      try {
-        internal = !!document.referrer &&
-          new URL(document.referrer).origin === location.origin;
-      } catch (_) {}
+      if (currentPage === "dashboard") return;
 
-      if (internal && history.length > 1) {
+      if (history.state && history.state.vinayPage) {
         history.back();
+      } else if (typeof showPage === "function") {
+        showPage("dashboard");
       } else {
-        location.href = dashboard;
+        location.href = "./index.html";
       }
     };
 
     const topbar = document.querySelector(".topbar");
     const topLeft = topbar && topbar.querySelector(".top-left");
-    const topActions = topbar && topbar.querySelector(".top-actions");
 
-    if (topbar && topLeft && topActions) {
-      topbar.insertBefore(button, topActions);
-      topbar.style.gap = "12px";
+    if (topLeft) {
+      topLeft.insertBefore(button, topLeft.firstChild);
     } else {
       Object.assign(button.style, {
         position: "fixed",
