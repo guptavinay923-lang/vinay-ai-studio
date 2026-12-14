@@ -1,4 +1,8 @@
 
+const {
+  assertExternalUsageAllowed
+} = require("./costPermission");
+
 const SYSTEM_PROMPT = `
 You are VINAY AI STUDIO, a professional and helpful AI assistant.
 
@@ -88,6 +92,12 @@ function extractReply(data) {
 }
 
 async function callAI(apiKey, messages, maxTokens = 4000) {
+  // Free AI request भी Owner की अनुमति के बिना नहीं चलेगी
+  assertExternalUsageAllowed({
+    service: "OpenRouter Free Chat",
+    costType: "free"
+  });
+
   const response = await fetch(
     "https://openrouter.ai/api/v1/chat/completions",
     {
@@ -219,6 +229,12 @@ async function generateTitle({ message }) {
   }
 
   try {
+    // Free Title request के लिए भी Owner permission जरूरी है
+    assertExternalUsageAllowed({
+      service: "OpenRouter Free Title",
+      costType: "free"
+    });
+
     const response = await fetch(
       "https://openrouter.ai/api/v1/chat/completions",
       {
