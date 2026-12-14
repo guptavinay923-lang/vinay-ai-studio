@@ -7,6 +7,25 @@ const GuestMessage = require("../models/GuestMessage");
 const GuestVisitor = require("../models/GuestVisitor");
 const authMiddleware = require("../middleware/auth");
 const guestVisitorAuth = require("../middleware/guestVisitorAuth");
+function ownerOnly(req, res, next) {
+  const ownerEmail = (process.env.OWNER_EMAIL || "")
+    .trim()
+    .toLowerCase();
+
+  if (
+    !ownerEmail ||
+    !req.user ||
+    req.user.role !== "admin" ||
+    String(req.user.email || "").trim().toLowerCase() !== ownerEmail
+  ) {
+    return res.status(403).json({
+      success: false,
+      message: "Only the Owner can access visitor inbox."
+    });
+  }
+
+  return next();
+}
 
 const validVisitorId = (id) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id || "");
