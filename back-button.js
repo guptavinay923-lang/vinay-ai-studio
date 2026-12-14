@@ -29,29 +29,37 @@
     });
 
     button.onclick = function () {
-  const activePage = document.querySelector(".page.active");
-  const currentPage = activePage ? activePage.id : "dashboard";
+      const activePage = document.querySelector(".page.active");
+      const currentPage = activePage ? activePage.id : "home";
 
-  if (currentPage === "dashboard") return;
+      if (currentPage === "home") return;
 
-  if (typeof vinayPageHistory !== "undefined" && vinayPageHistory.length > 0) {
-    const previous = vinayPageHistory.pop();
+      if (
+        typeof vinayPageHistory !== "undefined" &&
+        vinayPageHistory.length > 0
+      ) {
+        const previous = vinayPageHistory.pop();
 
-    if (typeof showPage === "function") {
-      vinayHandlingPopState = true;
-      showPage(previous);
-      vinayHandlingPopState = false;
-      history.replaceState({vinayPage:previous},"","#"+previous);
-      return;
-    }
-  }
+        if (typeof showPage === "function") {
+          vinayHandlingPopState = true;
+          showPage(previous);
+          vinayHandlingPopState = false;
 
-  if (typeof showPage === "function") {
-    showPage("dashboard");
-  } else {
-    location.href = "./index.html";
-  }
-};
+          history.replaceState(
+            { vinayPage: previous },
+            "",
+            "#" + previous
+          );
+          return;
+        }
+      }
+
+      if (typeof showPage === "function") {
+        showPage("home");
+      } else {
+        location.href = "./index.html";
+      }
+    };
 
     const topbar = document.querySelector(".topbar");
     const topLeft = topbar && topbar.querySelector(".top-left");
@@ -65,12 +73,15 @@
         left: "12px",
         zIndex: "2147483647"
       });
+
       document.body.appendChild(button);
     }
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", addBackButton, { once: true });
+    document.addEventListener("DOMContentLoaded", addBackButton, {
+      once: true
+    });
   } else {
     addBackButton();
   }
