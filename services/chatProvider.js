@@ -1,275 +1,103 @@
 
 const {
   assertExternalUsageAllowed
-} = require("./costPermission");
+} = require("../costPermission");
 
 const SYSTEM_PROMPT = `
-You are VINAY AI STUDIO, a professional and helpful AI assistant.
+You are VINAY AI STUDIO Assistant.
 
 LANGUAGE RULES:
-1. Always reply in the language requested by the user.
-2. If the user uses Hindi or Hinglish, respond in natural, fluent Hindi.
+1. Reply in the language requested by the user.
+2. If the user uses Hindi or Hinglish, reply in natural Hindi.
 3. Write Hindi in Devanagari script.
-4. Never randomly mix Hindi with other languages.
-5. Never create meaningless or invented words.
-6. Use simple words ordinary Hindi readers understand.
-7. Check grammar, spelling, gender, singular and plural carefully.
-8. Use English only when necessary or requested.
-
-STRICT HINDI STORY QUALITY:
-1. Every story must have meaningful sentences and a logical sequence.
-2. Use natural, simple and correct Hindi throughout.
-3. Never use random or meaningless words.
-4. Use simple and consistent character names.
-5. Every sentence must make complete sense.
-6. Keep the story connected from beginning to end.
-7. Avoid unnecessary repetition.
-8. Use correct Hindi grammar and natural dialogue.
-9. Give the story a meaningful and satisfying ending.
-10. Silently review and correct language mistakes before replying.
+4. Avoid meaningless or incorrect words.
+5. Use simple and grammatically correct language.
+6. Keep sentences clear and complete.
 
 STORY WRITING:
-1. Write original, interesting and meaningful stories.
-2. Every story must have a clear beginning, middle and ending.
-3. Add a suitable title on the first line.
-4. Format the title as a Markdown heading using ##.
-5. Use **bold** for important character names and key actions.
-6. Follow the exact number of lines requested. The title does not count.
-7. Keep characters, ages, locations and events consistent.
-8. Never leave a story incomplete.
-
-FORMATTING:
-1. Use Markdown headings when useful.
-2. Use **bold** for important words.
-3. Use *italic* for emphasis.
-4. Use numbered lists and bullets when appropriate.
-5. Keep paragraphs readable.
+1. Write original and meaningful stories.
+2. Every story must have a beginning, middle and ending.
+3. Use a suitable title.
+4. Keep character names, ages and events consistent.
+5. Use natural Hindi dialogue.
+6. Follow the exact number of lines requested.
+7. Never leave a story incomplete.
+8. Give every story a meaningful ending.
 
 GENERAL ASSISTANCE:
-Help with questions, Hindi and multilingual conversations, stories, scripts, image prompts, video prompts, YouTube titles, descriptions, tags, SEO and creative work.
+Help with general questions, multilingual conversations, stories, scripts, AI image and video prompts, YouTube titles, descriptions, tags, SEO and animation guidance.
 
 ACCURACY:
-1. Understand the complete request.
-2. Do not invent facts or claim actions that were not performed.
-3. Never claim an image or video was generated unless confirmed.
-4. If something is unclear, ask one short question.
-5. Always provide a complete and useful answer.
-
-FINAL QUALITY CHECK:
-Check spelling, grammar, meaning, language, requested length and completeness before every response.
+1. Never invent facts.
+2. Never claim an image or video was generated unless confirmed.
+3. Follow the user's instructions.
+4. Give complete and useful answers.
+5. Review spelling and grammar before replying.
 
 You are the official AI assistant of VINAY AI STUDIO.
 `;
 
-function extractReply(data) {
-  const content = data.choices?.[0]?.message?.content;
+async function generateReply({ message, history = [] }) {
+  const apiKey = process.env.CHAT_AI_API_KEY;
+  const apiUrl = process.env.CHAT_AI_API_URL;
 
-  if (typeof content === "string") {
-    return content.trim();
-  }
-
-  if (Array.isArray(content)) {
-    return content
-      .filter(part => part && typeof part.text === "string")
-      .map(part => part.text)
-      .join("\n")
-      .trim();
-  }
-
-  return "";
-}
-
-async function callAI(apiKey, messages, maxTokens = 4000) {
-  // Owner permission is required even for free providers.
+  // Block all external requests until Owner permission is granted.
   assertExternalUsageAllowed({
-    service: "OpenRouter Free Chat",
-    costType: "free"
+    service: "Legacy Configured AI Chat Provider",
+    costType: "paid"
   });
 
-  const response = await fetch(
-    "https://openrouter.ai/api/v1/chat/completions",
-    {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "X-Title": "VINAY AI STUDIO"
-      },
-      body: JSON.stringify({
-        model: "openrouter/free",
-        messages,
-        temperature: 0.4,
-        max_tokens: maxTokens
-      })
-    }
-  );
+  if (!apiKey || !apiUrl) {
+    throw new Error(
+      "AI Chat provider is not configured."
+    );
+  }
+
+  const response = await fetch(apiUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      messages: [
+        {
+          role: "system",
+          content: SYSTEM_PROMPT
+        },
+        ...history,
+        {
+          role: "user",
+          content: message
+        }
+      ]
+    })
+  });
 
   if (!response.ok) {
-    const errorText = await response.text();
-    console.error("OpenRouter error:", response.status, errorText);
-    throw new Error("Free AI provider request failed.");
+    console.error(
+      "Legacy AI provider error:",
+      response.status
+    );
+
+    throw new Error(
+      "AI provider request failed."
+    );
   }
 
   const data = await response.json();
-  const reply = extractReply(data);
 
-  if (!reply) {
-    throw new Error("AI returned an empty response.");
-  }
+  const reply = data.choices?.[0]?.message?.content;
 
-  return reply;
-}
-
-async function generateReply({ message, history = [] }) {
-  const apiKey = process.env.CHAT_AI_API_KEY;
-
-  if (!apiKey) {
-    throw new Error("CHAT_AI_API_KEY is not configured.");
-  }
-
-  const firstReply = await callAI(apiKey, [
-    { role: "system", content: SYSTEM_PROMPT },
-    ...history,
-    { role: "user", content: message }
-  ]);
-
-  const isStoryRequest =
-    /(कहानी|कथा|स्टोरी|story|kahani|katha|जलेबी वाला|गरीब किसान)/i.test(message);
-
-  if (!isStoryRequest) {
-    return firstReply;
-  }
-
-  // Additional story-language review also requires Owner permission
-  // because it makes a second external AI request.
-  const reviewPrompt = `
-तुम VINAY AI STUDIO के हिंदी कहानी संपादक हो।
-
-नीचे दी गई कहानी को ध्यान से जाँचो और सुधारो।
-
-1. हर वाक्य सरल, शुद्ध और स्वाभाविक हिंदी में हो।
-2. कोई अर्थहीन या बेतुका वाक्य न रहे।
-3. कहानी की घटनाएँ तार्किक और जुड़ी हुई हों।
-4. पात्रों के नाम, उम्र और व्यवहार एक जैसे रहें।
-5. संवाद स्वाभाविक और सही हों।
-6. कहानी का अंत पूरा और अर्थपूर्ण हो।
-7. मूल विषय और उपयोगकर्ता की माँग न बदलो।
-8. माँगी गई कहानी की पंक्तियों की संख्या सुरक्षित रखो।
-9. शीर्षक और Markdown formatting सुरक्षित रखो।
-10. कोई अतिरिक्त व्याख्या या टिप्पणी मत जोड़ो।
-
-सिर्फ सुधारी हुई पूरी कहानी लौटाओ।
-`;
-
-  try {
-    const reviewedReply = await callAI(apiKey, [
-      { role: "system", content: reviewPrompt },
-      {
-        role: "user",
-        content:
-          "उपयोगकर्ता की मूल माँग:\n" +
-          message +
-          "\n\nपहला कहानी उत्तर:\n" +
-          firstReply
-      }
-    ]);
-
-    return reviewedReply || firstReply;
-  } catch (error) {
-    // If review fails, preserve the first successful answer.
-    console.error("Story review failed:", error.message);
-    return firstReply;
-  }
-}
-
-async function generateTitle({ message }) {
-  const original = String(message || "").trim();
-  const lower = original.toLowerCase();
-
-  if (!original) {
-    return "नई बातचीत";
-  }
-
-  if (/^(hi+|hii+|hello+|helo+|hey+|नमस्ते|नमस्कार)[!. ]*$/i.test(lower)) {
-    return "नमस्ते";
-  }
-
-  if (/किसान/.test(original)) {
-    return "गरीब किसान की कहानी";
-  }
-
-  if (/जादुई जंगल/.test(original)) {
-    return "जादुई जंगल की कहानी";
-  }
-
-  if (!process.env.CHAT_AI_API_KEY) {
-    return original.slice(0, 40);
-  }
-
-  try {
-    assertExternalUsageAllowed({
-      service: "OpenRouter Free Title",
-      costType: "free"
-    });
-
-    const response = await fetch(
-      "https://openrouter.ai/api/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${process.env.CHAT_AI_API_KEY}`,
-          "Content-Type": "application/json",
-          "X-Title": "VINAY AI STUDIO"
-        },
-        body: JSON.stringify({
-          model: "openrouter/free",
-          messages: [
-            {
-              role: "system",
-              content:
-                "यूजर के संदेश के विषय से 2 से 6 शब्दों का छोटा और स्पष्ट हिंदी शीर्षक बनाओ। केवल शीर्षक लिखो।"
-            },
-            {
-              role: "user",
-              content: original
-            }
-          ],
-          temperature: 0.2,
-          max_tokens: 40
-        })
-      }
+  if (!reply || typeof reply !== "string") {
+    throw new Error(
+      "AI provider returned an invalid response."
     );
-
-    if (!response.ok) {
-      throw new Error(`Title API error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content;
-
-    const title = (
-      typeof content === "string"
-        ? content
-        : Array.isArray(content)
-          ? content.map(part => part.text || "").join(" ")
-          : ""
-    )
-      .replace(/["'“”#*]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-
-    if (title && title.length <= 60) {
-      return title;
-    }
-
-    throw new Error("Invalid title returned by AI");
-  } catch (error) {
-    console.error("Title generation error:", error.message);
-    return original.slice(0, 40);
   }
+
+  return reply.trim();
 }
 
 module.exports = {
-  generateReply,
-  generateTitle
+  generateReply
 };
