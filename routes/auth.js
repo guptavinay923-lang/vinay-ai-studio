@@ -14,7 +14,13 @@ const router = express.Router();
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  maxRequests: 5
+  maxRequests: 5,
+  keyGenerator: req => {
+    const email = typeof req.body?.email === "string"
+      ? req.body.email.trim().toLowerCase()
+      : "unknown";
+    return `${req.ip || "unknown"}:${email}`;
+  }
 });
 
 const registerLimiter = rateLimit({
