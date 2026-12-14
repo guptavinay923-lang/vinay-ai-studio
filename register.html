@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VINAY AI STUDIO - Register</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101426;color:white;font-family:Arial,sans-serif;display:grid;place-items:center;min-height:100vh;padding:20px}
+.card{width:100%;max-width:420px;background:#1c2540;padding:28px;border-radius:18px}
+h2{text-align:center;color:#8db5ff}
+p{text-align:center;color:#c5cce0}
+input{width:100%;padding:14px;margin:9px 0;border:1px solid #526080;border-radius:9px;background:#111a30;color:white;font-size:16px}
+button{width:100%;padding:14px;background:#3978ed;color:white;border:0;border-radius:9px;font-size:16px;font-weight:bold;margin-top:12px}
+#message{line-height:1.5;text-align:center;margin-top:16px}
+a{color:#9dc0ff}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>🔐 VINAY AI STUDIO</h2>
+<p>Create Your Account</p>
+<form id="registerForm">
+<input id="name" placeholder="Your Name" required>
+<input id="email" type="email" placeholder="Email Address" required>
+<input id="password" type="password" placeholder="Create Password (8 characters minimum)" minlength="8" required>
+<button id="submitBtn" type="submit">Create Account</button>
+</form>
+<div id="message"></div>
+<p><a href="index.html">Back to Website</a></p>
+</div>
+<script>
+const API="https://vinay-ai-studio-api.onrender.com";
+document.getElementById("registerForm").addEventListener("submit",async function(e){
+e.preventDefault();
+const btn=document.getElementById("submitBtn");
+const msg=document.getElementById("message");
+btn.disabled=true;
+btn.textContent="Please wait...";
+msg.textContent="";
+try{
+const response=await fetch(API+"/api/auth/register",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+name:document.getElementById("name").value.trim(),
+email:document.getElementById("email").value.trim(),
+password:document.getElementById("password").value
+})
+});
+const data=await response.json();
+if(!response.ok)throw new Error(data.message||"Registration failed");
+msg.textContent=data.message||"Registration successful. Please wait for Owner approval.";
+document.getElementById("registerForm").reset();
+}catch(err){
+msg.textContent=err.message||"Something went wrong. Please try again.";
+}finally{
+btn.disabled=false;
+btn.textContent="Create Account";
+}
+});
+</script>
+</body>
+</html>
