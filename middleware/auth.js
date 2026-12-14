@@ -42,7 +42,7 @@ async function authMiddleware(req, res, next) {
     }
 
     const user = await User.findById(decoded.id)
-      .select("_id name email role");
+      .select("_id name email role accountStatus");
 
     if (!user) {
       return res.status(401).json({
@@ -51,14 +51,33 @@ async function authMiddleware(req, res, next) {
       });
     }
 
-    if (
-      user.email.trim().toLowerCase() !== ownerEmail ||
-      user.role !== "admin"
-    ) {
-      return res.status(403).json({
-        success: false,
-        message: "Access denied. This is a private owner-only platform."
-      });
+    const isOwner =
+      user.email.trim().toLowerCase() === ownerEmail;
+
+    if (isOwner) {
+      if (user.role !== "admin") {
+        return res.status(403).json({
+          success: false,
+          message: "Owner account role is not configured correctly."
+        });
+      }
+    } else {
+      if (user.role !== "user") {
+        return res.status(403).json({
+          success: false,
+          message: "Admin access is not permitted."
+        });
+      }
+
+      if (user.accountStatus !== "approved") {
+        return res.status(403).json({
+          success: false,
+          message:
+            user.accountStatus === "rejected"
+              ? "Your account request was rejected."
+              : "Your account is waiting for Owner approval."
+        });
+      }
     }
 
     req.user = {
