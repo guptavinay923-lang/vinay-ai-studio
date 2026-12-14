@@ -220,7 +220,7 @@ router.post("/login", loginLimiter, async (req, res) => {
         {
   id: user._id.toString(),
   email: user.email,
-  role: user.role,
+  role: user.role, tokenVersion: user.tokenVersion || 0
   tokenVersion: user.tokenVersion || 0
 }
     });
