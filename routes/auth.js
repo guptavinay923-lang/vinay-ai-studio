@@ -379,9 +379,10 @@ if ((user.resetPasswordAttempts || 0) >= 5) {
 }
 
     user.password = newPassword;
-    user.resetPasswordToken = undefined;
-    user.resetPasswordExpires = undefined;
-    await user.save();
+user.resetPasswordToken = undefined;
+user.resetPasswordExpires = undefined;
+user.resetPasswordAttempts = 0;
+await user.save();
 
     return res.json({
       success: true,
