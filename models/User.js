@@ -27,10 +27,10 @@ const userSchema = new mongoose.Schema(
       default: "user"
     },
     accountStatus: {
-  type: String,
-  enum: ["pending", "approved", "rejected"],
-  default: "pending"
-},
+      type: String,
+      enum: ["pending", "approved", "rejected"],
+      default: "pending"
+    },
     resetPasswordToken: {
       type: String,
       default: undefined
@@ -39,10 +39,14 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: undefined
     },
+    resetPasswordAttempts: {
+      type: Number,
+      default: 0
+    },
     tokenVersion: {
-  type: Number,
-  default: 0
-},
+      type: Number,
+      default: 0
+    },
     createdAt: {
       type: Date,
       default: Date.now
