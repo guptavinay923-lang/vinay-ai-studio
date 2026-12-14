@@ -151,7 +151,7 @@ let token=localStorage.getItem("vinay_ai_token")||"",currentUser=null;
 let projectMediaUrls=[];
 try{currentUser=JSON.parse(localStorage.getItem("vinay_ai_user")||"null")}catch(e){currentUser=null}
 function toggleMenu(){document.getElementById("sidebar").classList.toggle("open")}
-let vinayPageHistory = [];
+let vinayCurrentPage = "home";
 let vinayCurrentPage = "dashboard";
 let vinayHandlingPopState = false;
 
@@ -195,7 +195,7 @@ showPage(previous);
 vinayHandlingPopState=false;
 }else{
 vinayHandlingPopState=true;
-showPage("dashboard");
+showPage("home");
 vinayHandlingPopState=false;
 }
 });
