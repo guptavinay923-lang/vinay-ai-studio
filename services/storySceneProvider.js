@@ -1,4 +1,8 @@
 
+const {
+  assertExternalUsageAllowed
+} = require("./costPermission");
+
 function extractJSON(text) {
   if (typeof text !== "string" || !text.trim()) {
     throw new Error("AI का जवाब खाली है।");
@@ -20,6 +24,12 @@ function extractJSON(text) {
 }
 
 async function callAI(apiKey, messages, maxTokens = 7000) {
+  // OpenRouter Free request से पहले Owner permission जाँचें
+  assertExternalUsageAllowed({
+    service: "OpenRouter Free Story Scenes",
+    costType: "free"
+  });
+
   const response = await fetch(
     "https://openrouter.ai/api/v1/chat/completions",
     {
