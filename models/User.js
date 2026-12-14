@@ -26,6 +26,11 @@ const userSchema = new mongoose.Schema(
       enum: ["user", "admin"],
       default: "user"
     },
+    accountStatus: {
+  type: String,
+  enum: ["pending", "approved", "rejected"],
+  default: "pending"
+},
     resetPasswordToken: {
       type: String,
       default: undefined
