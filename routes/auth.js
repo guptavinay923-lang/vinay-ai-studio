@@ -2,7 +2,17 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const rateLimit = require("../middleware/rateLimit");
 
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 5
+});
+
+const registerLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 5
+});
 const router = express.Router();
 
 function getOwnerEmail() {
@@ -26,7 +36,7 @@ function createToken(user) {
 }
 
 // Only the designated owner can register.
-router.post("/register", async (req, res) => {
+router.post("/register", registerLimiter, async (req, res) => {
   try {
     const ownerEmail = getOwnerEmail();
 
@@ -109,8 +119,8 @@ router.post("/register", async (req, res) => {
 });
 
 // Only the designated owner can log in.
-router.post("/login", async (req, res) => {
-  try {
+try
+  router.post("/login", loginLimiter, async (req, res) => { {
     const ownerEmail = getOwnerEmail();
 
     if (!ownerEmail) {
