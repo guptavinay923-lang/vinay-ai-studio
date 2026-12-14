@@ -175,7 +175,7 @@ router.get(
 );
 
 // Owner inbox
-router.get("/owner/messages", authMiddleware, async (req, res) => {
+router.get("/owner/messages", authMiddleware, ownerOnly, async (req, res) => {
   try {
     const messages = await GuestMessage.find()
       .sort({ createdAt: -1 })
@@ -196,7 +196,7 @@ router.get("/owner/messages", authMiddleware, async (req, res) => {
 });
 
 // Owner unread count
-router.get("/owner/unread-count", authMiddleware, async (req, res) => {
+router.get("/owner/unread-count", authMiddleware, ownerOnly, async (req, res) => {
   try {
     const count = await GuestMessage.countDocuments({
       status: "unread"
