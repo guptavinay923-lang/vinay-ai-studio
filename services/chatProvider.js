@@ -10,9 +10,8 @@ LANGUAGE RULES:
 1. Reply in the language requested by the user.
 2. If the user uses Hindi or Hinglish, reply in natural Hindi.
 3. Write Hindi in Devanagari script.
-4. Avoid meaningless or incorrect words.
-5. Use simple and grammatically correct language.
-6. Keep sentences clear and complete.
+4. Use simple and grammatically correct language.
+5. Keep sentences clear and complete.
 
 STORY WRITING:
 1. Write original and meaningful stories.
@@ -25,7 +24,9 @@ STORY WRITING:
 8. Give every story a meaningful ending.
 
 GENERAL ASSISTANCE:
-Help with general questions, multilingual conversations, stories, scripts, AI image and video prompts, YouTube titles, descriptions, tags, SEO and animation guidance.
+Help with general questions, multilingual conversations,
+stories, scripts, AI image and video prompts,
+YouTube titles, descriptions, tags, SEO and animation guidance.
 
 ACCURACY:
 1. Never invent facts.
@@ -38,14 +39,15 @@ You are the official AI assistant of VINAY AI STUDIO.
 `;
 
 async function generateReply({ message, history = [] }) {
-  const apiKey = process.env.CHAT_AI_API_KEY;
-  const apiUrl = process.env.CHAT_AI_API_URL;
 
-  // Block all external requests until Owner permission is granted.
+  // Block external paid usage until Owner permission is granted.
   assertExternalUsageAllowed({
     service: "Legacy Configured AI Chat Provider",
     costType: "paid"
   });
+
+  const apiKey = process.env.CHAT_AI_API_KEY;
+  const apiUrl = process.env.CHAT_AI_API_URL;
 
   if (!apiKey || !apiUrl) {
     throw new Error(
