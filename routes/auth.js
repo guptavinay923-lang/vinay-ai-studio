@@ -216,10 +216,10 @@ router.post("/login", loginLimiter, async (req, res) => {
       message: isOwner ? "Owner login successful." : "Login successful.",
       token,
       user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role
+        id: user._id.toString(),
+email: user.email,
+role: user.role,
+tokenVersion: user.tokenVersion || 0
       }
     });
   } catch (error) {
