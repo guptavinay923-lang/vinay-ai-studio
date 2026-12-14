@@ -39,7 +39,7 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: undefined
     },
-    resetPasswordAttempts: {
+    tokenVersion: {
   type: Number,
   default: 0
 },
