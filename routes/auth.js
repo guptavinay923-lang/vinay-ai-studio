@@ -263,8 +263,9 @@ router.post("/forgot-password", forgotLimiter, async (req, res) => {
       .digest("hex");
 
     user.resetPasswordToken = otpHash;
-    user.resetPasswordExpires = new Date(Date.now() + 10 * 60 * 1000);
-    await user.save();
+user.resetPasswordExpires = new Date(Date.now() + 10 * 60 * 1000);
+user.resetPasswordAttempts = 0;
+await user.save();
 
     try {
       // Block email sending unless Owner explicitly approves usage
