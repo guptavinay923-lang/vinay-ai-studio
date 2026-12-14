@@ -9,6 +9,8 @@ const connectDatabase = require("./config/database");
 const rateLimit = require("./middleware/rateLimit");
 
 const app = express();
+// Trust Render reverse proxy for correct client IP
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3000;
 
 // Security
