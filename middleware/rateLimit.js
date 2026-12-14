@@ -1,11 +1,13 @@
-const requests = new Map();
 
 function rateLimit(options = {}) {
+  // Every limiter gets its own counter store.
+  const requests = new Map();
   const windowMs = options.windowMs || 15 * 60 * 1000;
   const maxRequests = options.maxRequests || 100;
+  const keyGenerator = options.keyGenerator || (req => req.ip || "unknown");
 
   return (req, res, next) => {
-    const key = req.ip;
+    const key = String(keyGenerator(req));
     const now = Date.now();
 
     let record = requests.get(key);
