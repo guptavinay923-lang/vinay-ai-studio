@@ -286,8 +286,9 @@ await user.save();
       });
     } catch (mailError) {
       user.resetPasswordToken = undefined;
-      user.resetPasswordExpires = undefined;
-      await user.save();
+user.resetPasswordExpires = undefined;
+user.resetPasswordAttempts = 0;
+await user.save();
       throw mailError;
     }
 
