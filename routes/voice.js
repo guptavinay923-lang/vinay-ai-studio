@@ -2,6 +2,10 @@
 const express = require("express");
 const auth = require("../middleware/auth");
 
+const {
+  assertExternalUsageAllowed
+} = require("../services/costPermission");
+
 const router = express.Router();
 
 const MAYA_URL = process.env.MAYA_TTS_URL;
@@ -67,6 +71,12 @@ router.post("/generate", auth, async (req, res) => {
       });
     }
 
+    // Owner permission जरूरी: paid/unknown service default blocked
+    assertExternalUsageAllowed({
+      service: "Maya Voice Provider",
+      costType: "paid"
+    });
+
     const endpoint =
       MAYA_URL.replace(/\/+$/, "") + "/v1/audio/speech";
 
@@ -123,6 +133,13 @@ router.post("/generate", auth, async (req, res) => {
 
   } catch (error) {
     console.error("Voice generation error:", error.message);
+
+    if (error.code === "EXTERNAL_USAGE_NOT_APPROVED") {
+      return res.status(403).json({
+        success: false,
+        message: "Owner permission required before using this voice provider."
+      });
+    }
 
     return res.status(500).json({
       success: false,
