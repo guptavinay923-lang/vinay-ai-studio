@@ -182,10 +182,22 @@ try{setStatus("authStatus","Logging in...");const result=await apiRequest("/api/
 }
 function saveLogin(result){token=result.token;currentUser=result.user||result.data?.user||null;localStorage.setItem("vinay_ai_token",token);if(currentUser)localStorage.setItem("vinay_ai_user",JSON.stringify(currentUser));updateAccountUI();loadProjects()}
 function updateAccountUI(){
-const logged=!!(token&&currentUser);document.getElementById("authForms").style.display=logged?"none":"block";document.getElementById("loggedInBox").style.display=logged?"block":"none";
+const logged=!!(token&&currentUser);
+document.getElementById("authForms").style.display=logged?"none":"block";
+document.getElementById("loggedInBox").style.display=logged?"block":"none";
+
 const approvalLink=document.getElementById("adminApprovalLink");
 if(approvalLink) approvalLink.style.display=(logged&&currentUser.role==="admin")?"flex":"none";
-if(logged){document.getElementById("accountName").textContent="Name: "+(currentUser.name||"User");document.getElementById("accountEmail").textContent="Email: "+(currentUser.email||"");document.getElementById("avatar").textContent=(currentUser.name||"V").charAt(0).toUpperCase()}else document.getElementById("avatar").textContent="V";
+
+if(logged){
+document.getElementById("accountName").textContent="Name: "+(currentUser.name||"User");
+document.getElementById("accountEmail").textContent="Email: "+(currentUser.email||"");
+}
+
+const avatar=document.getElementById("avatar");
+if(avatar && !avatar.querySelector("img")){
+avatar.innerHTML='<img src="./vinay-ai-studio-crown-logo.jpg" alt="VINAY AI STUDIO">';
+}
 }
 function switchAuth(type){const login=type==="login";document.getElementById("loginForm").style.display=login?"block":"none";document.getElementById("registerForm").style.display=login?"none":"block";document.getElementById("loginTab").className=login?"primary":"secondary";document.getElementById("registerTab").className=login?"secondary":"primary";setStatus("authStatus","")}
 function clearProjectMediaUrls(){projectMediaUrls.forEach(url=>URL.revokeObjectURL(url));projectMediaUrls=[]}
