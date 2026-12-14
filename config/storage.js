@@ -1,5 +1,9 @@
 
 const {
+  assertExternalUsageAllowed
+} = require("../services/costPermission");
+
+const {
   S3Client,
   PutObjectCommand,
   DeleteObjectCommand
@@ -34,6 +38,11 @@ function createStorageClient() {
 }
 
 async function uploadFile(file, key) {
+  assertExternalUsageAllowed({
+    service: "Cloud Storage Upload",
+    costType: "paid"
+  });
+
   const client = createStorageClient();
 
   await client.send(
@@ -52,6 +61,11 @@ async function uploadFile(file, key) {
 }
 
 async function deleteFile(key) {
+  assertExternalUsageAllowed({
+    service: "Cloud Storage Delete",
+    costType: "paid"
+  });
+
   const client = createStorageClient();
 
   await client.send(
