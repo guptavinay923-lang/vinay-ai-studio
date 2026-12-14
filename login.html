@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VINAY AI STUDIO Login</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101426;color:white;font-family:Arial;display:grid;place-items:center;min-height:100vh;padding:20px}
+.card{width:100%;max-width:420px;background:#1c2540;padding:28px;border-radius:18px}
+h2{text-align:center;color:#8db5ff}
+input{width:100%;padding:14px;margin:10px 0;border:1px solid #526080;border-radius:9px;background:#111a30;color:white;font-size:16px}
+button{width:100%;padding:14px;background:#3978ed;color:white;border:0;border-radius:9px;font-size:16px;margin-top:12px}
+#message{text-align:center;line-height:1.5;margin-top:16px}
+a{color:#9dc0ff}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>🔐 VINAY AI STUDIO</h2>
+<p style="text-align:center">Login to Your Account</p>
+<form id="loginForm">
+<input id="email" type="email" placeholder="Email Address" required>
+<input id="password" type="password" placeholder="Password" required>
+<button id="loginBtn" type="submit">Login</button>
+</form>
+<div id="message"></div>
+<p style="text-align:center"><a href="register.html">Create New Account</a></p>
+</div>
+<script>
+const API="https://vinay-ai-studio-api.onrender.com";
+document.getElementById("loginForm").addEventListener("submit",async function(e){
+e.preventDefault();
+const btn=document.getElementById("loginBtn");
+const msg=document.getElementById("message");
+btn.disabled=true;
+btn.textContent="Checking...";
+try{
+const response=await fetch(API+"/api/auth/login",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+email:document.getElementById("email").value.trim(),
+password:document.getElementById("password").value
+})
+});
+const data=await response.json();
+if(!response.ok)throw new Error(data.message||"Login failed");
+localStorage.setItem("vinay_ai_token",data.token);
+localStorage.setItem("vinay_ai_user",JSON.stringify(data.user));
+msg.textContent="Login successful! Opening your dashboard...";
+setTimeout(()=>location.href="index.html",1000);
+}catch(err){
+msg.textContent=err.message||"Login failed";
+}finally{
+btn.disabled=false;
+btn.textContent="Login";
+}
+});
+</script>
+</body>
+</html>
