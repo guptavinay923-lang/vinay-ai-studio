@@ -1,5 +1,14 @@
+const {
+  assertExternalUsageAllowed
+} = require("./costPermission");
 
 async function generateVideo(options) {
+  // Default: block all video provider requests
+  assertExternalUsageAllowed({
+    service: "AI Video Provider",
+    costType: "paid"
+  });
+
   const apiKey = process.env.AI_API_KEY;
   const apiUrl = process.env.AI_API_URL;
 
