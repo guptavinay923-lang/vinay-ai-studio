@@ -151,12 +151,54 @@ let token=localStorage.getItem("vinay_ai_token")||"",currentUser=null;
 let projectMediaUrls=[];
 try{currentUser=JSON.parse(localStorage.getItem("vinay_ai_user")||"null")}catch(e){currentUser=null}
 function toggleMenu(){document.getElementById("sidebar").classList.toggle("open")}
+let vinayPageHistory = [];
+let vinayCurrentPage = "dashboard";
+let vinayHandlingPopState = false;
+
 function showPage(page,button){
-document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const selected=document.getElementById(page);if(!selected)return;selected.classList.add("active");
-document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
-if(button&&button.classList.contains("nav-btn"))button.classList.add("active");else document.querySelectorAll(".nav-btn").forEach(b=>{if(b.getAttribute("onclick")&&b.getAttribute("onclick").includes("'"+page+"'"))b.classList.add("active")});
-document.getElementById("sidebar").classList.remove("open");if(page==="projects")loadProjects();if(page==="account")updateAccountUI();
+const selected=document.getElementById(page);
+if(!selected)return;
+
+if(!vinayHandlingPopState && page!==vinayCurrentPage){
+vinayPageHistory.push(vinayCurrentPage);
+history.pushState({vinayPage:page},"","#"+page);
 }
+
+vinayCurrentPage=page;
+
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+selected.classList.add("active");
+
+document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+
+if(button&&button.classList.contains("nav-btn")){
+button.classList.add("active");
+}else{
+document.querySelectorAll(".nav-btn").forEach(b=>{
+if(b.getAttribute("onclick")&&b.getAttribute("onclick").includes("'"+page+"'"))b.classList.add("active");
+});
+}
+
+document.getElementById("sidebar").classList.remove("open");
+
+if(page==="projects")loadProjects();
+if(page==="account")updateAccountUI();
+}
+
+window.addEventListener("popstate",function(event){
+const previous=event.state&&event.state.vinayPage;
+
+if(previous){
+vinayHandlingPopState=true;
+vinayPageHistory.pop();
+showPage(previous);
+vinayHandlingPopState=false;
+}else{
+vinayHandlingPopState=true;
+showPage("dashboard");
+vinayHandlingPopState=false;
+}
+});
 function setStatus(id,message,isError=false){const el=document.getElementById(id);if(!el)return;el.textContent=message;el.style.color=isError?"#ff8290":"#16c784"}
 async function apiRequest(path,method="GET",data=null){
 const headers={"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;const options={method,headers};if(data)options.body=JSON.stringify(data);
