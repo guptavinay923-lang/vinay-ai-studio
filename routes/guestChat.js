@@ -219,6 +219,7 @@ router.get("/owner/unread-count", authMiddleware, ownerOnly, async (req, res) =>
 router.patch(
   "/owner/messages/:id/reply",
   authMiddleware,
+  ownerOnly,
   async (req, res) => {
     try {
       const { reply } = req.body || {};
