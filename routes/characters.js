@@ -53,6 +53,35 @@ function getInput(body) {
   return data;
 }
 
+// Reference image must belong to the logged-in user.
+async function validateReferenceImage(referenceImageId, userId) {
+  if (!referenceImageId) return { valid: true };
+
+  if (!mongoose.Types.ObjectId.isValid(referenceImageId)) {
+    return { valid: false, status: 400, message: "Invalid reference image ID." };
+  }
+
+  const db = mongoose.connection.db;
+  if (!db) {
+    throw new Error("Database connection is not available.");
+  }
+
+  const image = await db.collection("mediaUploads.files").findOne({
+    _id: new mongoose.Types.ObjectId(referenceImageId),
+    "metadata.ownerId": new mongoose.Types.ObjectId(userId)
+  });
+
+  if (!image) {
+    return {
+      valid: false,
+      status: 404,
+      message: "Reference image not found in your account."
+    };
+  }
+
+  return { valid: true };
+}
+
 function buildConsistencyPrompt(character) {
   const a = character.appearance || {};
 
@@ -84,6 +113,18 @@ router.post("/", async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Character name is required."
+      });
+    }
+
+    const imageCheck = await validateReferenceImage(
+      data.referenceImageId,
+      req.user.id
+    );
+
+    if (!imageCheck.valid) {
+      return res.status(imageCheck.status).json({
+        success: false,
+        message: imageCheck.message
       });
     }
 
@@ -190,10 +231,24 @@ router.put("/:id", async (req, res) => {
       });
     }
 
+    const imageCheck = await validateReferenceImage(
+      data.referenceImageId,
+      req.user.id
+    );
+
+    if (!imageCheck.valid) {
+      return res.status(imageCheck.status).json({
+        success: false,
+        message: imageCheck.message
+      });
+    }
+
     if (data.appearance) {
-      const oldAppearance = character.appearance.toObject
-        ? character.appearance.toObject()
-        : character.appearance;
+      const oldAppearance = character.appearance
+        ? (character.appearance.toObject
+            ? character.appearance.toObject()
+            : character.appearance)
+        : {};
 
       data.appearance = {
         ...oldAppearance,
