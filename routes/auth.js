@@ -6,6 +6,10 @@ const nodemailer = require("nodemailer");
 const User = require("../models/User");
 const rateLimit = require("../middleware/rateLimit");
 
+const {
+  assertExternalUsageAllowed
+} = require("../services/costPermission");
+
 const router = express.Router();
 
 const loginLimiter = rateLimit({
@@ -263,6 +267,12 @@ router.post("/forgot-password", forgotLimiter, async (req, res) => {
     await user.save();
 
     try {
+      // Block email sending unless Owner explicitly approves usage
+      assertExternalUsageAllowed({
+        service: "SMTP Password Reset Email",
+        costType: "paid"
+      });
+
       const mailer = createMailer();
 
       await mailer.sendMail({
@@ -286,9 +296,15 @@ router.post("/forgot-password", forgotLimiter, async (req, res) => {
     });
   } catch (error) {
     console.error("Password reset email error:", error.message);
-    return res.status(503).json({
+
+    return res.status(
+      error.code === "EXTERNAL_USAGE_NOT_APPROVED" ? 403 : 503
+    ).json({
       success: false,
-      message: "Password reset email could not be sent. Please try again later."
+      message:
+        error.code === "EXTERNAL_USAGE_NOT_APPROVED"
+          ? "Email service blocked: Owner permission required."
+          : "Password reset email could not be sent. Please try again later."
     });
   }
 });
