@@ -1,9 +1,16 @@
-
-node_modules/
+# Environment variables and secrets
 .env
-.env.local
-.DS_Store
-npm-debug.log*
-uploads/
+.env.*
+!.env.example
+
+# Dependencies and generated output
+node_modules/
 dist/
 build/
+uploads/
+
+# Logs and local files
+npm-debug.log*
+yarn-debug.log*
+.DS_Store
+*.pem
