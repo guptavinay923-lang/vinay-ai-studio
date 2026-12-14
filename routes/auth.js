@@ -66,8 +66,83 @@ function createMailer() {
   });
 }
 
-// Owner-only registration
+
+ // User registration - requires owner approval
 router.post("/register", registerLimiter, async (req, res) => {
+  try {
+    const ownerEmail = getOwnerEmail();
+    const { name, email, password } = req.body;
+
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !name.trim() ||
+      !email.trim() ||
+      !password
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, email and password are required."
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!ownerEmail) {
+      return res.status(503).json({
+        success: false,
+        message: "Owner account is not configured."
+      });
+    }
+
+    if (normalizedEmail === ownerEmail) {
+      return res.status(403).json({
+        success: false,
+        message: "Owner account is already reserved."
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters."
+      });
+    }
+
+    const existingUser = await User.findOne({
+      email: normalizedEmail
+    });
+
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: "This email is already registered."
+      });
+    }
+
+    await User.create({
+      name: name.trim(),
+      email: normalizedEmail,
+      password,
+      role: "user",
+      accountStatus: "pending"
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Registration successful. Please wait for Owner approval."
+    });
+
+  } catch (error) {
+    console.error("User registration error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Registration failed."
+    });
+  }
+});
+
   try {
     const ownerEmail = getOwnerEmail();
 
