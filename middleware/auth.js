@@ -42,12 +42,20 @@ async function authMiddleware(req, res, next) {
     }
 
     const user = await User.findById(decoded.id)
-      .select("_id name email role accountStatus");
+      .select("_id name email role accountStatus tokenVersion");
 
     if (!user) {
       return res.status(401).json({
         success: false,
         message: "User account not found."
+      });
+    }
+
+    // Reject old login tokens after password reset
+    if ((decoded.tokenVersion ?? 0) !== (user.tokenVersion || 0)) {
+      return res.status(401).json({
+        success: false,
+        message: "Session expired. Please log in again."
       });
     }
 
