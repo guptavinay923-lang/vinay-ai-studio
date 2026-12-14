@@ -45,7 +45,7 @@ function createToken(user) {
     {
       id: user._id.toString(),
       email: user.email,
-      role: user.role
+      role: user.role,
       tokenVersion: user.tokenVersion || 0
     },
     process.env.JWT_SECRET,
@@ -217,12 +217,11 @@ router.post("/login", loginLimiter, async (req, res) => {
       message: isOwner ? "Owner login successful." : "Login successful.",
       token,
       user: {
-        {
-  id: user._id.toString(),
-  email: user.email,
-  role: user.role, tokenVersion: user.tokenVersion || 0
-  tokenVersion: user.tokenVersion || 0
-}
+        id: user._id.toString(),
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
     });
   } catch (error) {
     console.error("Login error:", error.message);
@@ -265,9 +264,9 @@ router.post("/forgot-password", forgotLimiter, async (req, res) => {
       .digest("hex");
 
     user.resetPasswordToken = otpHash;
-user.resetPasswordExpires = new Date(Date.now() + 10 * 60 * 1000);
-user.resetPasswordAttempts = 0;
-await user.save();
+    user.resetPasswordExpires = new Date(Date.now() + 10 * 60 * 1000);
+    user.resetPasswordAttempts = 0;
+    await user.save();
 
     try {
       // Block email sending unless Owner explicitly approves usage
@@ -288,9 +287,9 @@ await user.save();
       });
     } catch (mailError) {
       user.resetPasswordToken = undefined;
-user.resetPasswordExpires = undefined;
-user.resetPasswordAttempts = 0;
-await user.save();
+      user.resetPasswordExpires = undefined;
+      user.resetPasswordAttempts = 0;
+      await user.save();
       throw mailError;
     }
 
@@ -347,12 +346,14 @@ router.post("/reset-password", resetLimiter, async (req, res) => {
         message: "Reset code is invalid or expired. Request a new code."
       });
     }
-if ((user.resetPasswordAttempts || 0) >= 5) {
-  return res.status(429).json({
-    success: false,
-    message: "Too many incorrect reset codes. Please request a new code."
-  });
-}
+
+    if ((user.resetPasswordAttempts || 0) >= 5) {
+      return res.status(429).json({
+        success: false,
+        message: "Too many incorrect reset codes. Please request a new code."
+      });
+    }
+
     const submittedHash = crypto.createHash("sha256")
       .update(otp)
       .digest("hex");
@@ -365,26 +366,30 @@ if ((user.resetPasswordAttempts || 0) >= 5) {
     );
 
     if (!valid) {
-  user.resetPasswordAttempts = (user.resetPasswordAttempts || 0) + 1;
+      user.resetPasswordAttempts = (user.resetPasswordAttempts || 0) + 1;
 
-  if (user.resetPasswordAttempts >= 5) {
-    user.resetPasswordToken = undefined;
-    user.resetPasswordExpires = undefined;
-  }
+      if (user.resetPasswordAttempts >= 5) {
+        user.resetPasswordToken = undefined;
+        user.resetPasswordExpires = undefined;
+      }
 
-  await user.save();
+      await user.save();
 
-  return res.status(400).json({
-    success: false,
-    message: "Incorrect reset code."
-  });
-}
+      return res.status(400).json({
+        success: false,
+        message: "Incorrect reset code."
+      });
+    }
 
     user.password = newPassword;
-user.resetPasswordToken = undefined;
-user.resetPasswordExpires = undefined;
-user.resetPasswordAttempts = 0;
-await user.save();
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+    user.resetPasswordAttempts = 0;
+
+    // Revoke all previously issued login tokens
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
+
+    await user.save();
 
     return res.json({
       success: true,
