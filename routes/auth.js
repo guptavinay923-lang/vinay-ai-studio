@@ -345,7 +345,12 @@ router.post("/reset-password", resetLimiter, async (req, res) => {
         message: "Reset code is invalid or expired. Request a new code."
       });
     }
-
+if ((user.resetPasswordAttempts || 0) >= 5) {
+  return res.status(429).json({
+    success: false,
+    message: "Too many incorrect reset codes. Please request a new code."
+  });
+}
     const submittedHash = crypto.createHash("sha256")
       .update(otp)
       .digest("hex");
