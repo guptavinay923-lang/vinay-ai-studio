@@ -1,5 +1,8 @@
+
 const express = require("express");
+const mongoose = require("mongoose");
 const auth = require("../middleware/auth");
+const Project = require("../models/Project");
 
 const router = express.Router();
 
@@ -26,6 +29,25 @@ router.post("/process", auth, async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Unsupported editing operation."
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(projectId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid project ID."
+      });
+    }
+
+    const project = await Project.findOne({
+      _id: projectId,
+      user: req.user.id
+    });
+
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: "Project not found."
       });
     }
 
