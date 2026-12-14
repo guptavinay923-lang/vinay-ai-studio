@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VINAY AI STUDIO - User Approval</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b14;color:#f4f7ff;font-family:Arial,sans-serif}
+header{padding:20px;background:#111827;border-bottom:1px solid #263247}
+main{max-width:850px;margin:25px auto;padding:15px}
+h2{margin:0 0 7px}
+small,.muted{color:#9aa8bd}
+.card{background:#111827;border:1px solid #263247;border-radius:13px;padding:18px;margin:14px 0}
+.user{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+button{border:0;border-radius:8px;padding:11px 16px;color:white;cursor:pointer;font-weight:bold}
+.approve{background:#16865b}
+.reject{background:#a93449}
+.refresh{background:#35496c}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+#status{padding:12px 0;color:#b9c8e0}
+.error{color:#ff8290}
+.empty{padding:25px;text-align:center;color:#9aa8bd}
+</style>
+</head>
+<body>
+<header>
+<h2>🔐 VINAY AI STUDIO</h2>
+<small>Owner Dashboard · User Approval Panel</small>
+</header>
+
+<main>
+<div class="user">
+<div>
+<h2>Pending Registrations</h2>
+<small>नए Users की अनुमति यहाँ से दें।</small>
+</div>
+<button class="refresh" onclick="loadUsers()">↻ Refresh</button>
+</div>
+
+<div id="status">Loading...</div>
+<section id="users"></section>
+</main>
+
+<script>
+const API="https://vinay-ai-studio-api.onrender.com/api/admin";
+const token=localStorage.getItem("vinay_ai_token");
+const statusBox=document.getElementById("status");
+const usersBox=document.getElementById("users");
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+async function request(path,options={}){
+ const response=await fetch(API+path,{
+  ...options,
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+token,
+   ...(options.headers||{})
+  }
+ });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok) throw new Error(data.message||"Request failed");
+ return data;
+}
+
+async function loadUsers(){
+ if(!token){
+  statusBox.innerHTML='<span class="error">Login token नहीं मिला। पहले Owner Account से Login करें।</span>';
+  usersBox.innerHTML="";
+  return;
+ }
+
+ statusBox.textContent="Pending users लोड हो रहे हैं...";
+ usersBox.innerHTML="";
+
+ try{
+  const result=await request("/pending-users");
+  const users=result.users||[];
+
+  if(!users.length){
+   statusBox.textContent="कोई Pending Registration नहीं है।";
+   usersBox.innerHTML='<div class="empty">अभी कोई नया आवेदन नहीं आया।</div>';
+   return;
+  }
+
+  statusBox.textContent="कुल Pending Users: "+users.length;
+
+  users.forEach(user=>{
+   const card=document.createElement("div");
+   card.className="card";
+   card.innerHTML=`
+    <div class="user">
+     <div>
+      <h3>${safe(user.name)}</h3>
+      <p>${safe(user.email)}</p>
+      <small>Registration: ${safe(user.createdAt?new Date(user.createdAt).toLocaleString("hi-IN"):"")}</small>
+     </div>
+     <div class="actions">
+      <button class="approve" data-action="approve">Approve</button>
+      <button class="reject" data-action="reject">Reject</button>
+     </div>
+    </div>
+   `;
+
+   card.querySelectorAll("button").forEach(button=>{
+    button.addEventListener("click",()=>changeStatus(user._id,button.dataset.action,button));
+   });
+
+   usersBox.appendChild(card);
+  });
+
+ }catch(error){
+  statusBox.innerHTML='<span class="error">'+safe(error.message)+'</span>';
+  usersBox.innerHTML="";
+ }
+}
+
+async function changeStatus(id,action,button){
+ const isApprove=action==="approve";
+ const message=isApprove
+  ?"क्या आप इस User को VINAY AI STUDIO इस्तेमाल करने की अनुमति देना चाहते हैं?"
+  :"क्या आप इस Registration को Reject करना चाहते हैं?";
+
+ if(!confirm(message)) return;
+
+ button.disabled=true;
+ button.textContent="Please wait...";
+
+ try{
+  const result=await request(
+   "/users/"+encodeURIComponent(id)+"/"+action,
+   {method:"PATCH"}
+  );
+  statusBox.textContent=result.message||"Updated successfully.";
+  await loadUsers();
+ }catch(error){
+  alert(error.message);
+  button.disabled=false;
+  button.textContent=isApprove?"Approve":"Reject";
+ }
+}
+
+loadUsers();
+</script>
+</body>
+</html>
