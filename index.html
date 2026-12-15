@@ -449,33 +449,121 @@ function toggleVinaySupport() {
 <script src="./back-button.js"></script>
   
 
-<!-- VINAY MOBILE SIDEBAR SWIPE: IMPROVED -->
+<!-- VINAY AI STUDIO: MOBILE SIDEBAR SYSTEM -->
+<style>
+@media (max-width: 900px) {
+  #sidebar {
+    transform: translateX(-100%);
+    transition: transform .28s ease;
+    z-index: 1001;
+  }
+
+  #sidebar.open {
+    transform: translateX(0);
+  }
+
+  #vinay-menu-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.48);
+    z-index: 1000;
+  }
+
+  #vinay-menu-overlay.active {
+    display: block;
+  }
+
+  #vinay-swipe-hint {
+    position: fixed;
+    left: 0;
+    top: 48%;
+    z-index: 999;
+    padding: 12px 7px;
+    color: white;
+    background: #2563eb;
+    border-radius: 0 10px 10px 0;
+    font-size: 12px;
+    writing-mode: vertical-rl;
+    animation: vinayHint 1.5s infinite;
+    pointer-events: none;
+  }
+
+  #vinay-swipe-hint.hidden {
+    display: none;
+  }
+}
+
+@keyframes vinayHint {
+  0%,100% { opacity: .55; transform: translateX(0); }
+  50% { opacity: 1; transform: translateX(5px); }
+}
+</style>
+
+<div id="vinay-menu-overlay"></div>
+<div id="vinay-swipe-hint">☞ Swipe to open menu</div>
+
 <script>
 (function () {
   const sidebar = document.getElementById("sidebar");
-  if (!sidebar) return;
+  const overlay = document.getElementById("vinay-menu-overlay");
+  const hint = document.getElementById("vinay-swipe-hint");
 
-  let startX = 0, startY = 0, startTime = 0;
+  if (!sidebar || !overlay) return;
+
+  let startX = 0;
+  let startY = 0;
   let tracking = false;
   let insideMenu = false;
   let horizontal = false;
 
-  document.addEventListener("touchstart", function (e) {
-    if (e.touches.length !== 1) return;
+  function isMobile() {
+    return window.innerWidth <= 900;
+  }
+
+  function openMenu() {
+    if (!isMobile()) return;
+    sidebar.classList.add("open");
+    overlay.classList.add("active");
+    if (hint) hint.classList.add("hidden");
+  }
+
+  function closeMenu() {
+    sidebar.classList.remove("open");
+    overlay.classList.remove("active");
+    if (hint) hint.classList.remove("hidden");
+  }
+
+  // Outside tap closes the menu
+  overlay.addEventListener("click", closeMenu);
+
+  // Touch outside the menu closes it
+  document.addEventListener("touchstart", function(e) {
+    if (!isMobile() || !sidebar.classList.contains("open")) return;
+
+    if (!sidebar.contains(e.target)) {
+      closeMenu();
+    }
+  }, { passive: true });
+
+  // Left edge swipe opens; swipe inside menu to left closes
+  document.addEventListener("touchstart", function(e) {
+    if (!isMobile() || e.touches.length !== 1) return;
 
     const t = e.touches[0];
-    const menuOpen = sidebar.classList.contains("open");
-
     startX = t.clientX;
     startY = t.clientY;
-    startTime = Date.now();
 
-    insideMenu = menuOpen && sidebar.contains(e.target);
-    tracking = insideMenu || (!menuOpen && startX <= 48);
+    insideMenu = sidebar.classList.contains("open") &&
+                 sidebar.contains(e.target);
+
+    tracking = insideMenu ||
+               (!sidebar.classList.contains("open") && startX <= 48);
+
     horizontal = false;
   }, { passive: true });
 
-  document.addEventListener("touchmove", function (e) {
+  document.addEventListener("touchmove", function(e) {
     if (!tracking || e.touches.length !== 1) return;
 
     const dx = e.touches[0].clientX - startX;
@@ -488,29 +576,21 @@ function toggleVinaySupport() {
     }
   }, { passive: false });
 
-  document.addEventListener("touchend", function (e) {
+  document.addEventListener("touchend", function(e) {
     if (!tracking || !e.changedTouches.length) return;
 
     const t = e.changedTouches[0];
     const dx = t.clientX - startX;
     const dy = t.clientY - startY;
 
-    const elapsed = Math.max(1, Date.now() - startTime);
-    const velocity = Math.abs(dx) / elapsed;
+    if (horizontal &&
+        Math.abs(dx) >= 38 &&
+        Math.abs(dx) > Math.abs(dy) * 1.15) {
 
-    const clearSwipe =
-      horizontal &&
-      Math.abs(dx) > Math.abs(dy) * 1.15 &&
-      (Math.abs(dx) >= 38 ||
-       (Math.abs(dx) >= 22 && velocity >= 0.25));
-
-    if (clearSwipe) {
       if (insideMenu && dx < 0) {
-        sidebar.classList.remove("open");
+        closeMenu();
       } else if (!insideMenu && dx > 0 && startX <= 48) {
-        if (!sidebar.classList.contains("open")) {
-          sidebar.classList.add("open");
-        }
+        openMenu();
       }
     }
 
@@ -519,13 +599,45 @@ function toggleVinaySupport() {
     horizontal = false;
   }, { passive: true });
 
-  document.addEventListener("touchcancel", function () {
+  document.addEventListener("touchcancel", function() {
     tracking = false;
     insideMenu = false;
     horizontal = false;
   }, { passive: true });
+
+  // Close menu when a page/menu item is selected
+  sidebar.addEventListener("click", function(e) {
+    const item = e.target.closest("a, button, [onclick]");
+    if (item && !item.matches("#menu-btn, .menu-btn")) {
+      closeMenu();
+    }
+  });
+
+  // Keep existing hamburger function working
+  window.vinayOpenMenu = openMenu;
+  window.vinayCloseMenu = closeMenu;
+
+  // Sync overlay with existing toggleMenu()
+  const oldToggle = window.toggleMenu;
+  window.toggleMenu = function() {
+    if (sidebar.classList.contains("open")) {
+      closeMenu();
+    } else {
+      openMenu();
+    }
+  };
+
+  // Close on browser resize to desktop
+  window.addEventListener("resize", function() {
+    if (!isMobile()) {
+      sidebar.classList.remove("open");
+      overlay.classList.remove("active");
+      if (hint) hint.classList.remove("hidden");
+    }
+  });
 })();
 </script>
+<!-- END VINAY AI STUDIO MOBILE SIDEBAR SYSTEM -->
 
 </body>
 </html>
