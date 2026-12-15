@@ -305,14 +305,22 @@ async function sendMessage(){
  addMessage("user",message);
  status("AI जवाब तैयार कर रहा है...");
 
- try{
-  const data=await request("/api/chat","POST",{
-   message,
-   ...(conversationId?{conversationId}:{})
+  try{
+  if(typeof window.generateLocalAI !== "function"){
+    throw new Error("पहले मुफ्त AI चालू करें।");
+  }
+
+  const reply = await window.generateLocalAI(message);
+
+  const saved = await request("/api/chat/local","POST",{
+    message,
+    reply,
+    ...(conversationId?{conversationId}:{})
   });
-  conversationId=data.conversationId;
-  addMessage("assistant",data.reply);
-  status("बातचीत सेव हो गई।");
+
+  conversationId=saved.conversationId;
+  addMessage("assistant",reply);
+  status("मुफ्त Local AI का जवाब सेव हो गया।");
   await loadHistory();
  }catch(error){
   addMessage("assistant","माफ़ कीजिए, जवाब नहीं मिल पाया। "+error.message);
