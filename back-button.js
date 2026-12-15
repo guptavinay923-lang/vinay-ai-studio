@@ -35,23 +35,30 @@
       if (currentPage === "home") return;
 
       if (
+        history.state &&
+        history.state.vinayPage
+      ) {
+        history.back();
+        return;
+      }
+
+      if (
         typeof vinayPageHistory !== "undefined" &&
-        vinayPageHistory.length > 0
+        vinayPageHistory.length > 0 &&
+        typeof showPage === "function"
       ) {
         const previous = vinayPageHistory.pop();
 
-        if (typeof showPage === "function") {
-          vinayHandlingPopState = true;
-          showPage(previous);
-          vinayHandlingPopState = false;
+        vinayHandlingPopState = true;
+        showPage(previous);
+        vinayHandlingPopState = false;
 
-          history.replaceState(
-            { vinayPage: previous },
-            "",
-            "#" + previous
-          );
-          return;
-        }
+        history.replaceState(
+          { vinayPage: previous },
+          "",
+          "#" + previous
+        );
+        return;
       }
 
       if (typeof showPage === "function") {
