@@ -333,6 +333,80 @@ document.getElementById("message").addEventListener("keydown",e=>{
 
 loadHistory();
 </script>
+ 
+<script type="module">
+import {CreateMLCEngine} from "https://esm.run/@mlc-ai/web-llm";
+
+const MODEL = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
+let engine = null;
+
+window.loadLocalAI = async function() {
+  const button = document.getElementById("loadLocalAI");
+  const statusBox = document.getElementById("status");
+
+  if (engine) {
+    statusBox.textContent = "मुफ्त Local AI पहले से तैयार है।";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "AI लोड हो रहा है...";
+
+  try {
+    if (!navigator.gpu) {
+      throw new Error("इस ब्राउज़र में WebGPU उपलब्ध नहीं है।");
+    }
+
+    statusBox.textContent = "मुफ्त AI मॉडल डाउनलोड और लोड हो रहा है। कृपया प्रतीक्षा करें...";
+
+    engine = await CreateMLCEngine(MODEL, {
+      initProgressCallback: (progress) => {
+        statusBox.textContent =
+          "AI मॉडल लोड हो रहा है...\n" +
+          (progress.text || "कृपया प्रतीक्षा करें");
+      }
+    });
+
+    statusBox.textContent = "मुफ्त Local AI तैयार है।";
+    button.textContent = "AI तैयार है";
+
+  } catch (error) {
+    engine = null;
+    statusBox.textContent = "AI लोड नहीं हुआ: " + error.message;
+    button.disabled = false;
+    button.textContent = "दोबारा AI चालू करें";
+  }
+};
+
+window.generateLocalAI = async function(message) {
+  if (!engine) {
+    throw new Error("पहले मुफ्त AI चालू करें।");
+  }
+
+  const result = await engine.chat.completions.create({
+    messages: [
+      {
+        role: "system",
+        content: "आप VINAY AI STUDIO के हिंदी सहायक हैं। सरल और स्पष्ट हिंदी में जवाब दें।"
+      },
+      {
+        role: "user",
+        content: message
+      }
+    ],
+    temperature: 0.7,
+    max_tokens: 500
+  });
+
+  return result.choices[0].message.content;
+};
+
+document.getElementById("loadLocalAI").addEventListener(
+  "click",
+  window.loadLocalAI
+);
+</script>
+ 
 <script src="./back-button.js"></script>
 </body>
 </html>
